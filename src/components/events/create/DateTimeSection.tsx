@@ -2,10 +2,9 @@
 
 import React from 'react';
 
-interface Props {
-  register: any;
-  errors: any;
-}
+import { FormSectionBaseProps } from '@/types/events';
+
+type Props = FormSectionBaseProps;
 
 export function DateTimeSection({ register, errors }: Props) {
   return (

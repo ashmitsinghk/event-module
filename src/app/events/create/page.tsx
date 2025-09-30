@@ -1,36 +1,40 @@
-"use client";
+/// <reference types="google.maps" />
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { EventNameAndPosters } from '@/components/events/create/EventNameAndPosters';
 import { DateTimeSection } from '@/components/events/create/DateTimeSection';
 import { MasterSelects } from '@/components/events/create/MasterSelects';
 import { VenueAndDetails } from '@/components/events/create/VenueAndDetails';
 import { supabase } from '@/lib/supabase';
+import { eventSchema, type EventFormData } from '@/types/schema';
 
-const eventSchema = z.object({
-  eventName: z.string().min(1, 'Event name is required'),
-  landscapePoster: z.string().url('Landscape poster URL is required'),
-  portraitPoster: z.string().url('Portrait poster URL is required'),
-  dateFrom: z.string().optional(),
-  dateTo: z.string().optional(),
-  date: z.string().optional(),
-  time: z.string().min(1, 'Time is required'),
-  duration: z.string().min(1, 'Duration is required'),
-  eventType: z.string().min(1, 'Event type is required'),
-  ageLimit: z.string().min(1, 'Age rating is required'),
-  language: z.string().min(1, 'Language is required'),
-  category: z.string().min(1, 'Category is required'),
-  venue: z.string().min(1, 'Venue is required'),
-  price: z.string().min(1, 'Price is required'),
-  description: z.string().min(1, 'Description is required'),
-  performers: z.string().min(1, 'Performer(s) is required'),
-});
-
-type EventFormData = z.infer<typeof eventSchema>;
+// Helper function to load Google Maps script
+function loadGoogleMaps(apiKey: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof window !== 'undefined' && window.google?.maps?.places) {
+      resolve();
+      return;
+    }
+    const existing = document.getElementById('google-maps-js');
+    if (existing) {
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', (e) => reject(e));
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = 'google-maps-js';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places`;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = (e) => reject(e);
+    document.head.appendChild(script);
+  });
+}
 
 export default function CreateEventPage() {
   const [eventTypes, setEventTypes] = useState<Array<{ id: string; name: string; slug: string }>>([]);
@@ -73,8 +77,10 @@ export default function CreateEventPage() {
         setCategories(catRes.data || []);
         setLanguages(langRes.data || []);
         setAgeRatings(ageRes.data || []);
-      } catch (e: any) {
-        if (!isCancelled) setMasterError(e?.message || 'Failed to load master data');
+      } catch (error) {
+        if (!isCancelled) setMasterError(
+          error instanceof Error ? error.message : 'Failed to load master data'
+        );
       } finally {
         if (!isCancelled) setLoadingMaster(false);
       }
@@ -87,52 +93,47 @@ export default function CreateEventPage() {
 
   // Google Places Autocomplete for Venue
   useEffect(() => {
-    function loadGoogleMaps(apiKey: string): Promise<void> {
-      return new Promise((resolve, reject) => {
-        if (typeof window !== 'undefined' && (window as any).google?.maps?.places) {
-          resolve();
-          return;
-        }
-        const existing = document.getElementById('google-maps-js');
-        if (existing) {
-          existing.addEventListener('load', () => resolve());
-          existing.addEventListener('error', (e) => reject(e));
-          return;
-        }
-        const script = document.createElement('script');
-        script.id = 'google-maps-js';
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places`;
-        script.async = true;
-        script.defer = true;
-        script.onload = () => resolve();
-        script.onerror = (e) => reject(e);
-        document.head.appendChild(script);
-      });
-    }
 
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string | undefined;
     if (!apiKey) return; // silently skip if no key configured
 
-    let autocomplete: any;
+    let autocomplete: google.maps.places.Autocomplete | null = null;
     let cancelled = false;
+
     loadGoogleMaps(apiKey)
       .then(() => {
         if (cancelled) return;
+        
         const input = document.getElementById('venue-input') as HTMLInputElement | null;
-        if (!input || !(window as any).google?.maps?.places) return;
-        const google = (window as any).google;
-        autocomplete = new google.maps.places.Autocomplete(input, {
+        if (!input || !window.google?.maps?.places) return;
+        
+        const options: google.maps.places.AutocompleteOptions = {
           types: ['establishment', 'geocode'],
-          fields: ['formatted_address', 'geometry', 'name', 'address_components'],
-        });
-        autocomplete.addListener('place_changed', () => {
-          const place = autocomplete.getPlace();
-          const value = place?.formatted_address || place?.name || '';
-          if (value) setValue('venue', value, { shouldDirty: true, shouldValidate: true });
-        });
+          fields: ['formatted_address', 'geometry', 'name', 'address_components']
+        };
+
+        try {
+          const autocomp = new window.google.maps.places.Autocomplete(input, options);
+          // Cast to the correct type
+          autocomplete = autocomp as unknown as google.maps.places.Autocomplete;
+          
+          if (autocomplete) {
+            google.maps.event.addListener(autocomplete, 'place_changed', () => {
+              if (!autocomplete) return;
+              const place = autocomplete.getPlace();
+              const value = place.formatted_address || place.name || '';
+              if (value) {
+                setValue('venue', value, { shouldDirty: true, shouldValidate: true });
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Error initializing Google Maps Autocomplete:', error);
+        }
       })
-      .catch(() => {
-        // ignore load errors; input remains a normal text field
+      .catch((error: Error) => {
+        console.error('Error loading Google Maps:', error);
+        // input remains a normal text field
       });
 
     return () => {
@@ -144,8 +145,6 @@ export default function CreateEventPage() {
     try {
       const payload = {
         ...data,
-        dateFrom: data.dateFrom && data.dateFrom.trim() !== '' ? data.dateFrom : undefined,
-        dateTo: data.dateTo && data.dateTo.trim() !== '' ? data.dateTo : undefined,
         date: data.date && data.date.trim() !== '' ? data.date : undefined,
       };
       const res = await fetch('/api/events/create', {
@@ -159,7 +158,8 @@ export default function CreateEventPage() {
       } else {
         alert(result.message || 'Error creating event');
       }
-    } catch (err) {
+    } catch (error: unknown) {
+      console.error('Error creating event:', error);
       alert('Error creating event');
     }
   };

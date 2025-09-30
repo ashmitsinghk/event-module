@@ -45,6 +45,52 @@ CREATE POLICY "Users can only access own data" ON users
 CREATE POLICY "Allow user registration" ON users
     FOR INSERT WITH CHECK (true);
 
+-- Ensure events table has event_type column (slug from event_types)
+ALTER TABLE IF EXISTS events
+  ADD COLUMN IF NOT EXISTS event_type TEXT;
+
+CREATE INDEX IF NOT EXISTS idx_events_event_type ON events(event_type);
+
+-- Ensure events table has slug column for friendly URLs
+ALTER TABLE IF EXISTS events
+  ADD COLUMN IF NOT EXISTS slug TEXT UNIQUE;
+
+CREATE INDEX IF NOT EXISTS idx_events_slug ON events(slug);
+
+-- Bookings table for ticket purchases (including free events)
+CREATE TABLE IF NOT EXISTS bookings (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  event_id UUID NOT NULL,
+  user_id UUID,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  amount_paise INTEGER NOT NULL DEFAULT 0 CHECK (amount_paise >= 0),
+  status TEXT NOT NULL DEFAULT 'pending', -- pending | paid | confirmed | cancelled
+  razorpay_order_id TEXT,
+  razorpay_payment_id TEXT,
+  razorpay_signature TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CONSTRAINT fk_bookings_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_event_id ON bookings(event_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id);
+
+ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+
+-- Allow read to everyone (adjust later as needed)
+DROP POLICY IF EXISTS "Public read bookings" ON bookings;
+CREATE POLICY "Public read bookings" ON bookings FOR SELECT USING (true);
+
+-- Allow inserts (server uses service key and bypasses RLS; this policy is permissive for dev)
+DROP POLICY IF EXISTS "Allow insert bookings" ON bookings;
+CREATE POLICY "Allow insert bookings" ON bookings FOR INSERT WITH CHECK (true);
+
+CREATE TRIGGER update_bookings_updated_at
+  BEFORE UPDATE ON bookings
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();
+
 -- =============================================
 -- Master Data Tables
 -- =============================================

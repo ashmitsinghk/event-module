@@ -1,21 +1,23 @@
+/// <reference types="google.maps" />
 'use client';
 
 import React, { useEffect } from 'react';
+import { FormSectionProps } from '@/types/forms';
+import { UseFormSetValue } from 'react-hook-form';
+import { EventFormData } from '@/types/schema';
 
-interface Props {
-  register: any;
-  errors: any;
-  setValue: (name: 'venue', value: any, options?: any) => void;
+interface Props extends FormSectionProps {
+  setValue: UseFormSetValue<EventFormData>;
 }
 
 export function VenueAndDetails({ register, errors, setValue }: Props) {
   useEffect(() => {
-    function loadGoogleMaps(apiKey: string): Promise<void> {
+    function loadGoogleMaps(): Promise<void> {
       return new Promise((resolve, reject) => {
-        if (typeof window !== 'undefined' && (window as any).google?.maps?.places) {
+        if (typeof window !== 'undefined' && window.google?.maps?.places) {
           resolve();
           return;
-        }
+        };
         const existing = document.getElementById('google-maps-js');
         if (existing) {
           existing.addEventListener('load', () => resolve());
@@ -33,47 +35,91 @@ export function VenueAndDetails({ register, errors, setValue }: Props) {
       });
     }
 
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string | undefined;
-    if (!apiKey) return;
+    if (!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) return;
 
-    let autocomplete: any;
+    let autocomplete: google.maps.places.Autocomplete | null = null;
+    let autocompleteListener: google.maps.MapsEventListener | null = null;
     let cancelled = false;
-    loadGoogleMaps(apiKey)
+
+    loadGoogleMaps()
       .then(() => {
         if (cancelled) return;
         const input = document.getElementById('venue-input') as HTMLInputElement | null;
-        if (!input || !(window as any).google?.maps?.places) return;
-        const google = (window as any).google;
-        autocomplete = new google.maps.places.Autocomplete(input, {
+        if (!input || !window.google?.maps?.places) return;
+        
+        const options: google.maps.places.AutocompleteOptions = {
           types: ['establishment', 'geocode'],
-          fields: ['formatted_address', 'geometry', 'name', 'address_components'],
-        });
-        autocomplete.addListener('place_changed', () => {
-          const place = autocomplete.getPlace();
-          const value = place?.formatted_address || place?.name || '';
-          if (value) setValue('venue', value, { shouldDirty: true, shouldValidate: true });
-        });
+          fields: ['formatted_address', 'geometry', 'name', 'address_components']
+        };
+
+        try {
+          const autocomp = new window.google.maps.places.Autocomplete(input, options);
+          // Cast to the correct type
+          autocomplete = autocomp as unknown as google.maps.places.Autocomplete;
+
+          if (autocomplete) {
+            autocompleteListener = google.maps.event.addListener(autocomplete, 'place_changed', () => {
+              if (!autocomplete) return;
+              const place = autocomplete.getPlace();
+              const value = place.formatted_address || place.name || '';
+              if (value) {
+                setValue('venue', value, { shouldDirty: true, shouldValidate: true });
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Error initializing Google Maps Autocomplete:', error);
+        }
       })
-      .catch(() => {});
+      .catch((error: Error) => {
+        console.error('Error loading Google Maps:', error);
+      });
 
     return () => {
       cancelled = true;
+      // Clean up event listeners
+      if (autocompleteListener) {
+        autocompleteListener.remove();
+      }
+      if (autocomplete) {
+        google.maps.event.clearInstanceListeners(autocomplete);
+      }
     };
   }, [setValue]);
 
   return (
     <>
-      <input id="venue-input" {...register('venue')} placeholder="Venue (search or select)" className="w-full p-2 border rounded" />
-      {errors.venue && <p className="text-red-600 text-sm">{errors.venue.message}</p>}
+      <input 
+        id="venue-input" 
+        type="text"
+        {...register('venue')} 
+        placeholder="Venue (search or select)" 
+        className="w-full p-2 border rounded" 
+      />
+      {errors.venue && <p className="text-red-600 text-sm">{errors.venue.message?.toString()}</p>}
 
-      <input {...register('price')} placeholder="Price" className="w-full p-2 border rounded" />
-      {errors.price && <p className="text-red-600 text-sm">{errors.price.message}</p>}
+      <input 
+        type="text"
+        {...register('price')} 
+        placeholder="Price" 
+        className="w-full p-2 border rounded" 
+      />
+      {errors.price && <p className="text-red-600 text-sm">{errors.price.message?.toString()}</p>}
 
-      <textarea {...register('description')} placeholder="Description" className="w-full p-2 border rounded" />
-      {errors.description && <p className="text-red-600 text-sm">{errors.description.message}</p>}
+      <textarea 
+        {...register('description')} 
+        placeholder="Description" 
+        className="w-full p-2 border rounded h-32" 
+      />
+      {errors.description && <p className="text-red-600 text-sm">{errors.description.message?.toString()}</p>}
 
-      <input {...register('performers')} placeholder="Performer(s)" className="w-full p-2 border rounded" />
-      {errors.performers && <p className="text-red-600 text-sm">{errors.performers.message}</p>}
+      <input 
+        type="text"
+        {...register('performers')} 
+        placeholder="Performer(s)" 
+        className="w-full p-2 border rounded" 
+      />
+      {errors.performers && <p className="text-red-600 text-sm">{errors.performers.message?.toString()}</p>}
     </>
   );
 }

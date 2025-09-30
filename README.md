@@ -159,6 +159,26 @@ users (
 5. Run the development server: `npm run dev`
 6. Visit `http://localhost:3000` to see the app
 
+## 🗃 Supabase Migrations
+
+This repo currently uses a single `database-schema.sql`. To move to Supabase CLI migrations:
+
+1. Install Supabase CLI (see docs)
+2. Initialize:
+   - `supabase init`
+3. Link to your project:
+   - `supabase link --project-ref <your-project-ref>`
+4. Create an initial migration:
+   - `supabase migration new init_schema`
+   - Copy the contents of `database-schema.sql` into `supabase/migrations/<timestamp>_init_schema.sql`
+5. Apply locally:
+   - `supabase start`
+   - `supabase migration up`
+6. Push to remote:
+   - `supabase db push`
+
+Going forward, add new SQL changes as separate files under `supabase/migrations/` instead of editing `database-schema.sql` directly.
+
 ## 📝 Usage Examples
 
 ### Protected Route Example

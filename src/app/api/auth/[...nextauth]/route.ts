@@ -1,10 +1,10 @@
-import NextAuth from 'next-auth';
+import NextAuth, { AuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import { authenticateUser, getUserByEmail, createUser } from '@/lib/auth';
 import { signInSchema } from '@/lib/schemas';
 
-const handler = NextAuth({
+export const authOptions: AuthOptions = {
   providers: [
     CredentialsProvider({
       name: 'credentials',
@@ -94,7 +94,8 @@ const handler = NextAuth({
   },
   session: {
     strategy: 'jwt',
-  },
-});
+  }
+};
 
+const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };

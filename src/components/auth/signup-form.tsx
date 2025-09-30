@@ -85,7 +85,8 @@ export function SignUpForm() {
           setError('A user with this email already exists. Please sign in or use a different email.');
           return;
         }
-      } catch (err) {
+      } catch (error: unknown) {
+        console.error('Error verifying email:', error);
         setError('Could not verify email. Please try again.');
         return;
       }

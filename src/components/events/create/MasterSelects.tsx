@@ -4,9 +4,12 @@ import React from 'react';
 
 interface Option { id: string; name?: string; slug: string; code?: string }
 
+import { UseFormRegister, FieldErrors } from 'react-hook-form';
+import { EventFormData } from '@/types/schema';
+
 interface Props {
-  register: any;
-  errors: any;
+  register: UseFormRegister<EventFormData>;
+  errors: FieldErrors<EventFormData>;
   eventTypes: Option[];
   ageRatings: Option[];
   languages: Option[];

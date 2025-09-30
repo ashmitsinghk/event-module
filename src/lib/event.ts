@@ -9,18 +9,19 @@ export interface CreateEventInput {
   eventName: string;
   landscapePoster: string;
   portraitPoster: string;
-  dateFrom?: string;
-  dateTo?: string;
+  slug?: string;
   date?: string;
   time: string;
   duration: string;
   ageLimit: string;
   language: string;
   category: string;
+  eventType: string;
   venue: string;
   price: string;
   description: string;
   performers: string;
+  creatorEmail: string;
 }
 
 export async function createEvent(event: CreateEventInput) {
@@ -29,20 +30,26 @@ export async function createEvent(event: CreateEventInput) {
     .insert([
       {
         event_name: event.eventName,
+        slug: event.slug ?? event.eventName
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .trim()
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-'),
         landscape_poster: event.landscapePoster,
         portrait_poster: event.portraitPoster,
-        date_from: event.dateFrom && event.dateFrom.trim() !== '' ? event.dateFrom : null,
-        date_to: event.dateTo && event.dateTo.trim() !== '' ? event.dateTo : null,
         date: event.date && event.date.trim() !== '' ? event.date : null,
         time: event.time,
         duration: event.duration,
         age_limit: event.ageLimit,
+        event_type: event.eventType,
         language: event.language,
         category: event.category,
         venue: event.venue,
         price: event.price,
         description: event.description,
         performers: event.performers,
+        creator_email: event.creatorEmail,
       },
     ])
     .select()
