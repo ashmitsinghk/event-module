@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 type EventRow = {
   id: string;
+  slug: string;
   event_name: string;
   landscape_poster: string | null;
   portrait_poster: string | null;
@@ -196,11 +198,14 @@ export default function EventsIndexPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={ev.landscape_poster} alt={ev.event_name} className="w-full h-40 object-cover" />
                   ) : null}
-                  <div className="p-3 space-y-1">
+                  <div className="p-3 space-y-2">
                     <h3 className="font-semibold">{ev.event_name}</h3>
                     {dateLabel && <p className="text-sm text-gray-600">{dateLabel}{ev.time ? ` • ${ev.time}` : ''}</p>}
                     {ev.venue && <p className="text-sm text-gray-600">{ev.venue}</p>}
                     {ev.price && <p className="text-sm text-gray-800 font-medium">₹ {ev.price}</p>}
+                    <Link href={`/events/${ev.slug}`} className="block">
+                      <Button className="w-full" variant="outline">Let&apos;s Go</Button>
+                    </Link>
                   </div>
                 </div>
               );
