@@ -42,7 +42,7 @@ export function SignInForm() {
       if (result?.error) {
         setError('Invalid email or password');
       } else {
-        router.push('/dashboard');
+        router.push('/home');
       }
     } catch (error) {
       console.error('Sign in error:', error);
@@ -53,7 +53,7 @@ export function SignInForm() {
   };
 
   const handleGoogleSignIn = () => {
-    signIn('google', { callbackUrl: '/dashboard' });
+    signIn('google', { callbackUrl: '/home' });
   };
 
   return (
