@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
+import Link from "next/link";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -229,18 +230,29 @@ export default function CampusPage({ params }: CampusPageProps) {
               <button className="text-sm font-medium text-sky-600" aria-label="See all events">{"See all >"}</button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {events.filter(event => searchQuery.trim() === "" || event.name.toLowerCase().includes(searchQuery.toLowerCase()) || event.category.toLowerCase().includes(searchQuery.toLowerCase())).map((event) => (
-                <article key={event.id} className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
-                  <div className="h-28 w-full bg-zinc-100">
-                    <img src={event.img || "/placeholder.svg"} alt={event.name} className="h-full w-full object-cover" crossOrigin="anonymous" />
-                  </div>
-                  <div className="p-3">
-                    <p className="text-[11px] text-zinc-500">{event.category}</p>
-                    <h3 className="mt-0.5 line-clamp-2 text-sm font-medium">{event.name}</h3>
-                    <p className="mt-1 text-[13px] font-semibold text-emerald-600">{event.price}</p>
-                  </div>
-                </article>
-              ))}
+              {events
+                .filter((event) =>
+                  searchQuery.trim() === "" ||
+                  event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                  event.category.toLowerCase().includes(searchQuery.toLowerCase())
+                )
+                .map((event) => {
+                  const slug = `${campus.id}-${event.id}`; // e.g. "iit-delhi-e1"
+                  return (
+                    <Link key={event.id} href={`/campus-events/${slug}`} className="block">
+                      <article className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+                        <div className="h-28 w-full bg-zinc-100">
+                          <img src={event.img || "/placeholder.svg"} alt={event.name} className="h-full w-full object-cover" crossOrigin="anonymous" />
+                        </div>
+                        <div className="p-3">
+                          <p className="text-[11px] text-zinc-500">{event.category}</p>
+                          <h3 className="mt-0.5 line-clamp-2 text-sm font-medium">{event.name}</h3>
+                          <p className="mt-1 text-[13px] font-semibold text-emerald-600">{event.price}</p>
+                        </div>
+                      </article>
+                    </Link>
+                  );
+                })}
             </div>
           </section>
         </main>
