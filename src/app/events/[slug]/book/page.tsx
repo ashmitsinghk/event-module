@@ -1,5 +1,6 @@
 "use client";
 
+import React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -37,7 +38,7 @@ type EventRow = {
 };
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default function BookEventPage({ params }: Props) {
@@ -45,6 +46,9 @@ export default function BookEventPage({ params }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [qty, setQty] = useState<number>(1);
+  
+  // Unwrap the params Promise
+  const resolvedParams = React.use(params);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +56,7 @@ export default function BookEventPage({ params }: Props) {
       setLoading(true);
       setError(null);
       try {
-        const { data, error: qErr } = await supabase.from('events').select('*').eq('slug', params.slug).single();
+        const { data, error: qErr } = await supabase.from('events').select('*').eq('slug', resolvedParams.slug).single();
         if (qErr) throw qErr;
         if (!cancelled) setEvent(data as EventRow);
       } catch (error: unknown) {
@@ -63,7 +67,7 @@ export default function BookEventPage({ params }: Props) {
     }
     load();
     return () => { cancelled = true; };
-  }, [params.slug]);
+  }, [resolvedParams.slug]);
 
   const unitPrice = useMemo(() => {
     const p = event?.price ? parseFloat(event.price) : 0;

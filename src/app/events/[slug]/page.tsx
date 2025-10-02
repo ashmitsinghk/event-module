@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { EventData } from '@/types/schema';
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 async function fetchEventBySlug(slug: string): Promise<EventData | null> {
@@ -14,7 +14,8 @@ async function fetchEventBySlug(slug: string): Promise<EventData | null> {
 }
 
 export default async function EventDetailPage({ params }: Props) {
-  const event = await fetchEventBySlug(params.slug);
+  const resolvedParams = await params;
+  const event = await fetchEventBySlug(resolvedParams.slug);
 
   if (!event) {
     return (
