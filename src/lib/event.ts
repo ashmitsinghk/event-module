@@ -57,3 +57,19 @@ export async function createEvent(event: CreateEventInput) {
   if (error) throw error;
   return data;
 }
+
+export async function getEventBySlug(slug?: string) {
+  if (!slug) return null;
+  const normalized = slug.toString().toLowerCase();
+  const { data, error } = await supabaseAdmin
+    .from('events')
+    .select('*')
+    .eq('slug', normalized)
+    .limit(1)
+    .single();
+  if (error) {
+    // Return null on not found or other error; caller can decide how to handle
+    return null;
+  }
+  return data;
+}

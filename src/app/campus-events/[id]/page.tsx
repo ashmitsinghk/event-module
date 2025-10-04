@@ -3,21 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
+import { getCampusById } from "@/lib/campuses";
 import { useSession } from "next-auth/react";
 const inter = Inter({ subsets: ["latin"] });
 
 type Event = { id: string; category: string; name: string; price: string; img: string };
 type Campus = { id: string; name: string; fullName: string; image: string; location: string };
-
-// minimal campus + events data (should match campuses/[id] baseEvents)
-const campusData: Record<string, Campus> = {
-	"iit-delhi": { id: "iit-delhi", name: "IIT-D", fullName: "Indian Institute of Technology Delhi", image: "/iit.svg", location: "New Delhi" },
-	"delhi-university": { id: "delhi-university", name: "DU", fullName: "Delhi University", image: "/DU.jpg", location: "New Delhi" },
-	"dtu-delhi": { id: "dtu-delhi", name: "DTU", fullName: "Delhi Technological University", image: "/DTU.jpg", location: "New Delhi" },
-	"maharaja-agarsen": { id: "maharaja-agarsen", name: "Maharaja Agarsen", fullName: "Maharaja Agarsen College", image: "/Maharaja Agarsen.jpg", location: "New Delhi" },
-	"aiims-delhi": { id: "aiims-delhi", name: "AIIMS", fullName: "All India Institute of Medical Sciences", image: "/AIIMS.jpg", location: "New Delhi" },
-	"nit-delhi": { id: "nit-delhi", name: "NIT-D", fullName: "National Institute of Technology Delhi", image: "/NIT.jpg", location: "New Delhi" }
-};
 
 const baseEvents: Event[] = [
 	{ id: "e1", category: "Campus", name: "Tech Symposium", price: "₹1099", img: "/brand1.svg" },
@@ -76,9 +67,13 @@ export default function CampusEventPage({ params }: PageProps) {
 		const eventId = parts[parts.length - 1];
 		const campusId = parts.slice(0, parts.length - 1).join("-");
 
-		const c = campusData[campusId];
+	const c = getCampusById(campusId);
 		if (!c) {
-			router.push("/campuses");
+			if (campusId) {
+				router.push(`/campuses/${campusId}`);
+			} else {
+				router.push(`/campuses`);
+			}
 			return;
 		}
 		setCampus(c);

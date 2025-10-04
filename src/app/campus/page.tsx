@@ -5,6 +5,10 @@ import { useEffect, useState, useRef } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
+import EventGrid from "../../components/home/events"
+import Categories from "../../components/home/categories"
+import Carousel from "../../components/home/carousel"
+import Navbar from "../../components/home/navbar"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -169,216 +173,24 @@ export default function HomePage() {
   return (
     <div className={`min-h-dvh bg-gray-50 ${inter.className}`}>
       {/* Responsive container */}
+     
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
-        <header className="px-4 sm:px-6 md:px-8 pt-4 pb-2">
-          {/* Location and Logo */}
-          <div className="flex items-center justify-between mb-4 md:mb-6">
-            <div className="flex items-center gap-2">
-              <LocationIcon />
-              <div>
-                <p className="text-sm font-bold text-zinc-900">{session?.user?.current_city || "City"}</p>
-                <p className="text-xs text-zinc-500">{session?.user?.current_state || "State"}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-32 sm:gap-16 md:gap-24 lg:gap-36">
-              <span className="text-lg md:text-xl font-bold">Logo</span>
-              <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-zinc-300 flex items-center justify-center overflow-hidden">
-                {session?.user?.image ? (
-                  <img 
-                    src={session.user.image} 
-                    alt={session.user.name || "User profile"} 
-                    className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
-                  />
-                ) : (
-                  <UserIcon />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Search Bar */}
-          <form role="search" className="relative mb-4 md:mb-6">
-            <input
-              type="search"
-              placeholder="Search"
-              aria-label="Search"
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 md:pl-12 pr-3 py-2 md:py-3 text-[15px] md:text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
-            />
-            <svg
-              aria-hidden="true"
-              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-zinc-400"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20L17 17" />
-            </svg>
-          </form>
-        </header>
+        <Navbar />
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24">
           {/* Banner carousel */}
-          <section aria-label="Promotions" className="mb-6 md:mb-8">
-            <div
-              className="relative w-full h-96 md:h-[28rem] lg:h-[32rem] overflow-hidden rounded-xl"
-              onTouchStart={onTouchStart}
-              onTouchMove={onTouchMove}
-              onTouchEnd={onTouchEnd}
-            >
-              <div
-                ref={sliderRef}
-                className="flex"
-                style={{ 
-                  width: `${banners.length * 15}%`, 
-                  transform: `translateX(calc(-${index * 100}% + 25%))`, 
-                  height: "100%" 
-                }}
-              >
-                {banners.map((b, slideIndex) => (
-                  <div key={b.id} className="w-full h-full shrink-0 px-4">
-                    <div 
-                      className="relative w-full h-full rounded-xl overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]"
-                      onClick={() => {
-                        if (slideIndex !== index) {
-                          goToSlide(slideIndex)
-                        }
-                      }}
-                    >
-                      <img
-                        src={b.img || "/placeholder.svg"}
-                        alt={b.alt}
-                        className="h-full w-full object-cover"
-                        crossOrigin="anonymous"
-                      />
-                      <div className="absolute inset-0 flex items-start">
-                        <h3 className="m-4 rounded-md bg-white/80 px-3 py-1.5 text-sm font-bold text-zinc-900">
-                          {b.title}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Navigation Arrows */}
-              <button
-                onClick={goToPrevious}
-                className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white/90 rounded-full p-2 md:p-3 shadow-lg transition-all"
-                aria-label="Previous slide"
-              >
-                <svg className="w-4 h-4 md:w-5 md:h-5 text-zinc-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              
-              <button
-                onClick={goToNext}
-                className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white/90 rounded-full p-2 md:p-3 shadow-lg transition-all"
-                aria-label="Next slide"
-              >
-                <svg className="w-4 h-4 md:w-5 md:h-5 text-zinc-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-
-              {/* Clickable Dots */}
-              <div className="absolute bottom-2 md:bottom-4 left-0 right-0 flex justify-center gap-2 md:gap-3">
-                {banners.map((b, i) => (
-                  <button
-                    key={b.id}
-                    onClick={() => goToSlide(i)}
-                    className={`h-1.5 w-1.5 md:h-2 md:w-2 rounded-full transition-all ${
-                      i === index ? "bg-zinc-900" : "bg-zinc-400/70 hover:bg-zinc-600"
-                    }`}
-                    aria-label={`Go to slide ${i + 1}`}
-                  />
-                ))}
-                <span className="sr-only">{`Slide ${index + 1} of ${banners.length}`}</span>
-              </div>
-            </div>
-          </section>
+          <Carousel banners={banners} />
 
           {/* Categories */}
-          <section aria-labelledby="categories" className="mb-6 md:mb-8">
-            <div className="mb-3 md:mb-4 flex items-center gap-3">
-              <h2 id="categories" className="text-base md:text-lg font-bold">
-                campuses
-              </h2>
-              <a href="/all-campus">
-              <button className="text-sm md:text-base font-bold text-sky-600" aria-label="See all categories">
-                {"See all >"}
-              </button>
-              </a>
-            </div>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-4 md:gap-6">
-              {eventCategories.map((category) => (
-                <div key={category.id} className="text-center">
-                  <div className="mx-auto h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 overflow-hidden rounded-full border border-zinc-200 bg-white mb-2">
-                    <img
-                      src={category.img || "/placeholder.svg"}
-                      alt={category.title}
-                      className="h-full w-full object-cover"
-                      crossOrigin="anonymous"
-                    />
-                  </div>
-                  <p className="text-xs md:text-sm font-bold text-zinc-700">{category.title}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-          <div className="flex flex-row gap-3 md:gap-4 justify-center mb-6 md:mb-8">
-          <button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  Category
-</button>
-<button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  Date
-</button>
-<button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  Price
-</button>
-<button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  language
-</button>
-</div>
+          <Categories categories={eventCategories.map((c, i) => ({ id: c.id, title: c.title, img: c.img, href: `#` }))} title="Campuses" />
 
           {/* All Events */}
-          <section aria-labelledby="all-events" className="mb-6 md:mb-8">
-            <div className="mb-3 md:mb-4 flex items-center gap-3">
-              <h2 id="all-events" className="text-base md:text-lg font-bold">
-                All  Campus Events
-              </h2>
-              <button className="text-sm md:text-base font-bold text-sky-600" aria-label="See all events">
-                {"See all >"}
-              </button>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
-              {events.map((event) => (
-                <article
-                  key={event.id}
-                  className="overflow-hidden rounded-xl border border-zinc-200 bg-white"
-                >
-                  <div className="h-28 md:h-32 lg:h-36 w-full bg-zinc-100">
-                    <img
-                      src={event.img || "/placeholder.svg"}
-                      alt={event.name}
-                      className="h-full w-full object-cover"
-                      crossOrigin="anonymous"
-                    />
-                  </div>
-                  <div className="p-3 md:p-4">
-                    <p className="text-[11px] md:text-xs text-zinc-500">{event.category}</p>
-                    <h3 className="mt-0.5 line-clamp-2 text-sm md:text-base font-bold">{event.name}</h3>
-                    <p className="mt-1 text-[13px] md:text-sm font-semibold text-emerald-600">
-                      {event.price}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          <EventGrid
+            events={events.map((e) => ({ ...e, href: `/campuses/${e.id}` }))}
+            title="All Campus Events"
+            seeAllHref="/all-campus"
+            gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+          />
         </main>
       </div>
 

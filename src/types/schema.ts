@@ -14,7 +14,8 @@ export const eventSchema = z.object({
   venue: z.string().min(1, 'Venue is required'),
   price: z.string().min(1, 'Price is required'),
   description: z.string().min(1, 'Description is required'),
-  performers: z.string().min(1, 'Performers are required')
+  performers: z.string().min(1, 'Performers are required'),
+  campus_slug: z.string().optional() // Optional campus mapping for better event categorization
 });
 
 export type EventFormData = z.infer<typeof eventSchema>;

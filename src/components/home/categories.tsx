@@ -1,0 +1,56 @@
+import React from 'react';
+import Link from 'next/link';
+
+type Category = {
+  id: string;
+  title: string;
+  img?: string;
+  href?: string;
+};
+
+type Props = {
+  categories: Category[];
+  title?: string;
+  seeAllHref?: string;
+  gridClass?: string;
+};
+
+export default function Categories({
+  categories,
+  title = 'campuses',
+  seeAllHref = '/all-campus',
+  gridClass = 'grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10',
+}: Props) {
+  return (
+    <section aria-labelledby="categories" className="mb-6 md:mb-8">
+      <div className="mb-3 md:mb-4 flex items-center gap-3">
+        <h2 id="categories" className="text-base md:text-lg font-bold">
+          {title}
+        </h2>
+        <Link href={seeAllHref}>
+          <button className="text-sm md:text-base font-bold text-sky-600" aria-label="See all categories">
+            {'See all >'}
+          </button>
+        </Link>
+      </div>
+
+      <div className={`grid ${gridClass} gap-4 md:gap-6`}>
+        {categories.map((category) => (
+          <div key={category.id} className="text-center">
+            <Link href={category.href || '#'} className="block">
+              <div className="mx-auto h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 overflow-hidden rounded-full border border-zinc-200 bg-white mb-2">
+                <img
+                  src={category.img || '/placeholder.svg'}
+                  alt={category.title}
+                  className="h-full w-full object-cover"
+                  crossOrigin="anonymous"
+                />
+              </div>
+              <p className="text-xs md:text-sm font-bold text-zinc-700">{category.title}</p>
+            </Link>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
