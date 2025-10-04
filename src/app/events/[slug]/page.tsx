@@ -11,7 +11,7 @@ export default async function EventPage({ params }: Props) {
   // try to fetch server-side; if not found, client wrapper will check localStorage
   const event = await getEventBySlug(slug).catch(() => null);
   return (
-    <EventDetailWrapper serverEvent={event || undefined} />
+    <EventDetailWrapper slug={slug} serverEvent={event || undefined} />
   );
 }
 

@@ -34,12 +34,8 @@ export default function CampusPage({ params }: CampusPageProps) {
   const resolvedParams = React.use(params);
   const searchParams = useSearchParams();
 
-  // If an event query param is provided, render the event detail component
+  // Check if we should show event detail component
   const selectedEventId = searchParams?.get("event");
-  if (selectedEventId) {
-    const slug = `${resolvedParams.id}-${selectedEventId}`;
-    return <CampusEventComponent slug={slug} />;
-  }
 
   // Load campus data based on ID
   useEffect(() => {
@@ -164,6 +160,12 @@ export default function CampusPage({ params }: CampusPageProps) {
 
   if (!session) {
     return null;
+  }
+
+  // Handle event detail view after all hooks have been called
+  if (selectedEventId) {
+    const slug = `${resolvedParams.id}-${selectedEventId}`;
+    return <CampusEventComponent slug={slug} />;
   }
 
   if (!campus) {

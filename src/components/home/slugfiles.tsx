@@ -1,4 +1,4 @@
-"use client";
+"use import { getCampusById } from '@/lib/campuses';lie// const inter = Inter({ subsets: ['latin'] }); // unusedt";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";

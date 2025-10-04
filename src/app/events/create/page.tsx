@@ -158,9 +158,9 @@ export default function CreateEventPage() {
         try {
           // also store the new event in localStorage so frontend lists can pick it up
           const stored = localStorage.getItem('localEvents');
-          const localEvents = stored ? JSON.parse(stored) as any[] : [];
+          const localEvents = stored ? JSON.parse(stored) as Array<{id: string; category?: string; name?: string; img?: string; slug?: string; campus_slug?: string}> : [];
           // create a simple frontend event shape
-          const rawCampus = (data as any).campus_slug || (data.category && data.category.toString()) || undefined;
+          const rawCampus = data.campus_slug || (data.category && data.category.toString()) || undefined;
           const normalizeToSlug = (v: string | undefined) => v ? v.toString().toLowerCase().replace(/[^a-z0-9\-]+/g, '-').replace(/^-+|-+$/g, '') : undefined;
           const frontEvent = {
             id: `local-${Date.now()}`,

@@ -11,8 +11,8 @@ export default function Profile() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const user = session?.user;
-  const [registeredEvents, setRegisteredEvents] = useState<any[]>([]);
-  const [publishedEvents, setPublishedEvents] = useState<any[]>([]);
+  const [registeredEvents, setRegisteredEvents] = useState<Array<{id: number; name: string; category: string; price: string; image: string}>>([]);
+  const [publishedEvents, setPublishedEvents] = useState<Array<{id: string; name: string; category?: string; price?: string; img?: string}>>([]);
 
   // Mock data for demonstration - replace with actual data fetching
   useEffect(() => {
