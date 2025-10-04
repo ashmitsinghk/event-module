@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import NextImage from 'next/image';
 
 type Event = {
   id: string;
@@ -32,7 +33,7 @@ export default function EventGrid({ events, title = 'All Events', seeAllHref = '
           const content = (
             <article key={event.id} className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
               <div className="h-28 md:h-32 lg:h-36 w-full bg-zinc-100">
-                <img src={event.img || "/placeholder.svg"} alt={event.name} className="h-full w-full object-cover" crossOrigin="anonymous" />
+                <NextImage src={event.img || "/placeholder.svg"} alt={event.name} width={200} height={120} className="h-full w-full object-cover" />
               </div>
               <div className="p-3 md:p-4">
                 <p className="text-[11px] md:text-xs text-zinc-500">{event.category}</p>

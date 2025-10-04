@@ -1,4 +1,5 @@
 import React from 'react';
+import NextImage from 'next/image';
 
 interface AvatarProps {
   className?: string;
@@ -23,11 +24,12 @@ export function AvatarImage({ src, alt, className = "" }: AvatarImageProps) {
   if (!src) return null;
   
   return (
-    <img
+    <NextImage
       src={src}
-      alt={alt}
+      alt={alt || ''}
+      width={100}
+      height={100}
       className={`aspect-square h-full w-full object-cover ${className}`}
-      crossOrigin="anonymous"
     />
   );
 }

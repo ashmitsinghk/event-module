@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
+import NextImage from 'next/image'
 import { getCampusById } from "@/lib/campuses";
 import Navbar from "./navbar"
 
@@ -130,7 +131,7 @@ export default function AllCampuses({
         setMergedEvents(events);
       }
     };
-    const listener = (e: Event) => onUpdate((e as unknown) as CustomEvent);
+    const listener = () => onUpdate({} as CustomEvent);
   window.addEventListener('events:updated', listener as unknown as EventListener);
   return () => window.removeEventListener('events:updated', listener as unknown as EventListener);
   }, [events, includeLocalEvents, title]);
@@ -199,11 +200,12 @@ export default function AllCampuses({
                     className="overflow-hidden rounded-xl border border-zinc-200 bg-white cursor-pointer hover:shadow-md transition-shadow duration-200"
                   >
                     <div className="h-28 w-full bg-zinc-100">
-                      <img
+                      <NextImage
                         src={event.img || "/placeholder.svg"}
                         alt={event.name}
+                        width={300}
+                        height={112}
                         className="h-full w-full object-cover"
-                        crossOrigin="anonymous"
                       />
                     </div>
                     <div className="p-3">

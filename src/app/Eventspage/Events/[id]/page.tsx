@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Inter } from "next/font/google";
+import NextImage from 'next/image';
 import Link from "next/link";
 import EventGrid from "@/components/home/events";
 import CampusEventComponent from "@/components/home/slugfiles";
@@ -139,11 +140,12 @@ export default function CampusPage({ params }: CampusPageProps) {
               <span className="text-lg font-bold">Logo</span>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-zinc-300 flex items-center justify-center overflow-hidden">
                 {session?.user?.image ? (
-                  <img 
+                  <NextImage 
                     src={session.user.image} 
                     alt={session.user.name || "User profile"} 
+                    width={40}
+                    height={40}
                     className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
                   />
                 ) : (
                   <UserIcon />
@@ -176,11 +178,12 @@ export default function CampusPage({ params }: CampusPageProps) {
         <main className="px-4 pb-[96px]">
           <section aria-label="Campus Info" className="mb-6">
             <div className="relative w-full h-128 overflow-hidden rounded-xl">
-              <img
+              <NextImage
                 src={campus.image}
                 alt={campus.name}
+                width={800}
+                height={512}
                 className="h-full w-full object-cover"
-                crossOrigin="anonymous"
               />
               <div className="absolute inset-0 bg-opacity-40 flex items-center mb-48 justify-center">
                 <div className={`text-center text-black ${inter.className}`}>
