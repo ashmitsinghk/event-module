@@ -192,20 +192,81 @@ export default function EventsIndexPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {events.map(ev => {
               const dateLabel = ev.date || ev.date_from || '';
+              const timeLabel = ev.time || '';
+              const venueLabel = ev.venue || 'Venue TBA';
+              const priceLabel = ev.price || 'Price TBA';
+              const posterImage = ev.landscape_poster || ev.portrait_poster || '/placeholder.svg';
+              
               return (
-                <div key={ev.id} className="border rounded shadow-sm overflow-hidden">
-                  {ev.landscape_poster ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={ev.landscape_poster} alt={ev.event_name} className="w-full h-40 object-cover" />
-                  ) : null}
+                <div key={ev.id} className="border rounded shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                  <div className="relative h-40 bg-gray-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img 
+                      src={posterImage} 
+                      alt={ev.event_name} 
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = '/placeholder.svg';
+                      }}
+                    />
+                    {ev.category && (
+                      <div className="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                        {ev.category}
+                      </div>
+                    )}
+                    {ev.language && (
+                      <div className="absolute top-2 right-2 bg-blue-600/80 text-white text-xs px-2 py-1 rounded">
+                        {ev.language}
+                      </div>
+                    )}
+                  </div>
                   <div className="p-3 space-y-2">
-                    <h3 className="font-semibold">{ev.event_name}</h3>
-                    {dateLabel && <p className="text-sm text-gray-600">{dateLabel}{ev.time ? ` • ${ev.time}` : ''}</p>}
-                    {ev.venue && <p className="text-sm text-gray-600">{ev.venue}</p>}
-                    {ev.price && <p className="text-sm text-gray-800 font-medium">₹ {ev.price}</p>}
-                    <Link href={`/events/${ev.slug}`} className="block">
-                      <Button className="w-full" variant="outline">Let&apos;s Go</Button>
-                    </Link>
+                    <h3 className="font-semibold text-lg line-clamp-2">{ev.event_name}</h3>
+                    
+                    <div className="space-y-1 text-sm text-gray-600">
+                      {dateLabel ? (
+                        <p className="flex items-center gap-1">
+                          <span>📅</span>
+                          {dateLabel}{timeLabel ? ` at ${timeLabel}` : ''}
+                        </p>
+                      ) : (
+                        <p className="flex items-center gap-1 text-gray-400">
+                          <span>📅</span>
+                          Date TBA
+                        </p>
+                      )}
+                      
+                      <p className="flex items-center gap-1">
+                        <span>📍</span>
+                        {venueLabel}
+                      </p>
+                      
+                      {ev.duration && (
+                        <p className="flex items-center gap-1">
+                          <span>⏱️</span>
+                          {ev.duration}
+                        </p>
+                      )}
+                      
+                      {ev.age_limit && (
+                        <p className="flex items-center gap-1">
+                          <span>🎭</span>
+                          {ev.age_limit}
+                        </p>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center justify-between pt-2">
+                      <p className="text-lg font-bold text-green-600">
+                        {priceLabel === 'Price TBA' ? priceLabel : `₹${priceLabel}`}
+                      </p>
+                      <Link href={`/events/${ev.slug}`} className="block">
+                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                          Book Now
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );

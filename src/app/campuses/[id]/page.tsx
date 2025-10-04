@@ -1,66 +1,27 @@
 "use client";
 
 import React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Inter } from "next/font/google";
 import Link from "next/link";
+import EventGrid from "@/components/home/events";
+import CampusEventComponent from "@/components/home/slugfiles";
+import { campusData, getCampusById, Campus as CampusType } from "@/lib/campuses";
+import { getLocalEventsForPage, listenLocalEvents } from "@/lib/localEvents";
+import Navbar from "@/components/home/navbar";
 
 const inter = Inter({ subsets: ["latin"] });
 
-type Event = { id: string; category: string; name: string; price: string; img: string };
-type Campus = { id: string; name: string; fullName: string; image: string; location: string };
+type Event = { id: string; category: string; name: string; price: string; img: string; slug?: string };
+type Campus = CampusType;
 
 interface CampusPageProps {
   params: Promise<{ id: string }>;
 }
 
-// Campus database
-const campusData: Record<string, Campus> = {
-  "iit-delhi": {
-    id: "iit-delhi",
-    name: "IIT-D",
-    fullName: "Indian Institute of Technology Delhi",
-    image: "/iit.svg",
-    location: "New Delhi"
-  },
-  "delhi-university": {
-    id: "delhi-university",
-    name: "DU",
-    fullName: "Delhi University",
-    image: "/DU.jpg",
-    location: "New Delhi"
-  },
-  "dtu-delhi": {
-    id: "dtu-delhi",
-    name: "DTU",
-    fullName: "Delhi Technological University",
-    image: "/DTU.jpg",
-    location: "New Delhi"
-  },
-  "maharaja-agarsen": {
-    id: "maharaja-agarsen",
-    name: "Maharaja Agarsen",
-    fullName: "Maharaja Agarsen College",
-    image: "/Maharaja Agarsen.jpg",
-    location: "New Delhi"
-  },
-  "aiims-delhi": {
-    id: "aiims-delhi",
-    name: "AIIMS",
-    fullName: "All India Institute of Medical Sciences",
-    image: "/AIIMS.jpg",
-    location: "New Delhi"
-  },
-  "nit-delhi": {
-    id: "nit-delhi",
-    name: "NIT-D",
-    fullName: "National Institute of Technology Delhi",
-    image: "/NIT.jpg",
-    location: "New Delhi"
-  }
-};
+// using shared campusData imported from src/lib/campuses
 
 export default function CampusPage({ params }: CampusPageProps) {
   const { data: session, status } = useSession();
@@ -71,21 +32,36 @@ export default function CampusPage({ params }: CampusPageProps) {
   
   // Unwrap the params Promise
   const resolvedParams = React.use(params);
+  const searchParams = useSearchParams();
+
+  // If an event query param is provided, render the event detail component
+  const selectedEventId = searchParams?.get("event");
+  if (selectedEventId) {
+    const slug = `${resolvedParams.id}-${selectedEventId}`;
+    return <CampusEventComponent slug={slug} />;
+  }
 
   // Load campus data based on ID
   useEffect(() => {
-    const campusInfo = campusData[resolvedParams.id];
+    const id = resolvedParams?.id;
+    // resolve campus via shared helper (handles exact and normalized matches)
+    const campusInfo = getCampusById(id);
+
     if (campusInfo) {
       setCampus(campusInfo);
     } else {
-      // Campus not found, redirect to campuses list or 404
-      router.push("/campuses");
+      // Campus not found, try to navigate to specific campus URL if ID present, otherwise fallback
+      if (id) {
+        router.push(`/campuses/${id}`);
+      } else {
+        router.push(`/campuses`);
+      }
     }
     setLoading(false);
   }, [resolvedParams.id, router]);
 
-  // Dynamic events data based on campus
-  const getEventsForCampus = (campusId: string): Event[] => {
+  // Dynamic events data based on campus - memoized to prevent recreation
+  const getEventsForCampus = useCallback((campusId: string): Event[] => {
     const baseEvents = [
       { id: "e1", category: "Campus", name: "Tech Symposium", price: "₹1099", img: "/brand1.svg" },
       { id: "e2", category: "Events", name: "Cultural Fest", price: "₹1099", img: "/brand2.svg" },
@@ -110,9 +86,58 @@ export default function CampusPage({ params }: CampusPageProps) {
         default:
           return baseEvents;
       }
-  };
+  }, []);
 
-  const events = campus ? getEventsForCampus(campus.id) : [];
+  const events = useMemo(() => campus ? getEventsForCampus(campus.id) : [], [campus, getEventsForCampus]);
+
+  // Merge local events (from localStorage) that target this campus
+  const [mergedEvents, setMergedEvents] = useState<Event[]>([]);
+
+  // helper to normalize incoming path/id to a slug we compare against stored campus_slug
+  const normalizeToSlug = (v: string | undefined) =>
+    v ? v.toString().toLowerCase().replace(/[^a-z0-9\-]+/g, '-').replace(/^-+|-+$/g, '') : '';
+
+  useEffect(() => {
+    const pageKey = resolvedParams?.id || '';
+    console.log('Campus page debug:', { pageKey, campusId: campus?.id });
+    try {
+      const local = getLocalEventsForPage(pageKey);
+      console.log('Local events found:', local);
+      const mappedLocal = local.map((le) => ({
+        id: le.id,
+        category: le.category || 'Local',
+        name: le.name || 'Untitled',
+        price: (le.price as string) || '',
+        img: le.img || '/placeholder.svg',
+        slug: le.slug || undefined,
+      }));
+      const mappedEvents = events.map(ev => ({ ...ev, slug: (ev as any).slug ?? undefined }));
+      console.log('Merged events:', { mappedLocal, mappedEvents });
+      setMergedEvents(mappedLocal.concat(mappedEvents));
+    } catch (err) {
+      console.error('Error merging events:', err);
+      setMergedEvents(events);
+    }
+
+    const off = listenLocalEvents(() => {
+      try {
+        const local = getLocalEventsForPage(pageKey);
+        const mappedLocal = local.map((le) => ({
+          id: le.id,
+          category: le.category || 'Local',
+          name: le.name || 'Untitled',
+          price: (le.price as string) || '',
+          img: le.img || '/placeholder.svg',
+          slug: le.slug || undefined,
+        }));
+        const mappedEvents = events.map(ev => ({ ...ev, slug: (ev as any).slug ?? undefined }));
+        setMergedEvents(mappedLocal.concat(mappedEvents));
+      } catch (err) {
+        setMergedEvents(events);
+      }
+    });
+    return off;
+  }, [events, resolvedParams.id]);
 
   // Redirect to sign in if not authenticated
   useEffect(() => {
@@ -154,53 +179,7 @@ export default function CampusPage({ params }: CampusPageProps) {
   return (
     <div className="min-h-dvh bg-gray-50">
       <div className="mx-auto w-full max-w-[420px] bg-white">
-        <header className="px-4 pt-4 pb-2">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <LocationIcon />
-              <div>
-                <p className="text-sm font-medium text-zinc-900">{campus.location}</p>
-                <p className="text-xs text-zinc-500">Hello {session?.user?.name || "User"}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-36">
-              <span className="text-lg font-bold">Logo</span>
-              <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-zinc-300 flex items-center justify-center overflow-hidden">
-                {session?.user?.image ? (
-                  <img 
-                    src={session.user.image} 
-                    alt={session.user.name || "User profile"} 
-                    className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
-                  />
-                ) : (
-                  <UserIcon />
-                )}
-              </div>
-            </div>
-          </div>
-          <form role="search" className="relative mb-4">
-            <input
-              type="search"
-              placeholder="Search"
-              aria-label="Search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2 text-[15px] placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
-            />
-            <svg
-              aria-hidden="true"
-              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20L17 17" />
-            </svg>
-          </form>
-        </header>
+        <Navbar/>
         <main className="px-4 pb-[96px]">
           <section aria-label="Campus Info" className="mb-6">
             <div className="relative w-full h-128 overflow-hidden rounded-xl">
@@ -224,37 +203,24 @@ export default function CampusPage({ params }: CampusPageProps) {
             <button className="px-3 py-1 text-sm font-medium text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">Price</button>
             <button className="px-3 py-1 text-sm font-medium text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">Language</button>
           </div>
-          <section aria-labelledby="all-events" className="mb-6">
-            <div className="mb-3 flex items-center gap-3">
-              <h2 id="all-events" className="text-base font-medium">All {campus.name} Events</h2>
-              <button className="text-sm font-medium text-sky-600" aria-label="See all events">{"See all >"}</button>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {events
-                .filter((event) =>
-                  searchQuery.trim() === "" ||
-                  event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                  event.category.toLowerCase().includes(searchQuery.toLowerCase())
-                )
-                .map((event) => {
-                  const slug = `${campus.id}-${event.id}`; // e.g. "iit-delhi-e1"
-                  return (
-                    <Link key={event.id} href={`/campus-events/${slug}`} className="block">
-                      <article className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
-                        <div className="h-28 w-full bg-zinc-100">
-                          <img src={event.img || "/placeholder.svg"} alt={event.name} className="h-full w-full object-cover" crossOrigin="anonymous" />
-                        </div>
-                        <div className="p-3">
-                          <p className="text-[11px] text-zinc-500">{event.category}</p>
-                          <h3 className="mt-0.5 line-clamp-2 text-sm font-medium">{event.name}</h3>
-                          <p className="mt-1 text-[13px] font-semibold text-emerald-600">{event.price}</p>
-                        </div>
-                      </article>
-                    </Link>
-                  );
-                })}
-            </div>
-          </section>
+          <EventGrid
+            events={mergedEvents
+              .filter((event) =>
+                searchQuery.trim() === "" ||
+                event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                event.category.toLowerCase().includes(searchQuery.toLowerCase())
+              )
+              .map((event) => ({
+                ...event,
+                // Route local events (category: 'Local') to canonical event page, others to campus-events
+                href: event.category === 'Local' && event.slug 
+                  ? `/events/${event.slug}`
+                  : `/campus-events/${campus.id}-${event.id}`,
+              }))}
+            title={`All ${campus.name} Events`}
+            seeAllHref="#"
+            gridClass="grid-cols-2"
+          />
         </main>
       </div>
     </div>

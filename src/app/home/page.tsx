@@ -5,7 +5,9 @@ import { useEffect, useState, useRef } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
-
+import EventGrid from "../../components/home/events"
+import Categories from "../../components/home/categories"
+import Navbar from "../../components/home/navbar" 
 const inter = Inter({ subsets: ["latin"] })
 
 type Banner = { id: string; title: string; img: string; alt: string }
@@ -121,54 +123,7 @@ export default function HomePage() {
     <div className={`min-h-dvh bg-gray-50 ${inter.className}`}>
       {/* Responsive container */}
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
-        <header className="px-4 sm:px-6 md:px-8 pt-4 pb-2">
-          {/* Location and Logo */}
-          <div className="flex items-center justify-between mb-4 md:mb-6">
-            <div className="flex items-center gap-2">
-              <LocationIcon />
-              <div>
-                <p className="text-sm font-bold text-zinc-900">{session?.user?.current_city || "City"}</p>
-                <p className="text-xs text-zinc-500"> Hello {session?.user?.name || "State"}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-32 sm:gap-16 md:gap-24 lg:gap-36">
-              <span className="text-lg md:text-xl font-bold">Logo</span>
-              <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-zinc-300 flex items-center justify-center overflow-hidden">
-                {session?.user?.image ? (
-                  <img 
-                    src={session.user.image} 
-                    alt={session.user.name || "User profile"} 
-                    className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
-                  />
-                ) : (
-                  <UserIcon />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Search Bar */}
-          <form role="search" className="relative mb-4 md:mb-6">
-            <input
-              type="search"
-              placeholder="Search"
-              aria-label="Search"
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 md:pl-12 pr-3 py-2 md:py-3 text-[15px] md:text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
-            />
-            <svg
-              aria-hidden="true"
-              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-zinc-400"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20L17 17" />
-            </svg>
-          </form>
-        </header>
+        <Navbar />
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24">
           {/* Banner carousel */}
@@ -218,75 +173,42 @@ export default function HomePage() {
           </section>
 
           {/* Categories */}
-          <section aria-labelledby="categories" className="mb-6 md:mb-8">
-            <div className="mb-3 md:mb-4 flex items-center gap-3">
-              <h2 id="categories" className="text-base md:text-lg font-bold">
-                Categories
-              </h2>
-              <button className="text-sm md:text-base font-bold text-sky-600" aria-label="See all categories">
-                {"See all >"}
-              </button>
-            </div>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-4 md:gap-6">
-              {eventCategories.map((category) => (
-                <button
-                  key={category.id}
-                  className="text-center"
-                  onClick={() => {
-                    if (category.title === "Campus") {
-                      router.push("/campus")
-                    }
-                  }}
-                >
-                  <div className="mx-auto h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 overflow-hidden rounded-full border border-zinc-200 bg-white mb-2">
-                    <img
-                      src={category.img || "/placeholder.svg"}
-                      alt={category.title}
-                      className="h-full w-full object-cover"
-                      crossOrigin="anonymous"
-                    />
-                  </div>
-                  <p className="text-xs md:text-sm text-zinc-700">{category.title}</p>
-                </button>
-              ))}
-            </div>
-          </section>
+          {/* compute hrefs with a small mapping to avoid an unreadable inline ternary */}
+          {
+            /* explicit mapping so future categories are easy to extend */
+          }
+          {(() => {
+            const routeMap: Record<string, string> = {
+              Campus: "/campus",
+              Events: "/Eventspage",
+              Movies: "/movies",
+              Home: "/home",
+              Sports: "/sports",
+            }
+            const categoriesWithHref = eventCategories.map((c) => ({
+              id: c.id,
+              title: c.title,
+              img: c.img,
+              href: routeMap[c.title] ?? "/Eventspage",
+            }))
+
+            return (
+              <Categories
+                categories={categoriesWithHref}
+                title="Categories"
+                seeAllHref="/Eventspage"
+                gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
+              />
+            )
+          })()}
 
           {/* All Events */}
-          <section aria-labelledby="all-events" className="mb-6 md:mb-8">
-            <div className="mb-3 md:mb-4 flex items-center gap-3">
-              <h2 id="all-events" className="text-base md:text-lg font-bold">
-                All Events
-              </h2>
-              <button className="text-sm md:text-base font-bold text-sky-600" aria-label="See all events">
-                {"See all >"}
-              </button>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
-              {events.map((event) => (
-                <article
-                  key={event.id}
-                  className="overflow-hidden rounded-xl border border-zinc-200 bg-white"
-                >
-                  <div className="h-28 md:h-32 lg:h-36 w-full bg-zinc-100">
-                    <img
-                      src={event.img || "/placeholder.svg"}
-                      alt={event.name}
-                      className="h-full w-full object-cover"
-                      crossOrigin="anonymous"
-                    />
-                  </div>
-                  <div className="p-3 md:p-4">
-                    <p className="text-[11px] md:text-xs text-zinc-500">{event.category}</p>
-                    <h3 className="mt-0.5 line-clamp-2 text-sm md:text-base font-bold">{event.name}</h3>
-                    <p className="mt-1 text-[13px] md:text-sm font-semibold text-emerald-600">
-                      {event.price}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          <EventGrid
+            events={events.map((e) => ({ ...e, href: `/Eventspage/Eventname/${e.id}` }))}
+            title="All Events"
+            seeAllHref="/home"
+            gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+          />
         </main>
       </div>
 
