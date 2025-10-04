@@ -5,6 +5,7 @@ import { useEffect, useState, useRef } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
+import NextImage from 'next/image'
 import EventGrid from "../../components/home/events"
 import Categories from "../../components/home/categories"
 import Navbar from "../../components/home/navbar" 
@@ -142,11 +143,12 @@ export default function HomePage() {
                 {banners.map((b) => (
                   <div key={b.id} className="w-full shrink-0">
                     <div className="relative w-full aspect-[16/8] md:aspect-[20/7]">
-                      <img
+                      <NextImage
                         src={b.img || "/placeholder.svg"}
                         alt={b.alt}
+                        width={800}
+                        height={400}
                         className="h-full w-full object-cover"
-                        crossOrigin="anonymous"
                       />
                       <div className="absolute inset-0 flex items-start">
                         <h3 className="m-4 md:m-6 rounded-md bg-white/80 px-3 md:px-4 py-1.5 md:py-2 text-sm md:text-base font-semibold text-zinc-900">

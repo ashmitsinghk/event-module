@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
+import NextImage from 'next/image';
 import { campusData, getCampusById } from "@/lib/campuses";
 import { baseEvents as sharedBaseEvents, getEventById } from "@/lib/events";
 import { useSession } from "next-auth/react";
@@ -117,7 +118,7 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
                 <main className="px-4 pb-8">
                     <div className="mb-4">
                         <div className="rounded-xl border-4 border-sky-300 overflow-hidden">
-                            <img src={event.img || session?.user?.image || "/brand1.svg"} alt={event.name} className="w-full h-40 object-cover" crossOrigin="anonymous" />
+                            <NextImage src={event.img || session?.user?.image || "/brand1.svg"} alt={event.name} width={400} height={160} className="w-full h-40 object-cover" />
                         </div>
                     </div>
 

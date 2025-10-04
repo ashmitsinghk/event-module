@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
+import NextImage from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -200,15 +201,12 @@ export default function EventsIndexPage() {
               return (
                 <div key={ev.id} className="border rounded shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                   <div className="relative h-40 bg-gray-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img 
+                    <NextImage 
                       src={posterImage} 
                       alt={ev.event_name} 
+                      width={400}
+                      height={160}
                       className="w-full h-full object-cover"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = '/placeholder.svg';
-                      }}
                     />
                     {ev.category && (
                       <div className="absolute top-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">

@@ -5,8 +5,22 @@ import CampusEventComponent from '@/components/home/slugfiles';
 import { getCampusById } from '@/lib/campuses';
 
 type FrontEvent = { id: string; category: string; name: string; price?: string; img?: string; slug?: string };
+type ServerEvent = {
+  id?: string;
+  slug?: string;
+  event_type?: string;
+  category?: string;
+  event_name?: string;
+  name?: string;
+  price?: string;
+  landscape_poster?: string;
+  portrait_poster?: string;
+  campus_slug?: string;
+  campus?: string;
+  venue?: string;
+};
 
-export default function EventDetailWrapper({ serverEvent }: { serverEvent?: any }) {
+function EventDetailWrapper({ slug, serverEvent }: { slug: string; serverEvent?: ServerEvent }): React.ReactElement | null {
   const [localEvent, setLocalEvent] = useState<FrontEvent | null>(null);
 
   useEffect(() => {
@@ -15,27 +29,24 @@ export default function EventDetailWrapper({ serverEvent }: { serverEvent?: any 
       const stored = localStorage.getItem('localEvents');
       if (!stored) return;
       const list = JSON.parse(stored) as FrontEvent[];
-      // attempt to find an event matching the location pathname slug
-      const path = typeof window !== 'undefined' ? window.location.pathname : '';
-      const parts = path.split('/');
-      const slug = parts[parts.length - 1];
+      // attempt to find an event matching the provided slug
       const found = list.find((e) => e.slug === slug || e.id === slug);
       if (found) setLocalEvent(found);
-    } catch (e) {
+    } catch {
       // ignore
     }
-  }, [serverEvent]);
+  }, [serverEvent, slug]);
 
   if (serverEvent) {
     // serverEvent shape from DB — convert to the small Event shape expected by slugfiles
     const ev = {
-      id: serverEvent.id?.toString() || serverEvent.slug,
+      id: serverEvent.id?.toString() || serverEvent.slug || slug,
       // prefer a specific event_type or category for UI grouping, but don't treat this as the campus id
       category: serverEvent.event_type || serverEvent.category || 'Event',
-      name: serverEvent.event_name || serverEvent.name || serverEvent.slug,
+      name: serverEvent.event_name || serverEvent.name || serverEvent.slug || 'Event',
       price: serverEvent.price || '',
       img: serverEvent.landscape_poster || serverEvent.portrait_poster || '/placeholder.svg',
-      slug: serverEvent.slug,
+      slug: serverEvent.slug || slug,
     };
 
     // Determine campus separately. Prefer an explicit campus_slug (recommended DB column).
@@ -62,8 +73,18 @@ export default function EventDetailWrapper({ serverEvent }: { serverEvent?: any 
 
   if (localEvent) {
     const campus = { id: 'local', name: 'Local', fullName: 'Local Events', image: localEvent.img || '/brand1.svg', location: 'Unknown' };
-    return <CampusEventComponent campus={campus} event={{ id: localEvent.id, category: localEvent.category, name: localEvent.name, img: localEvent.img, price: localEvent.price }} requireAuth={false} />;
+    const event = {
+      id: localEvent.id,
+      category: localEvent.category,
+      name: localEvent.name,
+      img: localEvent.img || '/placeholder.svg',
+      price: localEvent.price || '',
+      slug: localEvent.slug || localEvent.id
+    };
+    return <CampusEventComponent campus={campus} event={event} requireAuth={false} />;
   }
 
   return <div className="min-h-dvh flex items-center justify-center"> <p className="text-zinc-600">Event not found</p> </div>;
 }
+
+export default EventDetailWrapper;

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import NextImage from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { signOut } from "next-auth/react";
@@ -11,8 +12,8 @@ export default function Profile() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const user = session?.user;
-  const [registeredEvents, setRegisteredEvents] = useState<any[]>([]);
-  const [publishedEvents, setPublishedEvents] = useState<any[]>([]);
+  const [registeredEvents, setRegisteredEvents] = useState<Array<{id: number; name: string; category: string; price: string; image: string}>>([]);
+  const [publishedEvents, setPublishedEvents] = useState<Array<{id: string; name: string; category?: string; price?: string; img?: string}>>([]);
 
   // Mock data for demonstration - replace with actual data fetching
   useEffect(() => {
@@ -124,9 +125,11 @@ export default function Profile() {
             {registeredEvents.map((event) => (
               <div key={event.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                 <div className="aspect-square bg-gray-100">
-                  <img 
+                  <NextImage 
                     src={event.image} 
                     alt={event.name}
+                    width={200}
+                    height={200}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -153,9 +156,11 @@ export default function Profile() {
               {publishedEvents.map((event) => (
                 <div key={event.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                   <div className="aspect-square bg-gray-100">
-                    <img 
+                    <NextImage 
                       src={event.img || '/placeholder.svg'} 
                       alt={event.name}
+                      width={200}
+                      height={200}
                       className="w-full h-full object-cover"
                     />
                   </div>

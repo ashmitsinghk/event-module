@@ -7,7 +7,7 @@ export type FrontEvent = {
   img?: string;
   slug?: string;
   campus_slug?: string;
-  [k: string]: any;
+  [k: string]: unknown;
 };
 
 const normalizeToSlug = (v: string | undefined) =>

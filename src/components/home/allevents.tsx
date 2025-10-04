@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
+import NextImage from 'next/image'
 import { getCampusById } from "@/lib/campuses";
 import Navbar from "./navbar"
 
@@ -33,7 +34,7 @@ export default function AllCampuses({
   // Hooks (always called in the same order)
   const { data: session, status } = useSession()
   const router = useRouter()
-  const [searchQuery, setSearchQuery] = useState(initialSearch)
+  const [searchQuery] = useState(initialSearch)
 
   // Default dataset when none provided
   const defaultEvents: Event[] = [
@@ -55,7 +56,7 @@ export default function AllCampuses({
     
     try {
       const stored = typeof window !== 'undefined' ? localStorage.getItem('localEvents') : null;
-      const local = stored ? (JSON.parse(stored) as any[]) : [];
+      const local = stored ? (JSON.parse(stored) as Array<{id: string; name?: string; slug?: string; campus_slug?: string; category?: string; img?: string}>) : [];
 
       // derive a simple page key from the title (e.g. "All Movies" -> "movies")
       const pageKey = title ? title.toLowerCase().replace(/^all\s+/, '').trim() : '';
@@ -71,11 +72,23 @@ export default function AllCampuses({
             // include if local event category matches page key or any page event category
             if (localCat && (localCat === pageKey || events.some((pe) => pe.category && pe.category.toString().toLowerCase() === localCat))) return true;
             return false;
-          })
-        : local;
+          }).map((le): Event => ({
+            id: le.id,
+            name: le.name || 'Event',
+            category: le.category || 'General',
+            img: le.img || '/placeholder.svg',
+            slug: le.slug || le.id
+          }))
+        : local.map((le): Event => ({
+            id: le.id,
+            name: le.name || 'Event',
+            category: le.category || 'General',
+            img: le.img || '/placeholder.svg',
+            slug: le.slug || le.id
+          }));
 
       return filteredLocal.concat(events);
-    } catch (e) {
+    } catch {
       return events;
     }
   });
@@ -86,7 +99,7 @@ export default function AllCampuses({
     const onUpdate = (ev: Event | CustomEvent) => {
       try {
         const stored = localStorage.getItem('localEvents');
-        const local = stored ? (JSON.parse(stored) as any[]) : [];
+        const local = stored ? (JSON.parse(stored) as Array<{id: string; name?: string; slug?: string; campus_slug?: string; category?: string; img?: string}>) : [];
 
         const pageKey = title ? title.toLowerCase().replace(/^all\s+/, '').trim() : '';
 
@@ -98,18 +111,30 @@ export default function AllCampuses({
               if (campusSlug && events.some((pe) => pe.slug && pe.slug.toString().toLowerCase() === campusSlug)) return true;
               if (localCat && (localCat === pageKey || events.some((pe) => pe.category && pe.category.toString().toLowerCase() === localCat))) return true;
               return false;
-            })
-          : local;
+            }).map((le): Event => ({
+              id: le.id,
+              name: le.name || 'Event',
+              category: le.category || 'General',
+              img: le.img || '/placeholder.svg',
+              slug: le.slug || le.id
+            }))
+          : local.map((le): Event => ({
+              id: le.id,
+              name: le.name || 'Event',
+              category: le.category || 'General',
+              img: le.img || '/placeholder.svg',
+              slug: le.slug || le.id
+            }));
 
         setMergedEvents(filteredLocal.concat(events));
-      } catch (err) {
+      } catch {
         setMergedEvents(events);
       }
     };
-    const listener = (e: Event) => onUpdate((e as unknown) as CustomEvent);
+    const listener = () => onUpdate({} as CustomEvent);
   window.addEventListener('events:updated', listener as unknown as EventListener);
   return () => window.removeEventListener('events:updated', listener as unknown as EventListener);
-  }, [events, includeLocalEvents]);
+  }, [events, includeLocalEvents, title]);
 
   // Redirect to sign in if required and not authenticated
   useEffect(() => {
@@ -175,11 +200,12 @@ export default function AllCampuses({
                     className="overflow-hidden rounded-xl border border-zinc-200 bg-white cursor-pointer hover:shadow-md transition-shadow duration-200"
                   >
                     <div className="h-28 w-full bg-zinc-100">
-                      <img
+                      <NextImage
                         src={event.img || "/placeholder.svg"}
                         alt={event.name}
+                        width={300}
+                        height={112}
                         className="h-full w-full object-cover"
-                        crossOrigin="anonymous"
                       />
                     </div>
                     <div className="p-3">

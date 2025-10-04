@@ -27,7 +27,7 @@ export function DropdownMenu({ children }: DropdownMenuProps) {
         if (React.isValidElement(child)) {
           // Only pass props to our custom components, not to DOM elements
           if (child.type === DropdownMenuTrigger || child.type === DropdownMenuContent) {
-            return React.cloneElement(child, { isOpen, setIsOpen } as any);
+            return React.cloneElement(child as React.ReactElement<{ isOpen?: boolean; setIsOpen?: (open: boolean) => void }>, { isOpen, setIsOpen });
           }
         }
         return child;
@@ -49,11 +49,11 @@ export function DropdownMenuTrigger({ children, isOpen, setIsOpen, className = "
   
   // If children is a single React element, clone it with onClick
   if (React.isValidElement(children) && React.Children.count(children) === 1) {
-    const childProps = children.props as any;
-    return React.cloneElement(children, {
+    const childProps = children.props as { className?: string; onClick?: () => void };
+    return React.cloneElement(children as React.ReactElement<{ onClick?: () => void; className?: string }>, {
       onClick: handleClick,
       className: `${childProps.className || ''} ${className}`.trim()
-    } as any);
+    });
   }
   
   // Otherwise wrap in button
@@ -83,7 +83,7 @@ export function DropdownMenuContent({ children, className = "", isOpen, setIsOpe
         if (React.isValidElement(child)) {
           // Only pass setIsOpen to DropdownMenuItem components
           if (child.type === DropdownMenuItem) {
-            return React.cloneElement(child, { setIsOpen } as any);
+            return React.cloneElement(child as React.ReactElement<{ setIsOpen?: (open: boolean) => void }>, { setIsOpen });
           }
           // For other elements (like divs), don't pass our custom props
           return child;
