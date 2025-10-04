@@ -108,7 +108,7 @@ export default function CampusPage({ params }: CampusPageProps) {
         img: le.img || '/placeholder.svg',
         slug: le.slug || undefined,
       }));
-      const mappedEvents = events.map(ev => ({ ...ev, slug: (ev as any).slug ?? undefined }));
+      const mappedEvents = events.map(ev => ({ ...ev, slug: (ev as Event & { slug?: string }).slug ?? undefined }));
       console.log('Merged events:', { mappedLocal, mappedEvents });
       setMergedEvents(mappedLocal.concat(mappedEvents));
     } catch (err) {
@@ -127,7 +127,7 @@ export default function CampusPage({ params }: CampusPageProps) {
           img: le.img || '/placeholder.svg',
           slug: le.slug || undefined,
         }));
-        const mappedEvents = events.map(ev => ({ ...ev, slug: (ev as any).slug ?? undefined }));
+        const mappedEvents = events.map(ev => ({ ...ev, slug: (ev as Event & { slug?: string }).slug ?? undefined }));
         setMergedEvents(mappedLocal.concat(mappedEvents));
       } catch (err) {
         setMergedEvents(events);
