@@ -155,31 +155,8 @@ export default function CreateEventPage() {
       const result = await res.json();
       if (res.ok) {
         alert('Event created!');
-        try {
-          // also store the new event in localStorage so frontend lists can pick it up
-          const stored = localStorage.getItem('localEvents');
-          const localEvents = stored ? JSON.parse(stored) as Array<{id: string; category?: string; name?: string; img?: string; slug?: string; campus_slug?: string}> : [];
-          // create a simple frontend event shape
-          const rawCampus = data.campus_slug || (data.category && data.category.toString()) || undefined;
-          const normalizeToSlug = (v: string | undefined) => v ? v.toString().toLowerCase().replace(/[^a-z0-9\-]+/g, '-').replace(/^-+|-+$/g, '') : undefined;
-          const frontEvent = {
-            id: `local-${Date.now()}`,
-            // mark local-only events as 'Local' so they don't match site-wide category pages
-            category: 'Local',
-            name: data.eventName || 'Untitled',
-            img: data.landscapePoster || data.portraitPoster || '/placeholder.svg',
-            slug: (data.eventName || 'untitled').toString().toLowerCase().replace(/[^a-z0-9\-]/g, '-'),
-            // optional campus mapping if user selected one in the form (useful for campus pages)
-            campus_slug: normalizeToSlug(rawCampus),
-          };
-          localEvents.unshift(frontEvent);
-          localStorage.setItem('localEvents', JSON.stringify(localEvents));
-          // dispatch a custom event so components can listen and refresh their lists
-          window.dispatchEvent(new CustomEvent('events:updated', { detail: { events: localEvents } }));
-        } catch (e) {
-          // ignore localStorage errors
-          console.warn('Failed to persist event locally', e);
-        }
+        // Refresh the page or redirect to events list to show the new event from database
+        window.location.href = '/events';
       } else {
         alert(result.message || 'Error creating event');
       }

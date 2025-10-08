@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
-import NextImage from 'next/image';
+import Image from "next/image";
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -201,7 +201,7 @@ export default function EventsIndexPage() {
               return (
                 <div key={ev.id} className="border rounded shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                   <div className="relative h-40 bg-gray-100">
-                    <NextImage 
+                    <Image 
                       src={posterImage} 
                       alt={ev.event_name} 
                       width={400}

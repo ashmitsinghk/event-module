@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
-import NextImage from 'next/image';
+import Image from "next/image";
 import { getCampusById } from "@/lib/campuses";
 import { useSession } from "next-auth/react";
 const inter = Inter({ subsets: ["latin"] });
@@ -117,7 +117,7 @@ export default function CampusEventPage({ params }: PageProps) {
 				<main className="px-4 pb-8">
 					<div className="mb-4">
 						<div className="rounded-xl border-4 border-sky-300 overflow-hidden">
-							<NextImage src={event.img || session?.user?.image || "/brand1.svg"} alt={event.name} width={400} height={160} className="w-full h-40 object-cover" />
+							<Image src={event.img || session?.user?.image || "/brand1.svg"} alt={event.name} width={400} height={160} className="w-full h-40 object-cover" />
 						</div>
 					</div>
 

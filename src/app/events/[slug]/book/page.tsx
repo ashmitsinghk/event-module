@@ -3,7 +3,7 @@
 import React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import NextImage from 'next/image';
+import Image from "next/image";
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 
@@ -174,7 +174,7 @@ export default function BookEventPage({ params }: Props) {
         {event.venue && <p className="text-gray-700">{event.venue}</p>}
 
         {event.landscape_poster ? (
-          <NextImage src={event.landscape_poster} alt={event.event_name} width={800} height={400} className="w-full rounded" />
+          <Image src={event.landscape_poster} alt={event.event_name} width={800} height={400} className="w-full rounded" />
         ) : null}
 
         <div className="p-4 border rounded shadow-sm space-y-3">

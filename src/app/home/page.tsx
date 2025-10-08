@@ -5,19 +5,23 @@ import { useEffect, useState, useRef } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
-import NextImage from 'next/image'
+import Image from "next/image"
 import EventGrid from "../../components/home/events"
 import Categories from "../../components/home/categories"
-import Navbar from "../../components/home/navbar" 
+import Navbar from "../../components/home/navbar"
+import DesktopNavbar from "../../components/home/desktop-navbar"
+import DesktopMainLayout from "../../components/home/desktop-main-layout"
+import { useDesktop } from "../../hooks/useDesktop"
 const inter = Inter({ subsets: ["latin"] })
 
-type Banner = { id: string; title: string; img: string; alt: string }
+type Banner = { id: string; title: string; img: string; alt: string; description?: string }
 type EventCategory = { id: string; title: string; img: string }
 type Event = { id: string; category: string; name: string; price: string; img: string }
 
 export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const isDesktop = useDesktop()
 
   // Carousel state - ALL HOOKS MUST BE CALLED BEFORE ANY RETURNS
   const [index, setIndex] = useState(0)
@@ -26,8 +30,8 @@ export default function HomePage() {
   const touchDeltaX = useRef(0)
 
   const banners: Banner[] = [
-    { id: "b1", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
-    { id: "b2", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
+    { id: "b1", title: "Discover Amazing Events", img: "/Banner.svg", alt: "Event banner", description: "Find the best events, movies, and sports activities near you" },
+    { id: "b2", title: "New Experiences Await", img: "/Banner.svg", alt: "Fresh events banner", description: "Join exciting events and create memorable moments" },
   ]
 
   // Redirect to sign in if not authenticated
@@ -118,8 +122,44 @@ export default function HomePage() {
     { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg" },
     { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
     { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
+     { id: "e5", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg" },
+    { id: "e6", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg" },
+    { id: "e7", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
+    { id: "e8", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
   ]
 
+  // Prepare categories and events with hrefs
+  const routeMap: Record<string, string> = {
+    Campus: "/campus",
+    Events: "/Eventspage",
+    Movies: "/movies",
+    Home: "/home",
+    Sports: "/sports",
+  }
+  
+  const categoriesWithHref = eventCategories.map((c) => ({
+    id: c.id,
+    title: c.title,
+    img: c.img,
+    href: routeMap[c.title] ?? "/Eventspage",
+  }))
+
+  const eventsWithHref = events.map((e) => ({ 
+    ...e, 
+    href: `/Eventspage/Eventname/${e.id}` 
+  }))
+
+  // Desktop Layout
+  if (isDesktop) {
+    return (
+      <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
+        <DesktopNavbar logoText="EventApp" />
+        <DesktopMainLayout events={eventsWithHref} />
+      </div>
+    )
+  }
+
+  // Mobile Layout (existing)
   return (
     <div className={`min-h-dvh bg-gray-50 ${inter.className}`}>
       {/* Responsive container */}
@@ -143,8 +183,8 @@ export default function HomePage() {
                 {banners.map((b) => (
                   <div key={b.id} className="w-full shrink-0">
                     <div className="relative w-full aspect-[16/8] md:aspect-[20/7]">
-                      <NextImage
-                        src={b.img || "/placeholder.svg"}
+                      <Image
+                        src={"/brand1.svg"}
                         alt={b.alt}
                         width={800}
                         height={400}
@@ -175,38 +215,16 @@ export default function HomePage() {
           </section>
 
           {/* Categories */}
-          {/* compute hrefs with a small mapping to avoid an unreadable inline ternary */}
-          {
-            /* explicit mapping so future categories are easy to extend */
-          }
-          {(() => {
-            const routeMap: Record<string, string> = {
-              Campus: "/campus",
-              Events: "/Eventspage",
-              Movies: "/movies",
-              Home: "/home",
-              Sports: "/sports",
-            }
-            const categoriesWithHref = eventCategories.map((c) => ({
-              id: c.id,
-              title: c.title,
-              img: c.img,
-              href: routeMap[c.title] ?? "/Eventspage",
-            }))
-
-            return (
-              <Categories
-                categories={categoriesWithHref}
-                title="Categories"
-                seeAllHref="/Eventspage"
-                gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
-              />
-            )
-          })()}
+          <Categories
+            categories={categoriesWithHref}
+            title="Categories"
+            seeAllHref="/Eventspage"
+            gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
+          />
 
           {/* All Events */}
           <EventGrid
-            events={events.map((e) => ({ ...e, href: `/Eventspage/Eventname/${e.id}` }))}
+            events={eventsWithHref}
             title="All Events"
             seeAllHref="/home"
             gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
