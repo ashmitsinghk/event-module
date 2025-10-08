@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
-import NextImage from 'next/image';
+import Image from "next/image";
 import Link from "next/link";
 import { getCampusById } from "@/lib/campuses";
 
@@ -125,7 +125,7 @@ export default function CampusPage({ params }: CampusPageProps) {
               <span className="text-lg font-bold">Logo</span>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-zinc-300 flex items-center justify-center overflow-hidden">
                 {session?.user?.image ? (
-                  <NextImage 
+                  <Image 
                     src={session.user.image} 
                     alt={session.user.name || "User profile"} 
                     width={40}
@@ -163,7 +163,7 @@ export default function CampusPage({ params }: CampusPageProps) {
         <main className="px-4 pb-[96px]">
           <section aria-label="Campus Info" className="mb-6">
             <div className="relative w-full h-128 overflow-hidden rounded-xl">
-              <NextImage
+              <Image
                 src={campus.image}
                 alt={campus.name}
                 width={800}
@@ -202,7 +202,7 @@ export default function CampusPage({ params }: CampusPageProps) {
                     <Link key={event.id} href={`/sports/Eventname/${slug}`} className="block">
                       <article className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
                         <div className="h-28 w-full bg-zinc-100">
-                          <NextImage src={event.img || "/placeholder.svg"} alt={event.name} width={300} height={112} className="h-full w-full object-cover" />
+                          <Image src={event.img || "/placeholder.svg"} alt={event.name} width={300} height={112} className="h-full w-full object-cover" />
                         </div>
                         <div className="p-3">
                           <p className="text-[11px] text-zinc-500">{event.category}</p>

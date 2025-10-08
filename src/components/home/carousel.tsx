@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import NextImage from 'next/image';
+import Image from "next/image";
 
 export type Banner = { id: string; title: string; img?: string; alt?: string };
 
@@ -98,7 +98,7 @@ export default function Carousel({ banners, autoplay = true, interval = 5000, cl
                 className="relative w-full h-full rounded-xl overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]"
                 onClick={() => onSlideClick ? onSlideClick(slideIndex) : goToSlide(slideIndex)}
               >
-                <NextImage src={b.img || "/placeholder.svg"} alt={b.alt || b.title} width={400} height={200} className="h-full w-full object-cover" />
+                <Image src={b.img || "/placeholder.svg"} alt={b.alt || b.title} width={400} height={200} className="h-full w-full object-cover" />
                 <div className="absolute inset-0 flex items-start">
                   <h3 className="m-4 rounded-md bg-white/80 px-3 py-1.5 text-sm font-bold text-zinc-900">{b.title}</h3>
                 </div>

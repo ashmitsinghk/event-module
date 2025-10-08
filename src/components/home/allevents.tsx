@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
-import NextImage from 'next/image'
+import Image from "next/image";
 import { getCampusById } from "@/lib/campuses";
 import Navbar from "./navbar"
 
@@ -199,21 +199,22 @@ export default function AllCampuses({
                     onClick={() => handleCampusClick(event.slug)}
                     className="overflow-hidden rounded-xl border border-zinc-200 bg-white cursor-pointer hover:shadow-md transition-shadow duration-200"
                   >
-                    <div className="h-28 w-full bg-zinc-100">
-                      <NextImage
+                    <div className="h-48 w-full bg-zinc-100">
+                      <Image
                         src={event.img || "/placeholder.svg"}
                         alt={event.name}
-                        width={300}
-                        height={112}
+                        width={400}
+                        height={192}
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <div className="p-3">
-                      <p className="text-[11px] text-zinc-500">{event.category}</p>
-                      <h3 className="mt-0.5 line-clamp-2 text-sm font-medium">{event.name}</h3>
-                      <p className="mt-1 text-[10px] text-blue-600">View Campus →</p>
+                    <div className="p-4">
+                      <p className="text-xs text-zinc-500">{event.category}</p>
+                      <h3 className="mt-1 line-clamp-2 text-base font-medium">{event.name}</h3>
+                      <p className="mt-2 text-sm text-blue-600">View Campus →</p>
                     </div>
                   </article>
+                  
                 ))}
             </div>
           </section>

@@ -5,7 +5,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Inter } from "next/font/google";
-import NextImage from 'next/image';
+import Image from "next/image";
 import Link from "next/link";
 import EventGrid from "@/components/home/events";
 import CampusEventComponent from "@/components/home/slugfiles";
@@ -186,7 +186,7 @@ export default function CampusPage({ params }: CampusPageProps) {
         <main className="px-4 pb-[96px]">
           <section aria-label="Campus Info" className="mb-6">
             <div className="relative w-full h-128 overflow-hidden rounded-xl">
-              <NextImage
+              <Image
                 src={campus.image}
                 alt={campus.name}
                 width={800}

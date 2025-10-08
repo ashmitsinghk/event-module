@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import NextImage from 'next/image';
+import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { signOut } from "next-auth/react";
@@ -125,7 +125,7 @@ export default function Profile() {
             {registeredEvents.map((event) => (
               <div key={event.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                 <div className="aspect-square bg-gray-100">
-                  <NextImage 
+                  <Image 
                     src={event.image} 
                     alt={event.name}
                     width={200}
@@ -156,7 +156,7 @@ export default function Profile() {
               {publishedEvents.map((event) => (
                 <div key={event.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                   <div className="aspect-square bg-gray-100">
-                    <NextImage 
+                    <Image 
                       src={event.img || '/placeholder.svg'} 
                       alt={event.name}
                       width={200}

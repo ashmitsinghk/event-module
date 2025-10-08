@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSession } from 'next-auth/react';
-import NextImage from 'next/image';
+import Image from "next/image";
 
 
 interface NavbarProps {
@@ -49,7 +49,7 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
             }}
           >
             {session?.user?.image ? (
-              <NextImage 
+              <Image 
                 src={session.user.image} 
                 alt={session.user.name || "User profile"} 
                 width={40}
