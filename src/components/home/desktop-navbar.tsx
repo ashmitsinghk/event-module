@@ -42,10 +42,10 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
         <span className="text-lg md:text-xl font-bold">Logo</span>
         <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
           <button 
-            className="text-lg md:text-xl font-bold text-white border border-zinc-900 rounded-lg px-4 py-2 bg-zinc-800 transition-colors"
+           
             onClick={() => window.location.href = "/events/create"}
           >
-            New event
+            <img src="/newevent.svg" alt="New event" className="inline w-[126px] h-[32px] mr-2 -mt-1" />
           </button>
           
           {/* Search Container - Expandable */}

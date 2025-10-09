@@ -36,6 +36,16 @@ export default function HomePage() {
   const sliderRef = useRef<HTMLDivElement>(null)
   const touchStartX = useRef<number | null>(null)
   const touchDeltaX = useRef(0)
+  const [activeFilters, setActiveFilters] = useState<string[]>([])
+
+  // Toggle filter function
+  const toggleFilter = (filter: string) => {
+    setActiveFilters(prev => 
+      prev.includes(filter) 
+        ? prev.filter(f => f !== filter)
+        : [...prev, filter]
+    );
+  };
 
   const banners: Banner[] = [
     { id: "b1", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
@@ -247,18 +257,46 @@ export default function HomePage() {
             gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
           />
           <div className="flex flex-row gap-3 md:gap-4 justify-center mb-6 md:mb-8">
-          <button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  Category
-</button>
-<button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  Date
-</button>
-<button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  Price
-</button>
-<button className="px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">
-  language
-</button>
+          <button 
+            onClick={() => toggleFilter('category')}
+            className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
+              activeFilters.includes('category')
+                ? 'bg-gray-800 text-gray-200'
+                : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+            }`}
+          >
+            Category
+          </button>
+          <button 
+            onClick={() => toggleFilter('date')}
+            className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
+              activeFilters.includes('date')
+                ? 'bg-gray-800 text-gray-200'
+                : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+            }`}
+          >
+            Date
+          </button>
+          <button 
+            onClick={() => toggleFilter('price')}
+            className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
+              activeFilters.includes('price')
+                ? 'bg-gray-800 text-gray-200'
+                : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+            }`}
+          >
+            Price
+          </button>
+          <button 
+            onClick={() => toggleFilter('language')}
+            className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
+              activeFilters.includes('language')
+                ? 'bg-gray-800 text-gray-200'
+                : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+            }`}
+          >
+            Language
+          </button>
 </div>
 
           {/* All Events */}

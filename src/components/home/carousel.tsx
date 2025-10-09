@@ -38,7 +38,7 @@ export default function Carousel({ banners, autoplay = true, interval = 5000, cl
     el.style.transition = "transform 400ms ease";
     let transform;
     if (index === 0) transform = "0%";
-    else if (index === banners.length - 1) transform = `calc(-${index * 100}% + 50%)`;
+    else if (index === banners.length - 1) transform = `calc(-${index * 100}% + 150%)`;
     else transform = `calc(-${index * 100}% + 25%)`;
     el.style.transform = transform;
   }, [index, banners.length]);
@@ -90,15 +90,19 @@ export default function Carousel({ banners, autoplay = true, interval = 5000, cl
         <div
           ref={sliderRef}
           className="flex"
-          style={{ width: `${banners.length * 15}%`, transform: `translateX(calc(-${index * 100}% + 25%))`, height: "100%" }}
+          style={{ width: `${banners.length * 19}%`, transform: `translateX(calc(-${index * 100}% + 15%))`, height: "120%" }}
         >
           {banners.map((b, slideIndex) => (
-            <div key={b.id} className="w-full h-full shrink-0 px-4">
+            <div key={b.id} className="w-full h-full shrink-0 px-2">
               <div
-                className="relative w-full h-full rounded-xl overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]"
+                className={`relative w-full h-full rounded-xl overflow-hidden cursor-pointer transition-all duration-500 hover:scale-[1.02] ${
+                  slideIndex === index 
+                    ? 'z-60 transform -translate-y-4 shadow-2xl rounded-lg' 
+                    : ' transform translate-y-0 shadow-lg'
+                }`}
                 onClick={() => onSlideClick ? onSlideClick(slideIndex) : goToSlide(slideIndex)}
               >
-                <Image src={b.img || "/placeholder.svg"} alt={b.alt || b.title} width={400} height={200} className="h-full w-full object-cover" />
+                <Image src={b.img || "/placeholder.svg"} alt={b.alt || b.title} width={400} height={200} className="h-full w-full object-cover rounded-lg" />
                 <div className="absolute inset-0 flex items-start">
                   <h3 className="m-4 rounded-md bg-white/80 px-3 py-1.5 text-sm font-bold text-zinc-900">{b.title}</h3>
                 </div>
@@ -108,12 +112,7 @@ export default function Carousel({ banners, autoplay = true, interval = 5000, cl
         </div>
 
         {/* Navigation Arrows */}
-        <button onClick={goToPrevious} className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white/90 rounded-full p-2 md:p-3 shadow-lg transition-all" aria-label="Previous slide">
-          <svg className="w-4 h-4 md:w-5 md:h-5 text-zinc-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-        </button>
-        <button onClick={goToNext} className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white/90 rounded-full p-2 md:p-3 shadow-lg transition-all" aria-label="Next slide">
-          <svg className="w-4 h-4 md:w-5 md:h-5 text-zinc-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-        </button>
+        
 
         {/* Clickable Dots */}
         <div className="absolute bottom-2 md:bottom-4 left-0 right-0 flex justify-center gap-2 md:gap-3">
