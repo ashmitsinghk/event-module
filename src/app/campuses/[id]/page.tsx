@@ -89,6 +89,16 @@ export default function CampusPage({ params }: CampusPageProps) {
 
   // Merge local events (from localStorage) that target this campus
   const [mergedEvents, setMergedEvents] = useState<Event[]>([]);
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
+
+  // Toggle filter function
+  const toggleFilter = (filter: string) => {
+    setActiveFilters(prev => 
+      prev.includes(filter) 
+        ? prev.filter(f => f !== filter)
+        : [...prev, filter]
+    );
+  };
 
   // helper to normalize incoming path/id to a slug we compare against stored campus_slug
   const normalizeToSlug = (v: string | undefined) =>
@@ -202,10 +212,46 @@ export default function CampusPage({ params }: CampusPageProps) {
             </div>
           </section>
           <div className="flex flex-row gap-3 justify-center mb-6">
-            <button className="px-3 py-1 text-sm font-medium text-white bg-gray-800 rounded-full hover:bg-gray-200 hover:text-gray-800">Category</button>
-            <button className="px-3 py-1 text-sm font-medium text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">Date</button>
-            <button className="px-3 py-1 text-sm font-medium text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">Price</button>
-            <button className="px-3 py-1 text-sm font-medium text-white bg-gray-800 rounded-full hover:bg-gray-100 hover:text-gray-800">Language</button>
+            <button 
+              onClick={() => toggleFilter('category')}
+              className={`px-3 py-1 text-sm font-medium rounded-full transition-colors ${
+                activeFilters.includes('category')
+                   ? 'bg-gray-800 text-gray-200'
+                  : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+              }`}
+            >
+              Category
+            </button>
+            <button 
+              onClick={() => toggleFilter('date')}
+              className={`px-3 py-1 text-sm font-medium rounded-full transition-colors ${
+                activeFilters.includes('date')
+                  ? 'bg-gray-800 text-gray-200'
+                  : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+              }`}
+            >
+              Date
+            </button>
+            <button 
+              onClick={() => toggleFilter('price')}
+              className={`px-3 py-1 text-sm font-medium rounded-full transition-colors ${
+                activeFilters.includes('price')
+                  ? 'bg-gray-800 text-gray-200'
+                  : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+              }`}
+            >
+              Price
+            </button>
+            <button 
+              onClick={() => toggleFilter('language')}
+              className={`px-3 py-1 text-sm font-medium rounded-full transition-colors ${
+                activeFilters.includes('language')
+                   ? 'bg-gray-800 text-gray-200'
+                  : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+              }`}
+            >
+              Language
+            </button>
           </div>
           <EventGrid
             events={mergedEvents

@@ -30,8 +30,8 @@ export default function DesktopCategoryTabs({ categories, onCategoryChange }: Pr
               onClick={() => handleTabClick(category.id)}
               className={`px-6 py-3 rounded-md font-medium text-sm transition-all duration-200 ${
                 activeTab === category.id
-                  ? 'bg-gray-200 text-gray-900 '
-                  : 'text-gray-400 hover:text-gray-900 '
+                  ? 'bg-gray-200 text-gray-900 font-bold '
+                  : 'text-gray-400 hover:text-gray-900 font-medium '
               }`}
             >
               {category.label}

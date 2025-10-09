@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import DesktopEventHero from './desktop-event-hero'
-import DesktopBanner from './desktop-banner'
 import DesktopCategoryTabs from './desktop-category-tabs'
 import DesktopArtistsNearYou from './desktop-artists-near-you'
 import DesktopSidebarFilters, { defaultFilters } from './desktop-sidebar-filters'
@@ -18,6 +17,9 @@ type Event = {
 type Props = {
   events: Event[];
 }
+type artist={
+  name:string;
+}
 
 export default function DesktopMainLayout({ events }: Props) {
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -34,8 +36,8 @@ export default function DesktopMainLayout({ events }: Props) {
       venue: 'PCA Stadium, Mohali, Punjab',
       language: 'Punjabi',
       ageRating: 'PG13',
-      posterImage: '/diljit.svg',
-      backgroundImage: '/karan.svg'
+      posterImage: '/flyer.svg',
+      backgroundImage: '/flyer.svg'
     },
     {
       id: 'featured-2',
@@ -170,10 +172,10 @@ export default function DesktopMainLayout({ events }: Props) {
             </div>
 
             {/* Events Grid */}
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-4 gap-6">
               {filteredEvents.map((event) => (
-                <div key={event.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 group">
-                  <div className="aspect-[4/3] relative overflow-hidden bg-gray-100">
+                <div key={event.id} className="bg-white rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                  <div className="aspect-[4/3] h-[235px] w-[190px]  relative overflow-hidden ">
                     <img
                       src={event.img || '/placeholder.svg'}
                       alt={event.name}

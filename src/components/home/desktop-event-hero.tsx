@@ -128,7 +128,7 @@ export default function DesktopEventHero({ events }: Props) {
   return (
     <section className="mb-1">
       <div 
-        className="relative w-full overflow-hidden rounded-2xl bg-gray-900 shadow-lg cursor-grab active:cursor-grabbing"
+        className="relative w-full overflow-hidden  bg-gray-900 shadow-lg cursor-grab active:cursor-grabbing"
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -150,9 +150,9 @@ export default function DesktopEventHero({ events }: Props) {
                   <Image
                     src={event.backgroundImage || "karan.svg"}
                     alt="Event background"
-                    width={1800}
+                    width={100}
                     height={400}
-                    className="h-full w-full object-cover"
+                    className="h-full w-[1800px] object-cover"
                     priority={idx === 0}
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-white/40 to-white/60" />
@@ -162,7 +162,7 @@ export default function DesktopEventHero({ events }: Props) {
                 <div className="relative z-10 flex items-center justify-between p-8 min-h-[400px]">
                   {/* Event Poster */}
                   <div className="flex-shrink-0">
-                    <div className="w-64 h-80 rounded-xl overflow-hidden shadow-2xl">
+                    <div className="w-64 h-80 rounded-xl overflow-hidden shadow-2xl ml-[164px]">
                       <Image
                         src={event.posterImage || "/brand1.svg"}
                         alt={event.title}
@@ -174,7 +174,7 @@ export default function DesktopEventHero({ events }: Props) {
                   </div>
 
                   {/* Event Details */}
-                  <div className="flex-1 ml-12 text-white">
+                  <div className="flex-1 ml-24 text-white">
                     {/* Category Badge */}
                     <div className="inline-block">
                       <span className="bg-gray-900 text-white px-3 py-1 rounded-full text-sm font-medium uppercase tracking-wide">

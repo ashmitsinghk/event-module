@@ -118,14 +118,14 @@ export default function HomePage() {
   ]
 
   const events: Event[] = [
-    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg" },
-    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg" },
-    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
-    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
-     { id: "e5", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg" },
-    { id: "e6", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg" },
-    { id: "e7", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
-    { id: "e8", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
+    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
+    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/flyer.svg" },
+    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
+    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/flyer.svg" },
+     { id: "e5", category: "Campus", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
+    { id: "e6", category: "Events", name: "Event name", price: "₹1099", img: "/flyer.svg" },
+    { id: "e7", category: "Movies", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
+    { id: "e8", category: "Sports", name: "Event name", price: "₹1099", img: "/flyer.svg" },
   ]
 
   // Prepare categories and events with hrefs
