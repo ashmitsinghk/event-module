@@ -5,6 +5,51 @@ import Image from "next/image";
 
 export type Banner = { id: string; title: string; img?: string; alt?: string };
 
+// Reusable FilterButtons component
+interface FilterButtonsProps {
+  filters: string[];
+  activeFilters: string[];
+  onToggleFilter: (filter: string) => void;
+  className?: string;
+}
+
+export function FilterButtons({ filters, activeFilters, onToggleFilter, className = "" }: FilterButtonsProps) {
+  return (
+    <div className={`flex flex-row gap-3 md:gap-4 mb-6 md:mb-8 ${className}`}>
+      {filters.map((filter) => (
+        <button
+          key={filter}
+          onClick={() => onToggleFilter(filter.toLowerCase())}
+          className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
+            activeFilters.includes(filter.toLowerCase())
+              ? 'bg-gray-800 text-gray-200'
+              : 'text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800'
+          }`}
+        >
+          {filter}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Custom hook for filter management
+export function useFilters(initialFilters: string[] = []) {
+  const [activeFilters, setActiveFilters] = useState<string[]>(initialFilters);
+
+  const toggleFilter = (filter: string) => {
+    setActiveFilters(prev => 
+      prev.includes(filter) 
+        ? prev.filter(f => f !== filter)
+        : [...prev, filter]
+    );
+  };
+
+  const clearFilters = () => setActiveFilters([]);
+  
+  return { activeFilters, toggleFilter, clearFilters };
+}
+
 interface Props {
   banners: Banner[];
   autoplay?: boolean;

@@ -24,7 +24,7 @@ type artist={
 export default function DesktopMainLayout({ events }: Props) {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({})
-
+const artist1=DesktopArtistsNearYou;
   // Featured events data for sliding hero section
   const featuredEvents = [
     {
@@ -85,8 +85,8 @@ export default function DesktopMainLayout({ events }: Props) {
 
   // Category tabs data
   const categoryTabs = [
-    { id: 'all', label: 'All Events', href: '/events', isActive: true },
-    { id: 'campus', label: 'Campus Events', href: '/campus-events' },
+    { id: 'all', label: 'All Events', href: '/home', isActive: true },
+    { id: 'campus', label: 'Campus Events', href: '/campus' },
     { id: 'events', label: 'Events', href: '/Eventspage' },
     { id: 'movies', label: 'Movies', href: '/movies' },
     { id: 'sports', label: 'Sports', href: '/sports' },
@@ -136,7 +136,7 @@ export default function DesktopMainLayout({ events }: Props) {
 
       {/* Artists Near You */}
       <div className="w-full">
-        <DesktopArtistsNearYou />
+        <DesktopArtistsNearYou  />
       </div>
 
       {/* Main Content Area with Sidebar */}
