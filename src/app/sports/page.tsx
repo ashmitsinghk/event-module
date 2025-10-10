@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
 import EventGrid from "../../components/home/events"
 import Categories from "../../components/home/categories"
-import Carousel, { FilterButtons, useFilters } from "../../components/home/carousel"
+import BannerCarousel, { FilterButtons, useFilters } from "../../components/home/carousel"
 import Navbar from "../../components/home/navbar"
 import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
@@ -96,8 +96,8 @@ export default function HomePage() {
         <Navbar />
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24">
-          {/* Banner carousel (replaced by Carousel component) */}
-          <Carousel banners={banners} />
+          {/* Banner carousel (replaced by BannerCarousel component) */}
+          <BannerCarousel banners={banners} />
 
           {/* Categories */}
           <Categories

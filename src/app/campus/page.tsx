@@ -1,20 +1,19 @@
 "use client"
 
-import React from "react"
-import { useEffect } from "react"
+import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
 import EventGrid from "../../components/home/events"
 import Categories from "../../components/home/categories"
-import Carousel, { FilterButtons, useFilters } from "../../components/home/carousel"
+import BannerCarousel, { FilterButtons, useFilters } from "../../components/home/carousel"
 import Navbar from "../../components/home/navbar"
 import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
 
 const inter = Inter({ subsets: ["latin"] })
 
-type Banner = { id: string; title: string; img: string; alt: string }
+type Banner = {  id: string; title: string; img: string; alt: string }
 type EventCategory = { id: string; title: string; img: string }
 type Event = { id: string; category: string; name: string; price: string; img: string }
 
@@ -22,9 +21,9 @@ export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const isDesktop = useDesktop()
-
   const { activeFilters, toggleFilter } = useFilters()
 
+  // Banners (used by your Carousel component)
   const banners: Banner[] = [
     { id: "b1", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
     { id: "b2", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
@@ -32,16 +31,14 @@ export default function HomePage() {
     { id: "b4", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
   ]
 
-  // Redirect to sign in if not authenticated
+  // Redirect to sign-in if not authenticated
   useEffect(() => {
-    if (status === "loading") return // Still loading
+    if (status === "loading") return
     if (!session) {
       router.push("/auth/signin")
-      return
     }
   }, [session, status, router])
 
-  // Show loading while checking authentication
   if (status === "loading") {
     return (
       <div className={`min-h-dvh bg-white flex items-center justify-center ${inter.className}`}>
@@ -53,11 +50,7 @@ export default function HomePage() {
     )
   }
 
-  // Don't render the page if not authenticated
-  if (!session) {
-    return null
-  }
-
+  if (!session) return null
 
   const eventCategories: EventCategory[] = [
     { id: "c1", title: "IIT-D", img: "/pears.svg" },
@@ -80,17 +73,22 @@ export default function HomePage() {
 
   return (
     <div className={`min-h-dvh bg-gray-50 ${inter.className}`}>
-      {/* Responsive container */}
-     
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24">
-          {/* Banner carousel */}
-          <Carousel banners={banners} />
-
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 ">
+          {/* ✅ Carousel (your component handles all functionality) */}
+          <BannerCarousel banners={banners} />
           {/* Categories */}
-          <Categories categories={eventCategories.map((c, i) => ({ id: c.id, title: c.title, img: c.img, href: `#` }))} title="Campuses" />
+          <Categories
+            categories={eventCategories.map((c) => ({
+              id: c.id,
+              title: c.title,
+              img: c.img,
+              href: `#`,
+            }))}
+            title="Campuses"
+          />
 
           {/* Filter Buttons */}
           <FilterButtons 
@@ -100,7 +98,7 @@ export default function HomePage() {
             className="justify-center"
           />
 
-          {/* All Events */}
+          {/* Events */}
           <EventGrid
             events={events.map((e) => ({ ...e, href: `/campuses/${e.id}` }))}
             title="All Campus Events"
@@ -109,11 +107,6 @@ export default function HomePage() {
           />
         </main>
       </div>
-
-      {/* Bottom Tab Bar */}
-      
     </div>
   )
 }
-
-/* Components */
