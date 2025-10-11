@@ -2,6 +2,7 @@
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import { EffectCoverflow } from "swiper/modules";
+import { useState } from "react";
 import "swiper/css";
 import "swiper/css/effect-coverflow";
 
@@ -80,5 +81,47 @@ export default function BannerCarousel({ banners }: BannerCarouselProps) {
 }
 
 // Export as both default and named export to match import patterns
-
 export { BannerCarousel as Carousel };
+
+// Filter functionality
+export function useFilters() {
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
+
+  const toggleFilter = (filter: string) => {
+    setActiveFilters(prev => 
+      prev.includes(filter) 
+        ? prev.filter(f => f !== filter)
+        : [...prev, filter]
+    );
+  };
+
+  return { activeFilters, toggleFilter };
+}
+
+// FilterButtons component
+interface FilterButtonsProps {
+  filters: string[];
+  activeFilters: string[];
+  onToggleFilter: (filter: string) => void;
+  className?: string;
+}
+
+export function FilterButtons({ filters, activeFilters, onToggleFilter, className = "" }: FilterButtonsProps) {
+  return (
+    <div className={`flex flex-wrap gap-2 mb-6 ${className}`}>
+      {filters.map((filter) => (
+        <button
+          key={filter}
+          onClick={() => onToggleFilter(filter)}
+          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            activeFilters.includes(filter)
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+          }`}
+        >
+          {filter}
+        </button>
+      ))}
+    </div>
+  );
+}

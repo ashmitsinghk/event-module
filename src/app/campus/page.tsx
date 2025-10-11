@@ -36,6 +36,7 @@ export default function HomePage() {
     { id: "b2", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
     { id: "b3", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
     { id: "b4", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
+     {id: "b5", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner"},
   ]
 
   // Redirect to sign-in if not authenticated
