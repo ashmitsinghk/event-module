@@ -39,15 +39,15 @@ export default function Categories({
         {categories.map((category) => (
           <div key={category.id} className="text-center">
             <Link href={category.href || '#'} className="block">
-              <div className="mx-auto h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 overflow-hidden rounded-full border border-zinc-200 bg-white mb-2">
-                <Image
-                  src={category.img || '/placeholder.svg'}
-                  alt={category.title}
-                  width={96}
-                  height={96}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              <div className="mx-auto h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 overflow-hidden border border-gray-100 bg-white mb-2">
+  <Image
+    src={category.img || '/placeholder.svg'}
+    alt={category.title}
+    width={96}
+    height={96}
+    className="h-full w-full object-cover"
+  />
+</div>
               <p className="text-xs md:text-sm font-bold text-zinc-700">{category.title}</p>
             </Link>
           </div>

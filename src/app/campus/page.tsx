@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
 import EventGrid from "../../components/home/events"
 import Categories from "../../components/home/categories"
-import Carousel from "../../components/home/carousel"
+import BannerCarousel, { FilterButtons, useFilters } from "../../components/home/carousel"
 import Navbar from "../../components/home/navbar"
+import DesktopMainLayout from "../../components/home/desktop-main-layout"
+import { useDesktop } from "../../hooks/useDesktop"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -18,6 +20,8 @@ type Event = { id: string; category: string; name: string; price: string; img: s
 export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const isDesktop = useDesktop()
+  const { activeFilters, toggleFilter } = useFilters()
 
   const [activeFilters, setActiveFilters] = useState<string[]>([])
 
@@ -67,11 +71,16 @@ export default function HomePage() {
   ]
 
   const events: Event[] = [
-    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg" },
-    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg" },
-    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
-    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
+    { id: "e1", category: "Campus", name: "IIT-D Tech Fest", price: "₹599", img: "/IITD.svg" },
+    { id: "e2", category: "Campus", name: "DU Cultural Night", price: "₹399", img: "/DU.svg" },
+    { id: "e3", category: "Campus", name: "DTU Innovation Summit", price: "₹799", img: "/DTU.jpg" },
+    { id: "e4", category: "Campus", name: "AIIMS Health Expo", price: "₹299", img: "/AIIMS.svg" },
   ]
+
+  // If desktop, use DesktopMainLayout
+  if (isDesktop) {
+    return <DesktopMainLayout events={events} />
+  }
 
   return (
     <div className={`min-h-dvh bg-gray-50 ${inter.className}`}>
