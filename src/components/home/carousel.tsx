@@ -80,5 +80,5 @@ export default function BannerCarousel({ banners }: BannerCarouselProps) {
 }
 
 // Export as both default and named export to match import patterns
-export default BannerCarousel;
+
 export { BannerCarousel as Carousel };
