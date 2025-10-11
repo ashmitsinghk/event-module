@@ -23,6 +23,17 @@ export default function HomePage() {
   const isDesktop = useDesktop()
   const { activeFilters, toggleFilter } = useFilters()
 
+  const [activeFilters, setActiveFilters] = useState<string[]>([])
+
+  // Toggle filter function
+  const toggleFilter = (filter: string) => {
+    setActiveFilters(prev =>
+      prev.includes(filter)
+        ? prev.filter(f => f !== filter)
+        : [...prev, filter]
+    )
+  }
+
   // Banners (used by your Carousel component)
   const banners: Banner[] = [
     { id: "b1", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
@@ -78,7 +89,7 @@ export default function HomePage() {
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 ">
           {/* ✅ Carousel (your component handles all functionality) */}
-          <BannerCarousel banners={banners} />
+          <Carousel banners={banners} />
           {/* Categories */}
           <Categories
             categories={eventCategories.map((c) => ({
@@ -91,12 +102,21 @@ export default function HomePage() {
           />
 
           {/* Filter Buttons */}
-          <FilterButtons 
-            filters={['Category', 'Date', 'Price', 'Language']}
-            activeFilters={activeFilters}
-            onToggleFilter={toggleFilter}
-            className="justify-center"
-          />
+          <div className="flex flex-row gap-3 md:gap-4 justify-center mb-6 md:mb-8">
+            {["category", "date", "price", "language"].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => toggleFilter(filter)}
+                className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
+                  activeFilters.includes(filter)
+                    ? "bg-gray-800 text-gray-200"
+                    : "text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800"
+                }`}
+              >
+                {filter.charAt(0).toUpperCase() + filter.slice(1)}
+              </button>
+            ))}
+          </div>
 
           {/* Events */}
           <EventGrid

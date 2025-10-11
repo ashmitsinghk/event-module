@@ -4,7 +4,6 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { EffectCoverflow } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/effect-coverflow";
-import { useState } from "react";
 
 interface Banner {
   id: string;
@@ -20,14 +19,7 @@ interface BannerCarouselProps {
   banners: Banner[];
 }
 
-interface FilterButtonsProps {
-  filters: string[];
-  activeFilters: string[];
-  onToggleFilter: (filter: string) => void;
-  className?: string;
-}
-
-function BannerCarousel({ banners }: BannerCarouselProps) {
+export default function BannerCarousel({ banners }: BannerCarouselProps) {
   return (
     <div className="w-full py-4">
       <Swiper
@@ -83,42 +75,6 @@ function BannerCarousel({ banners }: BannerCarouselProps) {
           </SwiperSlide>
         ))}
       </Swiper>
-    </div>
-  );
-}
-
-// Hook for managing filters
-export function useFilters() {
-  const [activeFilters, setActiveFilters] = useState<string[]>([]);
-
-  const toggleFilter = (filter: string) => {
-    setActiveFilters(prev => 
-      prev.includes(filter) 
-        ? prev.filter(f => f !== filter)
-        : [...prev, filter]
-    );
-  };
-
-  return { activeFilters, toggleFilter };
-}
-
-// Filter buttons component
-export function FilterButtons({ filters, activeFilters, onToggleFilter, className = "" }: FilterButtonsProps) {
-  return (
-    <div className={`flex gap-2 mb-4 flex-wrap ${className}`}>
-      {filters.map((filter) => (
-        <button
-          key={filter}
-          onClick={() => onToggleFilter(filter)}
-          className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-            activeFilters.includes(filter)
-              ? 'bg-sky-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
-        >
-          {filter}
-        </button>
-      ))}
     </div>
   );
 }
