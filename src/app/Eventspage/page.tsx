@@ -12,6 +12,7 @@ import Navbar from "../../components/home/navbar"
 import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
 const inter = Inter({ subsets: ["latin"] })
+import DesktopNavbar from "../../components/home/desktop-navbar"
 
 
 type Banner = { id: string; title: string; img: string; alt: string }
@@ -75,7 +76,12 @@ export default function HomePage() {
     { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
   ]
   if (isDesktop) {
-    return <DesktopMainLayout events={events} />
+    return (
+              <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
+                <DesktopNavbar logoText="EventApp" />
+                <DesktopMainLayout events={events} />
+              </div>
+            )
   }
 
   return (

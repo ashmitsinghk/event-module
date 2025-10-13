@@ -118,14 +118,14 @@ export default function HomePage() {
   ]
 
   const events: Event[] = [
-    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
-    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/flyer.svg" },
-    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
-    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/flyer.svg" },
-     { id: "e5", category: "Campus", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
-    { id: "e6", category: "Events", name: "Event name", price: "₹1099", img: "/flyer.svg" },
-    { id: "e7", category: "Movies", name: "Event name", price: "₹1099", img: "/zerotoone.svg" },
-    { id: "e8", category: "Sports", name: "Event name", price: "₹1099", img: "/flyer.svg" },
+    { id: "e1", category: "Concert", name: "Travis Scott – Circus Maximus Tour delhi", price: "FREE", img: "/Travis Scott – Circus Maximus Tour delhi potrait.avif" },
+    { id: "e2", category: "Movies", name: "GO GOA GONE 2", price: "FREE", img: "/GO GOA GONE 2 POTRAIT.jpg" },
+    { id: "e3", category: "Event", name: "Zero to One", price: "FREE", img: "/zerotoone.svg" },
+    { id: "e4", category: "Fair", name: "iHGF Delhi Fair Autumn Edition", price: "FREE", img: "/IHGF potrait.jpg" },
+     { id: "e5", category: "Sports", name: "East Bengal FC vs Real Kashmir FC", price: "₹FREE", img: "/East Bengal FC vs Real Kashmir FC potrait.jpg" },
+    { id: "e6", category: "Events", name: "Udgaar 2025 – Youth Cultural Festival", price: "FREE", img: "/Udgaar 2025.jpg" },
+    { id: "e7", category: "Movies", name: "Kantara: A Legend Chapter 1", price: "FREE", img: "/Kantara.jpg" },
+    { id: "e8", category: "Concert", name: "Karan Aujla India Tour", price: "FREE", img: "/flyer.svg" },
   ]
 
   // Prepare categories and events with hrefs
