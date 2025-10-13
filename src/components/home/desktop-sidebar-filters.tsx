@@ -21,7 +21,7 @@ type Props = {
 
 export default function DesktopSidebarFilters({ filters, onFilterChange }: Props) {
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({})
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(filters.map(f => f.id)))
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
 
   const handleFilterChange = (sectionId: string, optionId: string, isChecked: boolean) => {
     const currentSelection = selectedFilters[sectionId] || []

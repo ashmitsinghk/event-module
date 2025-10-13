@@ -37,7 +37,7 @@ const artist1=DesktopArtistsNearYou;
       language: 'Punjabi',
       ageRating: 'PG13',
       posterImage: '/flyer.svg',
-      backgroundImage: '/flyer.svg'
+    
     },
     {
       id: 'featured-2',
@@ -49,7 +49,6 @@ const artist1=DesktopArtistsNearYou;
       language: 'Hindi',
       ageRating: 'U/A',
       posterImage: '/samay.svg',
-      backgroundImage: '/poster.jpeg'
     },
     {
       id: 'featured-3',
@@ -61,7 +60,7 @@ const artist1=DesktopArtistsNearYou;
       language: 'English',
       ageRating: 'PG13',
       posterImage: '/boxing.svg',
-      backgroundImage: '/Banner.svg'
+
     }
   ]
 

@@ -29,7 +29,7 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
   };
 
   return (
-    <header className={`px-4 sm:px-6 md:px-8 pt-4 pb-2 ${className}`}>
+    <header className={`px-4 sm:px-6 md:px-8 mb-[-10px]  ${className}`}>
       {/* Location and Logo */}
       <div className="flex items-center justify-between mb-4 md:mb-6">
         <div className="flex items-center gap-2">
