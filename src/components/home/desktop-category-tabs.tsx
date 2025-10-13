@@ -30,10 +30,10 @@ export default function DesktopCategoryTabs({ categories, onCategoryChange }: Pr
             <button
               key={category.id}
               onClick={() => handleTabClick(category)}
-              className={`px-6 py-3 rounded-md font-medium text-sm transition-all duration-200 ${
+              className={`px-6 py-3 rounded-md text-sm transition-all duration-200 ${
                 pathname === category.href
-                  ? 'bg-white text-gray-900 font-bold shadow-sm border border-gray-300'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 font-medium'
+                  ? 'text-gray-900 font-bold'
+                  : 'text-gray-600 '
               }`}
             >
               {category.label}

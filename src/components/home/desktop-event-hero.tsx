@@ -11,7 +11,7 @@ type EventDetails = {
   language: string;
   ageRating: string;
   posterImage: string;
-  backgroundImage: string;
+
 }
 
 type Props = {
@@ -148,14 +148,18 @@ export default function DesktopEventHero({ events }: Props) {
                 {/* Background Image */}
                 <div className="absolute inset-0">
                   <Image
-                    src={event.backgroundImage || "karan.svg"}
+                    src={event.posterImage || "karan.svg"}
                     alt="Event background"
                     width={100}
                     height={400}
                     className="h-full w-[1800px] object-cover"
                     priority={idx === 0}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-white/40 to-white/60" />
+                  <div
+  className="absolute inset-0 w-full h-full z-0 bg-[linear-gradient(rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.5)_0%,rgb(255,255,255)_60%)] backdrop-blur-lg"
+  aria-hidden="true"
+/>
+
                 </div>
 
                 {/* Event Content */}
