@@ -115,7 +115,7 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
             <div className="mx-auto w-full max-w-[420px] bg-white">
                 <Navbar/>
 
-                <main className="px-4 pb-8">
+                <main className="px-4 pb-8 pt-32 md:pt-36">
                     <div className="mb-4">
                         <div className="rounded-xl border-4 border-sky-300 overflow-hidden">
                             <Image src={event.img || session?.user?.image || "/brand1.svg"} alt={event.name} width={400} height={160} className="w-full h-40 object-cover" />

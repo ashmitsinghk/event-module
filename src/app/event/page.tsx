@@ -1,52 +1,49 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React from "react"
+import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
 import EventGrid from "../../components/home/events"
 import Categories from "../../components/home/categories"
-import Carousel from "../../components/home/carousel"
+import Carousel, { FilterButtons, useFilters } from "../../components/home/carousel"
 import Navbar from "../../components/home/navbar"
-
+import DesktopMainLayout from "../../components/home/desktop-main-layout"
+import { useDesktop } from "../../hooks/useDesktop"
 const inter = Inter({ subsets: ["latin"] })
+import DesktopNavbar from "../../components/home/desktop-navbar"
 
-type Banner = {  id: string; title: string; img: string; alt: string }
+
+type Banner = { id: string; title: string; img: string; alt: string }
 type EventCategory = { id: string; title: string; img: string }
 type Event = { id: string; category: string; name: string; price: string; img: string }
 
 export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const isDesktop = useDesktop()
 
-  const [activeFilters, setActiveFilters] = useState<string[]>([])
+  const [darkMode, setDarkMode] = useState(false)
+  const { activeFilters, toggleFilter } = useFilters()
 
-  // Toggle filter function
-  const toggleFilter = (filter: string) => {
-    setActiveFilters(prev =>
-      prev.includes(filter)
-        ? prev.filter(f => f !== filter)
-        : [...prev, filter]
-    )
-  }
-
-  // Banners (used by your Carousel component)
   const banners: Banner[] = [
     { id: "b1", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
     { id: "b2", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
     { id: "b3", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
     { id: "b4", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
-     {id: "b5", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner"},
   ]
 
-  // Redirect to sign-in if not authenticated
+  // Redirect to sign in if not authenticated
   useEffect(() => {
-    if (status === "loading") return
+    if (status === "loading") return // Still loading
     if (!session) {
       router.push("/auth/signin")
+      return
     }
   }, [session, status, router])
 
+  // Show loading while checking authentication
   if (status === "loading") {
     return (
       <div className={`min-h-dvh bg-white flex items-center justify-center ${inter.className}`}>
@@ -58,13 +55,18 @@ export default function HomePage() {
     )
   }
 
-  if (!session) return null
+  // Don't render the page if not authenticated
+  if (!session) {
+    return null
+  }
+
+
 
   const eventCategories: EventCategory[] = [
-    { id: "c1", title: "IIT-D", img: "/pears.svg" },
-    { id: "c2", title: "DU", img: "/watermelon.svg" },
-    { id: "c3", title: "GGSIU", img: "/lemon.svg" },
-    { id: "c4", title: "DTU", img: "/wood.svg" },
+    { id: "c1", title: "Karan aujla", img: "/aujla.svg" },
+    { id: "c2", title: "Diljit Dosanjh", img: "/diljit.svg" },
+    { id: "c3", title: "YO YO prateek", img: "/prateek.svg" },
+    { id: "c4", title: "Samay Raina", img: "/samay.svg" },
   ]
 
   const events: Event[] = [
@@ -73,52 +75,56 @@ export default function HomePage() {
     { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
     { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
   ]
+  if (isDesktop) {
+    return (
+              <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
+                <DesktopNavbar logoText="EventApp" />
+                <DesktopMainLayout events={events} />
+              </div>
+            )
+  }
 
   return (
     <div className={`min-h-dvh bg-gray-50 ${inter.className}`}>
+      {/* Responsive container */}
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 ">
-          {/* ✅ Carousel (your component handles all functionality) */}
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-32 md:pt-36">
+          {/* Banner carousel (replaced by Carousel component) */}
           <Carousel banners={banners} />
+
           {/* Categories */}
-          <Categories
-            categories={eventCategories.map((c) => ({
-              id: c.id,
-              title: c.title,
-              img: c.img,
-              href: `#`,
-            }))}
-            title="Campuses"
+         
+          <FilterButtons 
+            filters={['Category', 'Date', 'Price', 'Language']}
+            activeFilters={activeFilters}
+            onToggleFilter={toggleFilter}
+            className="justify-center"
           />
 
-          {/* Filter Buttons */}
-          <div className="flex flex-row gap-3 md:gap-4 justify-center mb-6 md:mb-8">
-            {["category", "date", "price", "language"].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => toggleFilter(filter)}
-                className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
-                  activeFilters.includes(filter)
-                    ? "bg-gray-800 text-gray-200"
-                    : "text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800"
-                }`}
-              >
-                {filter.charAt(0).toUpperCase() + filter.slice(1)}
-              </button>
-            ))}
-          </div>
+          {/* Categories */}
+          <Categories
+            categories={eventCategories}
+            title="campuses"
+            seeAllHref="/Eventspage/allevents"
+            gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
+          />
 
-          {/* Events */}
+          {/* All Events */}
           <EventGrid
             events={events.map((e) => ({ ...e, href: `/campuses/${e.id}` }))}
             title="All Campus Events"
-            seeAllHref="/all-campus"
+            seeAllHref="/Eventspage/allevents"
             gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
           />
         </main>
       </div>
+
+      {/* Bottom Tab Bar */}
+      
     </div>
   )
 }
+
+

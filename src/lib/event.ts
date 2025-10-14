@@ -73,3 +73,66 @@ export async function getEventBySlug(slug?: string) {
   }
   return data;
 }
+
+// Client-side function to fetch events
+export async function getEvents() {
+  const { data, error } = await supabaseAdmin
+    .from('events')
+    .select('*')
+    .order('created_at', { ascending: false });
+  
+  if (error) {
+    console.error('Error fetching events:', error);
+    return [];
+  }
+  
+  return data || [];
+}
+
+// Client-side function to fetch events by category
+export async function getEventsByCategory(category: string) {
+  const { data, error } = await supabaseAdmin
+    .from('events')
+    .select('*')
+    .eq('category', category)
+    .order('created_at', { ascending: false });
+  
+  if (error) {
+    console.error('Error fetching events by category:', error);
+    return [];
+  }
+  
+  return data || [];
+}
+
+// Client-side function to fetch events by event type
+export async function getEventsByType(eventType: string) {
+  const { data, error } = await supabaseAdmin
+    .from('events')
+    .select('*')
+    .eq('event_type', eventType)
+    .order('created_at', { ascending: false });
+  
+  if (error) {
+    console.error('Error fetching events by type:', error);
+    return [];
+  }
+  
+  return data || [];
+}
+
+// Client-side function to fetch featured events
+export async function getFeaturedEvents(limit: number = 3) {
+  const { data, error } = await supabaseAdmin
+    .from('events')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  
+  if (error) {
+    console.error('Error fetching featured events:', error);
+    return [];
+  }
+  
+  return data || [];
+}

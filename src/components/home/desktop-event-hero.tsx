@@ -163,15 +163,15 @@ export default function DesktopEventHero({ events }: Props) {
                 </div>
 
                 {/* Event Content */}
-                <div className="relative z-10 flex items-center justify-between p-8 min-h-[400px]">
+                <div className="relative z-10 flex items-center py-[96px] px-[164px] min-h-[400px] gap-[50px]">
                   {/* Event Poster */}
-                  <div className="flex-shrink-0">
-                    <div className="w-64 h-80 rounded-xl overflow-hidden shadow-2xl ml-[164px]">
+                  <div className="flex-shrink-0"> 
+                    <div className="w-64 h-80 rounded-[8px] overflow-hidden shadow-2xl w-[270px] h-[346px]">
                       <Image
                         src={event.posterImage || "/brand1.svg"}
                         alt={event.title}
-                        width={956}
-                        height={320}
+                        width={270}
+                        height={346}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -180,47 +180,47 @@ export default function DesktopEventHero({ events }: Props) {
                   {/* Event Details */}
                   <div className="flex-1 ml-24 text-white">
                     {/* Category Badge */}
-                    <div className="inline-block">
-                      <span className="bg-gray-900 text-white px-3 py-1 rounded-full text-sm font-medium uppercase tracking-wide">
+                    <div className="inline-block mb-[22px]">
+                      <span className="bg-gray-900 text-white px-[14px] py-[10px] rounded-[8px] text-[14px] font-medium tracking-wide">
                         {event.category}
                       </span>
                     </div>
 
                     {/* Event Title */}
-                    <h1 className="text-4xl font-bold mt-4 mb-6 leading-tight text-black">
+                    <h1 className="text-[45px] font-semibold mb-[18px] leading-tight text-black">
                       {event.title}
                     </h1>
 
                     {/* Event Info - Complete */}
-                    <div className="flex flex-col gap-6 mb-8 text-black">
-                      <div className="flex items-center space-x-2">
+                    <div className="flex flex-col gap-[13px] mb-[36px]  text-black">
+                      <div className="flex items-center space-x-[20px]">
                         <CalendarIcon />
-                        <span className="text-lg">{event.date}</span>
+                        <span className="text-[20px]">{event.date}</span>
                       </div>
                       
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-[20px]">
                         <TimeIcon />
-                        <span className="text-lg">{event.time}</span>
+                        <span className="text-[20px]">{event.time}</span>
                       </div>
                       
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-[20px]">
                         <LocationIcon />
-                        <span className="text-lg">{event.venue}</span>
+                        <span className="text-[20px]">{event.venue}</span>
                       </div>
                       
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-[20px]">
                         <LanguageIcon />
-                        <span className="text-lg">{event.language}</span>
+                        <span className="text-[20px]">{event.language}</span>
                       </div>
                       
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-[20px]">
                         <AgeIcon />
-                        <span className="text-lg">{event.ageRating}</span>
+                        <span className="text-[20px]">{event.ageRating}</span>
                       </div>
                     </div>
 
                     {/* Book Seats Button */}
-                    <button className="bg-black hover:bg-gray-800 text-white px-8 py-3 rounded-lg font-semibold text-lg transition-colors duration-200 shadow-lg">
+                    <button className="bg-black hover:bg-gray-800 text-white px-[128px] py-3 rounded-lg font-semibold text-lg transition-colors duration-200 shadow-lg">
                       Book Seats
                     </button>
                   </div>

@@ -1,9 +1,44 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import DesktopEventHero from './desktop-event-hero'
 import DesktopCategoryTabs from './desktop-category-tabs'
-import DesktopArtistsNearYou from './desktop-artists-near-you'
+import DesktopNearYou from './desktop-near-you'
 import DesktopSidebarFilters, { defaultFilters } from './desktop-sidebar-filters'
 import DesktopEventGrid from './desktop-events'
+import { getEventsClient, getFeaturedEventsClient, transformEventToFrontend } from '@/lib/events-client'
+import { usePathname } from 'next/navigation'; // Add this import
+
+const isToday = (dateString: string) => {
+  const today = new Date();
+  const eventDate = new Date(dateString);
+  return eventDate.getDate() === today.getDate() &&
+         eventDate.getMonth() === today.getMonth() &&
+         eventDate.getFullYear() === today.getFullYear();
+};
+
+const isTomorrow = (dateString: string) => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const eventDate = new Date(dateString);
+  return eventDate.getDate() === tomorrow.getDate() &&
+         eventDate.getMonth() === tomorrow.getMonth() &&
+         eventDate.getFullYear() === tomorrow.getFullYear();
+};
+
+const isThisWeek = (dateString: string) => {
+  const today = new Date();
+  const eventDate = new Date(dateString);
+  const startOfWeek = new Date(today.setDate(today.getDate() - today.getDay())); // Sunday
+  const endOfWeek = new Date(today.setDate(today.getDate() - today.getDay() + 6)); // Saturday (after today is modified)
+  
+  return eventDate >= startOfWeek && eventDate <= endOfWeek;
+};
+
+const isThisMonth = (dateString: string) => {
+  const today = new Date();
+  const eventDate = new Date(dateString);
+  return eventDate.getMonth() === today.getMonth() &&
+         eventDate.getFullYear() === today.getFullYear();
+};
 
 type Event = {
   id: string;
@@ -12,82 +47,64 @@ type Event = {
   price: string;
   img: string;
   href?: string;
+  date?: string; // Ensure date is part of your Event type
+  language: string;
+  ageLimit: string;
+  eventType: string;
 }
 
 type Props = {
   events: Event[];
 }
-type artist={
-  name:string;
-}
 
-export default function DesktopMainLayout({ events }: Props) {
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({})
-const artist1=DesktopArtistsNearYou;
-  // Featured events data for sliding hero section
-  const featuredEvents = [
-    {
-      id: 'featured-1',
-      title: 'It Was All A Dream: World Tour',
-      category: 'Music',
-      time: '7:00 PM',
-      date: '15 October 2025',
-      venue: 'PCA Stadium, Mohali, Punjab',
-      language: 'Punjabi',
-      ageRating: 'PG13',
-      posterImage: '/flyer.svg',
-    
-    },
-    {
-      id: 'featured-2',
-      title: 'Comedy Night Special',
-      category: 'Comedy',
-      time: '8:00 PM',
-      date: '20 October 2025',
-      venue: 'Phoenix Marketcity, Mumbai',
-      language: 'Hindi',
-      ageRating: 'U/A',
-      posterImage: '/samay.svg',
-    },
-    {
-      id: 'featured-3',
-      title: 'Boxing Championship',
-      category: 'Sports',
-      time: '6:00 PM',
-      date: '25 October 2025',
-      venue: 'Indira Gandhi Stadium, Delhi',
-      language: 'English',
-      ageRating: 'PG13',
-      posterImage: '/boxing.svg',
+export default function DesktopMainLayout({ events: propEvents }: Props) {
+  const pathname = usePathname(); // Get the current pathname
+  const initialCategory = pathname.split('/')[1] || 'all'; 
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory); // Initialize with URL segment
+  const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
+ const [events, setEvents] = useState<Event[]>([])
+  const [featuredEvents, setFeaturedEvents] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
 
+  // Fetch events from Supabase - only run once on mount
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        console.log('Fetching events from Supabase...')
+        setLoading(true)
+        const [allEvents, featured] = await Promise.all([
+          getEventsClient(),
+          getFeaturedEventsClient(3)
+        ])
+        
+        console.log('Fetched events from database:', allEvents.length, 'events')
+        console.log('Fetched featured events:', featured.length, 'events')
+        
+        const transformedEvents = allEvents.map(transformEventToFrontend)
+        setEvents(transformedEvents)
+        setFeaturedEvents(featured)
+      } catch (error) {
+        console.error('Error fetching events:', error)
+        // Only fallback to prop events if database fetch fails completely
+        if (propEvents && propEvents.length > 0) {
+          console.log('Falling back to prop events due to database error')
+          setEvents(propEvents)
+        }
+      } finally {
+        setLoading(false)
+      }
     }
-  ]
 
-  // Banner data for sliding banner
-  const banners = [
-    { 
-      id: "b1", 
-      title: "Discover Amazing Events", 
-      img: "/karan.svg", 
-      alt: "Event banner", 
-      description: "Find the best events, movies, and sports activities near you" 
-    },
-    { 
-      id: "b2", 
-      title: "New Experiences Await", 
-      img: "/karan.svg", 
-      alt: "Fresh events banner", 
-      description: "Join exciting events and create memorable moments" 
-    },
-  ]
+    // Always fetch from database on mount, ignore propEvents
+    fetchEvents()
+  }, []) // Empty dependency array - only run once on mount
 
   // Category tabs data
   const categoryTabs = [
     { id: 'all', label: 'All Events', href: '/home', isActive: true },
-    { id: 'campus', label: 'Campus Events', href: '/campus' },
-    { id: 'events', label: 'Events', href: '/Eventspage' },
-    { id: 'movies', label: 'Movies', href: '/movies' },
+    { id: 'campus', label: 'Campus Events', href: '/campus_event' },
+    { id: 'events', label: 'Events', href: '/event' },
+    { id: 'movies', label: 'Movies', href: '/movie' },
     { id: 'sports', label: 'Sports', href: '/sports' },
   ]
 
@@ -104,27 +121,140 @@ const artist1=DesktopArtistsNearYou;
     // TODO: Apply filters to events
   }
 
-  // Filter events based on selected category and filters
-  const filteredEvents = events.filter(event => {
-    // Category filter
-    if (selectedCategory !== 'all' && event.category.toLowerCase() !== selectedCategory.toLowerCase()) {
-      return false
-    }
-    
-    // Additional filters can be applied here
-    // For now, returning all events that pass category filter
-    return true
-  })
+  // Filter events based on selected category and filters - memoized to prevent unnecessary filtering
+  const filteredEvents = useMemo(() => {
+    return events.filter(event => {
+      // Primary Category filter from tabs
+      if (selectedCategory !== 'all') {
+        // If a specific category tab is selected, filter by its ID (e.g., 'sports', 'movies', 'events')
+        // Ensure that event.eventType (from DB) matches the selectedCategory (from tab id)
+        if (selectedCategory === 'home') {
+          return true; // 'All Events' tab selected, include all events
+        }
+        if (event.eventType.toLowerCase() !== selectedCategory.toLowerCase()) {
+          return false;
+        }
+      }
+
+      // Apply sidebar filters
+      for (const sectionId in selectedFilters) {
+        const selectedOptions = selectedFilters[sectionId];
+        if (selectedOptions.length > 0) {
+          // Check if any of the selected options for this section match the event
+          let match = false;
+          switch (sectionId) {
+            case 'category':
+              if (selectedOptions.includes(event.category.toLowerCase())) {
+                match = true;
+              }
+              break;
+            case 'language':
+              if (selectedOptions.includes(event.language.toLowerCase())) {
+                match = true;
+              }
+              break;
+            case 'age-rating':
+              if (selectedOptions.includes(event.ageLimit.toLowerCase())) {
+                match = true;
+              }
+              break;
+            case 'price':
+              // Handle price filtering
+              for (const option of selectedOptions) {
+                const eventPrice = parseFloat(event.price);
+                if (option === 'free' && eventPrice === 0) {
+                  match = true;
+                  break;
+                }
+                if (option === 'under-1000' && eventPrice > 0 && eventPrice < 1000) {
+                  match = true;
+                  break;
+                }
+                if (option === 'under-2000' && eventPrice >= 1000 && eventPrice < 2000) {
+                  match = true;
+                  break;
+                }
+                if (option === 'above-2000' && eventPrice >= 2000) {
+                  match = true;
+                  break;
+                }
+              }
+              break;
+              case 'date':
+                if (event.date) { // Only apply date filter if event has a date
+                  for (const option of selectedOptions) {
+                    if (option === 'today' && isToday(event.date)) {
+                      match = true;
+                      break;
+                    }
+                    if (option === 'tomorrow' && isTomorrow(event.date)) {
+                      match = true;
+                      break;
+                    }
+                    if (option === 'this-week' && isThisWeek(event.date)) {
+                      match = true;
+                      break;
+                    }
+                    if (option === 'this-month' && isThisMonth(event.date)) {
+                      match = true;
+                      break;
+                    }
+                    // For 'others', you might need a separate filter if "others" means
+                    // dates outside the defined categories, or you might omit it if
+                    // all other dates are simply not filtered by the specific options.
+                    // For now, if no specific date option matches, it won't be filtered by date.
+                  }
+                } else {
+                  // If event doesn't have a date but a date filter is applied,
+                  // it won't match. You can adjust this logic if you want undated events
+                  // to show up when a date filter is selected (e.g., if 'others' is selected).
+                  match = true; // Temporary: If event has no date, and a date filter is active, let it pass
+                }
+                break;
+            default:
+              // For other filter sections, you might need different logic
+              match = true; // If a section is not handled, assume it matches
+          }
+
+          if (!match) {
+            return false; // If no match in this filter section, exclude the event
+          }
+        }
+      }
+
+      return true; // If all filters pass, include the event
+    });
+  }, [events, selectedCategory, selectedFilters]); // Add selectedFilters to dependencies
+
+
+  // Transform featured events for hero section - memoized to prevent unnecessary re-computations
+  const transformedFeaturedEvents = useMemo(() => {
+    return featuredEvents.map(event => ({
+      id: event.id,
+      title: event.event_name,
+      category: event.category || event.event_type || 'Event',
+      time: event.time || '7:00 PM',
+      date: event.date ? new Date(event.date).toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      }) : '15 October 2025',
+      venue: event.venue || 'Unknown Venue',
+      language: event.language || 'English',
+      ageRating: event.age_limit || 'PG13',
+      posterImage: event.portrait_poster || event.landscape_poster || '/placeholder.svg',
+    }))
+  }, [featuredEvents])
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pt-[73px]">
       {/* Event Hero Section with Sliding - Full Width */}
       <div className="w-full ">
-        <DesktopEventHero events={featuredEvents} />
+        <DesktopEventHero events={transformedFeaturedEvents} />
       </div>
 
       {/* Category Tabs - Sticky across full width */}
-      <div className="sticky top-0 z-30 bg-gray-50">
+      <div className="sticky top-[73px] z-30 bg-gray-50">
         <div className="w-full">
           <DesktopCategoryTabs 
             categories={categoryTabs} 
@@ -132,81 +262,84 @@ const artist1=DesktopArtistsNearYou;
           />
         </div>
       </div>
-
-      {/* Artists Near You */}
-      <div className="w-full">
-        <DesktopArtistsNearYou  />
-      </div>
-
+          <DesktopNearYou />
       {/* Main Content Area with Sidebar */}
-      <div className="max-w-7xl px-6 lg:px-8 pb-12">
+      <div className="px-[164px] py-12 min-h-screen">
         <div className="flex gap-8">
-          {/* Sidebar Filters */}
-          <div className="flex-shrink-0 max-w-7xlmr-24" >
-            <DesktopSidebarFilters 
-              filters={defaultFilters}
-              onFilterChange={handleFilterChange}
-            />
-          </div>
+          {/* Left Sidebar - Filters */}
+          <DesktopSidebarFilters 
+            filters={defaultFilters}
+            onFilterChange={handleFilterChange}
+          />
 
-          {/* Events Grid */}
+          {/* Right Content Area */}
           <div className="flex-1">
-            <div className="mb-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {selectedCategory === 'all' ? 'All Events' : `${selectedCategory} Events`}
-                </h2>
-                <div className="flex items-center space-x-4">
-                  <span className="text-sm text-gray-600">
-                    Showing {filteredEvents.length} events
-                  </span>
-                  <select className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white">
-                    <option value="relevance">Sort by Relevance</option>
-                    <option value="date">Sort by Date</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+            {/* Artists Near You */}
 
             {/* Events Grid */}
-            <div className="grid grid-cols-4 gap-6">
-              {filteredEvents.map((event) => (
-                <div key={event.id} className="bg-white rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 group">
-                  <div className="aspect-[4/3] h-[235px] w-[190px]  relative overflow-hidden ">
-                    <img
-                      src={event.img || '/placeholder.svg'}
-                      alt={event.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                  
-                  <div className="p-4">
-                    <div className="mb-2">
-                      <span className="inline-block px-2 py-1 text-xs font-medium text-sky-600 bg-sky-50 rounded-full">
-                        {event.category}
-                      </span>
+            {loading ? (
+              <div className="flex justify-center items-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-600"></div>
+                <span className="ml-2 text-gray-600">Loading events...</span>
+              </div>
+            ) : filteredEvents.length > 0 ? (
+              <div className="grid grid-cols-4 gap-y-[28px] gap-x-[26px]">
+                {filteredEvents.map((event) => (
+                  <div key={event.id} className="rounded-xl overflow-hidden hover:cursor-pointer transition-all duration-300 group">
+                    <div className="w-[183px] h-[235px] relative overflow-hidden rounded-lg">
+                      <img
+                        src={event.img || '/placeholder.svg'}
+                        alt={event.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>
-                    
-                    <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-sky-600 transition-colors line-clamp-2">
-                      {event.name}
-                    </h3>
-                    
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-gray-900">{event.price}</span>
-                      <button className="text-sky-600 hover:text-sky-700 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-200">
-                        Book Now →
-                      </button>
+
+                    <div className="mt-3">
+                      <div className="">
+                        <span className="text-[13px] text-black/50">
+                          {event.category}
+                        </span>
+                      </div>
+
+                      <h3 className="text-[15px] text-black truncate w-[183px] group-hover:text-sky-600 transition-colors line-clamp-2">
+                        {event.name}
+                      </h3>
+                      
+                      <div className="flex items-center justify-between">
+                        <span className="text-[17px] font-medium text-black">{event.price === '0' ? 'FREE' : `₹${event.price}`}</span>
+                        <button className="text-sky-600 hover:text-sky-700 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-200">
+                          Book Now →
+                        </button>
+                      </div>
                     </div>
                   </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="text-gray-500 mb-4">
+                  <svg className="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
                 </div>
-              ))}
-            </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Events Found</h3>
+                <p className="text-gray-600 mb-4">The database doesn't have any events yet.</p>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-md">
+                  <p className="text-sm text-blue-800 mb-2">
+                    <strong>To add sample events:</strong>
+                  </p>
+                  <ol className="text-sm text-blue-700 text-left space-y-1">
+                    <li>1. Run: <code className="bg-blue-100 px-1 rounded">supabase start</code></li>
+                    <li>2. Run: <code className="bg-blue-100 px-1 rounded">supabase db reset</code></li>
+                    <li>3. Run: <code className="bg-blue-100 px-1 rounded">psql -h localhost -p 54322 -U postgres -d postgres -f sample-events.sql</code></li>
+                  </ol>
+                </div>
+              </div>
+            )}
 
             {/* Load More Button */}
-            {filteredEvents.length > 0 && (
+            {!loading && filteredEvents.length > 0 && (
               <div className="text-center mt-12">
                 <button className="bg-gray-900 hover:bg-sky-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200">
                   Load More Events

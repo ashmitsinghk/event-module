@@ -51,11 +51,55 @@ ALTER TABLE IF EXISTS events
 
 CREATE INDEX IF NOT EXISTS idx_events_event_type ON events(event_type);
 
+-- Events table
+CREATE TABLE IF NOT EXISTS events (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  event_name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  landscape_poster TEXT,
+  portrait_poster TEXT,
+  date DATE,
+  time TEXT,
+  duration TEXT,
+  age_limit TEXT,
+  event_type TEXT,
+  language TEXT,
+  category TEXT,
+  venue TEXT,
+  price TEXT,
+  description TEXT,
+  performers TEXT,
+  creator_email TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Ensure events table has event_type column (slug from event_types)
+ALTER TABLE IF EXISTS events
+  ADD COLUMN IF NOT EXISTS event_type TEXT;
+
+CREATE INDEX IF NOT EXISTS idx_events_event_type ON events(event_type);
+
 -- Ensure events table has slug column for friendly URLs
 ALTER TABLE IF EXISTS events
   ADD COLUMN IF NOT EXISTS slug TEXT UNIQUE;
 
 CREATE INDEX IF NOT EXISTS idx_events_slug ON events(slug);
+
+-- Enable RLS for events
+ALTER TABLE events ENABLE ROW LEVEL SECURITY;
+
+-- Allow public read access to events
+CREATE POLICY "Public read events" ON events FOR SELECT USING (true);
+
+-- Allow authenticated users to insert events
+CREATE POLICY "Authenticated users can create events" ON events 
+  FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+
+CREATE TRIGGER update_events_updated_at
+  BEFORE UPDATE ON events
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();
 
 -- Bookings table for ticket purchases (including free events)
 CREATE TABLE IF NOT EXISTS bookings (

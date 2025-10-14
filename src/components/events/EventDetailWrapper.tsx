@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import CampusEventComponent from '@/components/home/slugfiles';
 import { getCampusById } from '@/lib/campuses';
+import { SessionProvider } from 'next-auth/react';
 
 type FrontEvent = { id: string; category: string; name: string; price?: string; img?: string; slug?: string };
 type ServerEvent = {
@@ -68,7 +69,11 @@ function EventDetailWrapper({ slug, serverEvent }: { slug: string; serverEvent?:
       location: serverEvent.venue || 'Unknown',
     };
 
-    return <CampusEventComponent campus={campus} event={ev} requireAuth={false} />;
+    return (
+      <SessionProvider>
+        <CampusEventComponent campus={campus} event={ev} requireAuth={false} />
+      </SessionProvider>
+    );
   }
 
   if (localEvent) {
@@ -81,7 +86,11 @@ function EventDetailWrapper({ slug, serverEvent }: { slug: string; serverEvent?:
       price: localEvent.price || '',
       slug: localEvent.slug || localEvent.id
     };
-    return <CampusEventComponent campus={campus} event={event} requireAuth={false} />;
+    return (
+      <SessionProvider>
+        <CampusEventComponent campus={campus} event={event} requireAuth={false} />
+      </SessionProvider>
+    );
   }
 
   return <div className="min-h-dvh flex items-center justify-center"> <p className="text-zinc-600">Event not found</p> </div>;

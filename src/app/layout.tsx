@@ -21,6 +21,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script src="/sw-register.js" defer></script>
+      </head>
       <body
         className={`${inter.variable} antialiased`}
       >

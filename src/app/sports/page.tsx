@@ -13,15 +13,28 @@ import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
 const inter = Inter({ subsets: ["latin"] })
 import DesktopNavbar from "../../components/home/desktop-navbar"
+import { getEventsByTypeClient, transformEventToFrontend } from '@/lib/events-client';
 
 type Banner = { id: string; title: string; img: string; alt: string }
 type EventCategory = { id: string; title: string; img: string }
-type Event = { id: string; category: string; name: string; price: string; img: string }
-
+type Event = {
+  id: string;
+  category: string;
+  name: string;
+  price: string;
+  img: string;
+  href?: string; // This might also be needed if DesktopMainLayout expects it
+  date?: string; // Add if DesktopMainLayout expects it
+  language: string; // Add this property
+  ageLimit: string; // Add this property
+  eventType: string; // Add this property
+}
 export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const isDesktop = useDesktop()
+  const [sportsEvents, setSportsEvents] = useState<Event[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
 
   // Carousel state - ALL HOOKS MUST BE CALLED BEFORE ANY RETURNS
   const [index, setIndex] = useState(0)
@@ -50,7 +63,24 @@ export default function HomePage() {
   }, [session, status, router])
 
   // Auto-advance every 5 seconds
- 
+   // Fetch sports events once on mount
+  useEffect(() => {
+    const fetchSportsEvents = async () => {
+      setEventsLoading(true);
+      try {
+        const dbEvents = await getEventsByTypeClient('sports');
+        const transformed = dbEvents.map(transformEventToFrontend);
+        setSportsEvents(transformed);
+      } catch (error) {
+        console.error("Failed to fetch sports events:", error);
+        setSportsEvents([]); // Fallback to empty if error
+      } finally {
+        setEventsLoading(false);
+      }
+    };
+    fetchSportsEvents();
+  }, []); // Empty dependency array means this runs once on mount
+
 
   // Show loading while checking authentication
   if (status === "loading") {
@@ -78,12 +108,6 @@ export default function HomePage() {
     { id: "c4", title: "Boxing", img: "/boxing.svg" },
   ]
 
-  const events: Event[] = [
-    { id: "e1", category: "Sports", name: "Cricket Championship", price: "₹1099", img: "/cricket.svg" },
-    { id: "e2", category: "Sports", name: "Football League", price: "₹899", img: "/football.svg" },
-    { id: "e3", category: "Sports", name: "Hockey Tournament", price: "₹799", img: "/hockey.svg" },
-    { id: "e4", category: "Sports", name: "Boxing Match", price: "₹1299", img: "/boxing.svg" },
-  ]
 
   // If desktop, use DesktopMainLayout
   if (isDesktop) {
@@ -91,7 +115,7 @@ export default function HomePage() {
      return (
           <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
             <DesktopNavbar logoText="EventApp" />
-            <DesktopMainLayout events={events} />
+            <DesktopMainLayout events={sportsEvents} />
           </div>
         )
   }
@@ -103,7 +127,7 @@ export default function HomePage() {
         <Navbar />
       
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24">
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-32 md:pt-36">
           {/* Banner carousel (replaced by BannerCarousel component) */}
           <BannerCarousel banners={banners} />
 
@@ -123,7 +147,7 @@ export default function HomePage() {
 
           {/* All Events */}
           <EventGrid
-            events={events.map((e) => ({ ...e, href: `/sports/${e.id}` }))}
+            events={sportsEvents.map((e) => ({ ...e, href: `/sports/${e.id}` }))}
             title="All Sports"
             seeAllHref="/sports/allevents"
             gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"

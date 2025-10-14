@@ -178,7 +178,7 @@ export default function AllCampuses({
       <div className={`mx-auto w-full ${maxWidth} bg-white`}>
         <Navbar/>
 
-        <main className="px-4 pb-8">
+        <main className="px-4 pb-8 pt-32 md:pt-36">
           {/* All Campus Events */}
           <section aria-labelledby="all-events" className="mb-6">
             <div className="mb-3 flex items-center gap-3">

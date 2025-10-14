@@ -8,17 +8,17 @@ export default function Footer() {
       <div className="hidden md:flex flex-col justify-between h-[401px]">
         {/* Giant Background Text */}
         <h1
-          className="pointer-events-none absolute bottom-[11rem] left-1/2 -translate-x-1/2 text-[10rem] md:text-[24rem] text-white select-none leading-none tracking-tight"
+          className="pointer-events-none absolute bottom-[12rem] left-1/2 -translate-x-1/2 text-[10rem] md:text-[24rem] text-white select-none leading-none tracking-tight"
           style={{ zIndex: 0 }}
         >
-          NuBody
+          evently
         </h1>
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-4 gap-75 max-w-7xl mx-auto top-[15rem]">
           {/* Newsletter Section */}
           <div className="col-span-1 md:col-span-2 -ml-4 md:-ml-16">
             <h2 className="text-lg font-semibold">Subscribe to the</h2>
-            <h3 className="text-lg font-semibold">NuBody Newsletter</h3>
+            <h3 className="text-lg font-semibold">evently Newsletter</h3>
             <p className="text-gray-400 text-[13px] leading-relaxed max-w-md">
               Latest news, musings, announcements
             </p>
@@ -103,7 +103,7 @@ export default function Footer() {
 
         {/* Bottom line */}
         <div className="relative z-10 text-center text-gray-500 text-[11px] mt-90">
-          © {new Date().getFullYear()} NuBody & Co. All rights reserved.
+          © {new Date().getFullYear()} evently & Co. All rights reserved.
         </div>
       </div>
 
@@ -111,14 +111,14 @@ export default function Footer() {
       <div className="flex flex-col items-center justify-center text-center  py-12 md:hidden relative">
         {/* Background Text */}
         <h1 className="absolute top-[-3rem] left-1/2 -translate-x-1/2 text-[7rem] text-white select-none leading-none tracking-tight">
-          NuBody
+          evently
         </h1>
 
         <div className="grid grid-cols-2 gap-2 mt-10">
         {/* Newsletter */}
         <div className="relative z-10 ">
           <h2 className="text-lg font-semibold">Subscribe to the</h2>
-          <h3 className="text-lg font-semibold">NuBody Newsletter</h3>
+          <h3 className="text-lg font-semibold">evently Newsletter</h3>
           <p className="text-gray-400 text-[13px] leading-relaxed mt-2">
             Get the latest news and updates.
           </p>
@@ -169,7 +169,7 @@ export default function Footer() {
 
         {/* Bottom Text */}
         <div className="text-gray-500 text-[11px] mt-10 relative z-10">
-          © {new Date().getFullYear()} NuBody & Co. All rights reserved.
+          © {new Date().getFullYear()} evently & Co. All rights reserved.
         </div>
       </div>
     </footer>

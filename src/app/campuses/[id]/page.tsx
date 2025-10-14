@@ -193,7 +193,7 @@ export default function CampusPage({ params }: CampusPageProps) {
     <div className="min-h-dvh bg-gray-50">
       <div className="mx-auto w-full max-w-[420px] bg-white">
         <Navbar/>
-        <main className="px-4 pb-[96px]">
+        <main className="px-4 pb-[96px] pt-32 md:pt-36">
           <section aria-label="Campus Info" className="mb-6">
             <div className="relative w-full h-128 overflow-hidden rounded-xl">
               <Image
