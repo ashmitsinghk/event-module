@@ -16,7 +16,18 @@ const inter = Inter({ subsets: ["latin"] })
 
 type Banner = { id: string; title: string; img: string; alt: string; description?: string }
 type EventCategory = { id: string; title: string; img: string }
-type Event = { id: string; category: string; name: string; price: string; img: string }
+type Event = { 
+  id: string; 
+  category: string; 
+  name: string; 
+  price: string; 
+  img: string;
+  href?: string;
+  date?: string;
+  language: string;
+  ageLimit: string;
+  eventType: string;
+}
 
 export default function HomePage() {
   const { data: session, status } = useSession()
@@ -118,21 +129,21 @@ export default function HomePage() {
   ]
 
   const events: Event[] = [
-    { id: "e1", category: "Concert", name: "Travis Scott – Circus Maximus Tour delhi", price: "FREE", img: "/Travis Scott – Circus Maximus Tour delhi potrait.avif" },
-    { id: "e2", category: "Movies", name: "GO GOA GONE 2", price: "FREE", img: "/GO GOA GONE 2 POTRAIT.jpg" },
-    { id: "e3", category: "Event", name: "Zero to One", price: "FREE", img: "/zerotoone.svg" },
-    { id: "e4", category: "Fair", name: "iHGF Delhi Fair Autumn Edition", price: "FREE", img: "/IHGF potrait.jpg" },
-     { id: "e5", category: "Sports", name: "East Bengal FC vs Real Kashmir FC", price: "₹FREE", img: "/East Bengal FC vs Real Kashmir FC potrait.jpg" },
-    { id: "e6", category: "Events", name: "Udgaar 2025 – Youth Cultural Festival", price: "FREE", img: "/Udgaar 2025.jpg" },
-    { id: "e7", category: "Movies", name: "Kantara: A Legend Chapter 1", price: "FREE", img: "/Kantara.jpg" },
-    { id: "e8", category: "Concert", name: "Karan Aujla India Tour", price: "FREE", img: "/flyer.svg" },
+    { id: "e1", category: "Concert", name: "Travis Scott – Circus Maximus Tour delhi", price: "FREE", img: "/Travis Scott – Circus Maximus Tour delhi potrait.avif", language: "English", ageLimit: "18+", eventType: "events" },
+    { id: "e2", category: "Movies", name: "GO GOA GONE 2", price: "FREE", img: "/GO GOA GONE 2 POTRAIT.jpg", language: "Hindi", ageLimit: "13+", eventType: "movies" },
+    { id: "e3", category: "Event", name: "Zero to One", price: "FREE", img: "/zerotoone.svg", language: "English", ageLimit: "All", eventType: "events" },
+    { id: "e4", category: "Fair", name: "iHGF Delhi Fair Autumn Edition", price: "FREE", img: "/IHGF potrait.jpg", language: "English", ageLimit: "All", eventType: "events" },
+    { id: "e5", category: "Sports", name: "East Bengal FC vs Real Kashmir FC", price: "FREE", img: "/East Bengal FC vs Real Kashmir FC potrait.jpg", language: "English", ageLimit: "All", eventType: "sports" },
+    { id: "e6", category: "Events", name: "Udgaar 2025 – Youth Cultural Festival", price: "FREE", img: "/Udgaar 2025.jpg", language: "Hindi", ageLimit: "All", eventType: "events" },
+    { id: "e7", category: "Movies", name: "Kantara: A Legend Chapter 1", price: "FREE", img: "/Kantara.jpg", language: "Kannada", ageLimit: "13+", eventType: "movies" },
+    { id: "e8", category: "Concert", name: "Karan Aujla India Tour", price: "FREE", img: "/flyer.svg", language: "Punjabi", ageLimit: "18+", eventType: "events" },
   ]
 
   // Prepare categories and events with hrefs
   const routeMap: Record<string, string> = {
-    Campus: "/campus",
-    Events: "/Eventspage",
-    Movies: "/movies",
+    Campus: "/campus_event",
+    Events: "/event",
+    Movies: "/movie",
     Home: "/home",
     Sports: "/sports",
   }
@@ -154,7 +165,7 @@ export default function HomePage() {
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
         <DesktopNavbar logoText="EventApp" />
-        <DesktopMainLayout events={eventsWithHref} />
+        <DesktopMainLayout events={eventsWithHref} showArtistNearYou={false} />
       </div>
     )
   }
@@ -166,7 +177,7 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-32 md:pt-36">
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 md:pt-36">
           {/* Banner carousel */}
           <section aria-label="Promotions" className="mb-6 md:mb-8">
             <div

@@ -59,8 +59,23 @@ export async function getEventsByTypeClient(eventType: string) {
   return data || [];
 }
 
+// Add type definition near the top of the file
+type FeaturedEvent = {
+  id: string;
+  event_name: string;
+  category?: string;
+  event_type?: string;
+  time?: string;
+  date?: string;
+  venue?: string;
+  language?: string;
+  age_limit?: string;
+  portrait_poster?: string;
+  landscape_poster?: string;
+}
+
 // Client-side function to fetch featured events
-export async function getFeaturedEventsClient(limit: number = 3) {
+export async function getFeaturedEventsClient(limit: number = 3): Promise<FeaturedEvent[]> {
   const { data, error } = await supabaseClient
     .from('events')
     .select('*')
@@ -75,8 +90,29 @@ export async function getFeaturedEventsClient(limit: number = 3) {
   return data || [];
 }
 
+// Add database event type definition
+type DatabaseEvent = {
+  id: string;
+  event_name: string;
+  category?: string;
+  event_type?: string;
+  price?: string;
+  portrait_poster?: string;
+  landscape_poster?: string;
+  slug?: string;
+  date?: string;
+  time?: string;
+  duration?: string;
+  language?: string;
+  venue?: string;
+  description?: string;
+  performers?: string;
+  age_limit?: string;
+  created_at?: string;
+}
+
 // Transform database event to frontend event format
-export function transformEventToFrontend(dbEvent: any) {
+export function transformEventToFrontend(dbEvent: DatabaseEvent) {
   return {
     id: dbEvent.id,
     category: dbEvent.category || dbEvent.event_type || 'Event',
@@ -88,11 +124,16 @@ export function transformEventToFrontend(dbEvent: any) {
     date: dbEvent.date,
     time: dbEvent.time,
     duration: dbEvent.duration,
-    language: dbEvent.language,
+    language: dbEvent.language || 'English', // Provide default value
     venue: dbEvent.venue,
     description: dbEvent.description,
     performers: dbEvent.performers,
-    ageLimit: dbEvent.age_limit,
-    eventType: dbEvent.event_type
+    ageLimit: dbEvent.age_limit || 'All', // Provide default value
+    eventType: dbEvent.event_type || 'events' // Provide default value
   };
+}
+
+// Example function with unknown parameter type
+export function someFunction() {
+  // Function implementation
 }

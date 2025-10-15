@@ -46,9 +46,7 @@ const nearYouData: NearYouItem[] = [
 export default function DesktopNearYou() {
   const [isExpanded, setIsExpanded] = useState(false);
   
-  // When collapsed: show first 7 items + More button (8 total)
-  // When expanded: show all items in 8-column grid with Less button at position 8
-  const getGridItems = () => {
+  const getGridItems = (): React.ReactNode[] => {
     if (!isExpanded) {
       // Collapsed state: 7 items + More button
       const items = nearYouData.slice(0, 7).map((item) => (
@@ -102,9 +100,7 @@ export default function DesktopNearYou() {
       return items;
     } else {
       // Expanded state: all items in 8-column grid with Less button at position 8
-      const items = [];
-      let currentRow = 0;
-      let currentCol = 0;
+      const items: React.ReactNode[] = [];
 
       nearYouData.forEach((item, index) => {
         // If we're at position 8 (end of first row), add Less button

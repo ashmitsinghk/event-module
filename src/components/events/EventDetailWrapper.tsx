@@ -71,7 +71,7 @@ function EventDetailWrapper({ slug, serverEvent }: { slug: string; serverEvent?:
 
     return (
       <SessionProvider>
-        <CampusEventComponent campus={campus} event={ev} requireAuth={false} />
+        <CampusEventComponent campus={campus} event={ev} />
       </SessionProvider>
     );
   }
@@ -88,7 +88,7 @@ function EventDetailWrapper({ slug, serverEvent }: { slug: string; serverEvent?:
     };
     return (
       <SessionProvider>
-        <CampusEventComponent campus={campus} event={event} requireAuth={false} />
+        <CampusEventComponent campus={campus} event={event} />
       </SessionProvider>
     );
   }

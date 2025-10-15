@@ -79,7 +79,7 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-32 md:pt-36">
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
           {/* ✅ Carousel (your component handles all functionality) */}
           <Carousel banners={banners} />
           {/* Categories */}
@@ -88,7 +88,7 @@ export default function HomePage() {
               id: c.id,
               title: c.title,
               img: c.img,
-              href: `#`,
+              href: `/campus-events/`,
             }))}
             title="Campuses"
           />

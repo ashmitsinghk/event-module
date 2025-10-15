@@ -3,9 +3,9 @@ import DesktopEventHero from './desktop-event-hero'
 import DesktopCategoryTabs from './desktop-category-tabs'
 import DesktopNearYou from './desktop-near-you'
 import DesktopSidebarFilters, { defaultFilters } from './desktop-sidebar-filters'
-import DesktopEventGrid from './desktop-events'
 import { getEventsClient, getFeaturedEventsClient, transformEventToFrontend } from '@/lib/events-client'
-import { usePathname } from 'next/navigation'; // Add this import
+import { usePathname } from 'next/navigation';
+import Image from 'next/image';
 
 const isToday = (dateString: string) => {
   const today = new Date();
@@ -47,23 +47,38 @@ type Event = {
   price: string;
   img: string;
   href?: string;
-  date?: string; // Ensure date is part of your Event type
+  date?: string; // Make sure this matches - no null allowed
   language: string;
   ageLimit: string;
   eventType: string;
 }
 
-type Props = {
-  events: Event[];
+type FeaturedEvent = {
+  id: string;
+  event_name: string;
+  category?: string;
+  event_type?: string;
+  time?: string;
+  date?: string;
+  venue?: string;
+  language?: string;
+  age_limit?: string;
+  portrait_poster?: string;
+  landscape_poster?: string;
 }
 
-export default function DesktopMainLayout({ events: propEvents }: Props) {
+type Props = {
+  events: Event[];
+  showArtistNearYou?: boolean; // <-- Add this prop
+}
+
+export default function DesktopMainLayout({ events: propEvents, showArtistNearYou = true }: Props) {
   const pathname = usePathname(); // Get the current pathname
   const initialCategory = pathname.split('/')[1] || 'all'; 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory); // Initialize with URL segment
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
- const [events, setEvents] = useState<Event[]>([])
-  const [featuredEvents, setFeaturedEvents] = useState<any[]>([])
+  const [events, setEvents] = useState<Event[]>([])
+  const [featuredEvents, setFeaturedEvents] = useState<FeaturedEvent[]>([])
   const [loading, setLoading] = useState(true)
 
   // Fetch events from Supabase - only run once on mount
@@ -97,7 +112,7 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
 
     // Always fetch from database on mount, ignore propEvents
     fetchEvents()
-  }, []) // Empty dependency array - only run once on mount
+  }, [propEvents]) // Empty dependency array - only run once on mount
 
   // Category tabs data
   const categoryTabs = [
@@ -140,7 +155,6 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
       for (const sectionId in selectedFilters) {
         const selectedOptions = selectedFilters[sectionId];
         if (selectedOptions.length > 0) {
-          // Check if any of the selected options for this section match the event
           let match = false;
           switch (sectionId) {
             case 'category':
@@ -159,9 +173,9 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
               }
               break;
             case 'price':
-              // Handle price filtering
+              // Handle price filtering - remove currency symbols before parsing
               for (const option of selectedOptions) {
-                const eventPrice = parseFloat(event.price);
+                const eventPrice = parseFloat(event.price.replace(/[^0-9.]/g, ''));
                 if (option === 'free' && eventPrice === 0) {
                   match = true;
                   break;
@@ -246,6 +260,18 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
     }))
   }, [featuredEvents])
 
+  // Handle search functionality
+  // const handleSearch = (query: string) => {
+  //   // TODO: Implement search logic
+  // }
+
+  // Update events state when propEvents change
+  useEffect(() => {
+    if (propEvents && propEvents.length > 0) {
+      setEvents(propEvents);
+    }
+  }, [propEvents]); // Add propEvents to dependency array
+
   return (
     <div className="min-h-screen bg-gray-50 pt-[73px]">
       {/* Event Hero Section with Sliding - Full Width */}
@@ -262,7 +288,9 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
           />
         </div>
       </div>
-          <DesktopNearYou />
+         {showArtistNearYou && (
+        <DesktopNearYou />
+      )}
       {/* Main Content Area with Sidebar */}
       <div className="px-[164px] py-12 min-h-screen">
         <div className="flex gap-8">
@@ -274,8 +302,6 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
 
           {/* Right Content Area */}
           <div className="flex-1">
-            {/* Artists Near You */}
-
             {/* Events Grid */}
             {loading ? (
               <div className="flex justify-center items-center py-12">
@@ -287,10 +313,12 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
                 {filteredEvents.map((event) => (
                   <div key={event.id} className="rounded-xl overflow-hidden hover:cursor-pointer transition-all duration-300 group">
                     <div className="w-[183px] h-[235px] relative overflow-hidden rounded-lg">
-                      <img
-                        src={event.img || '/placeholder.svg'}
+                      <Image 
+                        src={event.img} 
                         alt={event.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        width={400}
+                        height={300}
+                        className="w-full h-48 object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>
@@ -307,7 +335,13 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
                       </h3>
                       
                       <div className="flex items-center justify-between">
-                        <span className="text-[17px] font-medium text-black">{event.price === '0' ? 'FREE' : `₹${event.price}`}</span>
+                        <span className="text-[17px] font-medium text-black">
+                          {event.price === '0' || event.price.toLowerCase() === 'free' 
+                            ? 'FREE' 
+                            : event.price.includes('₹') 
+                              ? event.price 
+                              : `₹${event.price}`}
+                        </span>
                         <button className="text-sky-600 hover:text-sky-700 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-200">
                           Book Now →
                         </button>
@@ -324,7 +358,7 @@ export default function DesktopMainLayout({ events: propEvents }: Props) {
                   </svg>
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">No Events Found</h3>
-                <p className="text-gray-600 mb-4">The database doesn't have any events yet.</p>
+                <p className="text-gray-600 mb-4">The database doesn&apos;t have any events yet.</p>
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-md">
                   <p className="text-sm text-blue-800 mb-2">
                     <strong>To add sample events:</strong>

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSession } from 'next-auth/react';
-import Image from "next/image";
+import Image from 'next/image';
 
 
 interface NavbarProps {
@@ -131,11 +131,11 @@ function UserIcon() {
   );
 }
 
-function SearchIcon() {
+function SearchInputIcon() {
   return (
     <svg
       aria-hidden="true"
-      className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-zinc-400"
+      className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -143,21 +143,6 @@ function SearchIcon() {
     >
       <circle cx="11" cy="11" r="7" />
       <path d="M20 20L17 17" />
-    </svg>
-  );
-}
-
-function SearchToggleIcon() {
-  return (
-    <svg
-      className="h-5 w-5 text-zinc-600"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <circle cx="11" cy="11" r="8" />
-      <path d="M21 21l-4.35-4.35" />
     </svg>
   );
 }
@@ -173,22 +158,6 @@ function SearchToggleIconWhite() {
     >
       <circle cx="11" cy="11" r="8" />
       <path d="M21 21l-4.35-4.35" />
-    </svg>
-  );
-}
-
-function SearchInputIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20L17 17" />
     </svg>
   );
 }
