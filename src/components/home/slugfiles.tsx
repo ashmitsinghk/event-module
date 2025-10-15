@@ -2,16 +2,28 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Inter } from "next/font/google";
 import Image from "next/image";
-import { campusData, getCampusById } from "@/lib/campuses";
+import { getCampusById } from "@/lib/campuses";
 import { baseEvents as sharedBaseEvents, getEventById } from "@/lib/events";
 import { useSession } from "next-auth/react";
 import Navbar from "./navbar";
-const inter = Inter({ subsets: ["latin"] });
 
-type Event = { id: string; category: string; name: string; price?: string; img?: string };
-type Campus = { id: string; name: string; fullName: string; image: string; location: string };
+// Add type definitions
+type Event = {
+  id: string;
+  category: string;
+  name: string;
+  price: string;
+  img: string;
+};
+
+type Campus = {
+  id: string;
+  name: string;
+  fullName: string;
+  image: string;
+  location: string;
+};
 
 // use shared events list from src/lib/events
 const baseEvents = sharedBaseEvents as Event[];
@@ -22,13 +34,11 @@ interface Props {
     /** alternatively pass campus and event directly */
     campus?: Campus;
     event?: Event;
-    /** if true, require auth and redirect to signin when missing */
-    requireAuth?: boolean;
     /** callback when campus is missing instead of redirecting */
     onCampusMissing?: () => void;
 }
 
-export default function CampusEventComponent({ slug, campus: propCampus, event: propEvent, requireAuth = true, onCampusMissing }: Props) {
+export default function CampusEventComponent({ slug, campus: propCampus, event: propEvent, onCampusMissing }: Props) {
     const router = useRouter();
     const [campus, setCampus] = useState<Campus | null>(propCampus || null);
     const [event, setEvent] = useState<Event | null>(propEvent || null);
@@ -94,8 +104,17 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
         }
         setCampus(c);
 
-    const ev = getEventById(eventId) || baseEvents[0];
-        setEvent({ ...ev, name: `${c.name} ${ev.name}` });
+        const ev = getEventById(eventId) || baseEvents[0];
+        if (ev) {
+            const newEvent: Event = { 
+                id: String(ev.id),
+                category: String(ev.category || ''),
+                price: String(ev.price || '0'),
+                img: String(ev.img || '/brand1.svg'),
+                name: `${c.name} ${ev.name}` 
+            };
+            setEvent(newEvent);
+        }
     }, [slug, propCampus, propEvent, onCampusMissing, router]);
 
     if (!campus || !event) {
@@ -115,7 +134,7 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
             <div className="mx-auto w-full max-w-[420px] bg-white">
                 <Navbar/>
 
-                <main className="px-4 pb-8 pt-32 md:pt-36">
+                <main className="px-4 pb-8 pt-0 md:pt-36">
                     <div className="mb-4">
                         <div className="rounded-xl border-4 border-sky-300 overflow-hidden">
                             <Image src={event.img || session?.user?.image || "/brand1.svg"} alt={event.name} width={400} height={160} className="w-full h-40 object-cover" />

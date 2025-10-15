@@ -190,7 +190,7 @@ export default function CampusPage({ params }: CampusPageProps) {
           <section aria-labelledby="all-events" className="mb-6">
             <div className="mb-3 flex items-center gap-3">
               <h2 id="all-events" className="text-base font-medium">All {campus.name} Events</h2>
-              <button className="text-sm font-medium text-sky-600" aria-label="See all events">{"See all >"}</button>
+              <button className="text-sm font-medium text-sky-600" aria-label="See all events"><img src="/seeall.svg"></img></button>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {events

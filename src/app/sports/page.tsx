@@ -127,7 +127,7 @@ export default function HomePage() {
         <Navbar />
       
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-32 md:pt-36">
+        <main className=" sm:px-6 md:px-8 pb-[96px] ">
           {/* Banner carousel (replaced by BannerCarousel component) */}
           <BannerCarousel banners={banners} />
 

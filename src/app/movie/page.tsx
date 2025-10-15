@@ -23,11 +23,14 @@ type Event = {
   price: string; 
   img: string;
   description?: string;
-  date?: string | null;
+  date?: string; // Changed from string | null to string | undefined
   time?: string;
   duration?: string;
-  language?: string;
+  language: string;
   venue?: string;
+  href?: string;
+  ageLimit: string;
+  eventType: string;
 }
 
 export default function HomePage() {
@@ -93,7 +96,9 @@ export default function HomePage() {
       time: "18:30",
       duration: "181 min",
       language: "English",
-      venue: "PVR Cinemas"
+      venue: "PVR Cinemas",
+      ageLimit: "13+",
+      eventType: "movies"
     },
     { 
       id: "e2", 
@@ -106,7 +111,9 @@ export default function HomePage() {
       time: "15:00",
       duration: "117 min",
       language: "English",
-      venue: "INOX Megaplex"
+      venue: "INOX Megaplex",
+      ageLimit: "All",
+      eventType: "movies"
     },
     { 
       id: "e3", 
@@ -119,7 +126,9 @@ export default function HomePage() {
       time: "12:00",
       duration: "170 min",
       language: "Hindi",
-      venue: "Cinepolis"
+      venue: "Cinepolis",
+      ageLimit: "All",
+      eventType: "movies"
     },
     { 
       id: "e4", 
@@ -132,7 +141,9 @@ export default function HomePage() {
       time: "21:00",
       duration: "148 min",
       language: "English",
-      venue: "Carnival Cinemas"
+      venue: "Carnival Cinemas",
+      ageLimit: "13+",
+      eventType: "movies"
     },
   ]
 
@@ -159,7 +170,7 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-32 md:pt-36">
+        <main className=" sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
           {/* Banner carousel (replaced by Carousel component) */}
           <Carousel banners={banners} />
 
@@ -167,7 +178,7 @@ export default function HomePage() {
           <Categories
             categories={eventCategories.map((c) => ({ id: c.id, title: c.title, img: c.img, href: c.title === 'Movies' ? '/movies' : '#' }))}
             title="Movies"
-            seeAllHref="/movies/allevents"
+            seeAllHref="/movie/allevents"
             gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
           />
           <FilterButtons 

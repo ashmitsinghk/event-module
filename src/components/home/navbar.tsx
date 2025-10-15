@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Image from "next/image";
 
@@ -13,6 +13,21 @@ interface NavbarProps {
 
 export default function Navbar({ onSearch, logoText = "Logo", className = "" }: NavbarProps) {
   const { data: session } = useSession();
+  const [showCityDropdown, setShowCityDropdown] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(session?.user?.current_city || "City");
+
+  // List of cities
+  const cities = [
+    "Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", 
+    "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Chandigarh",
+    "Lucknow", "Kochi", "Indore", "Nagpur", "Bhopal"
+  ];
+
+  const handleCitySelect = (city: string) => {
+    setSelectedCity(city);
+    setShowCityDropdown(false);
+    // TODO: Update user's city in database/session
+  };
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -27,13 +42,62 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
     <header className={`px-4 sm:px-6 md:px-8 pt-4 pb-2 ${className}`}>
       {/* Location and Logo */}
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <div className="flex items-center gap-2">
-          <LocationIcon />
-          <div>
-            <p className="text-sm font-bold text-zinc-900">{session?.user?.current_city || "City"}</p>
-            <p className="text-xs text-zinc-500"> Hello {session?.user?.name || "Guest"}</p>
+        <div className="relative">
+          <div 
+            className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
+            onClick={() => setShowCityDropdown(!showCityDropdown)}
+          >
+            <LocationIcon />
+            <div>
+              <div className="flex items-center gap-1">
+                <p className="text-sm font-bold text-zinc-900">{selectedCity}</p>
+                <svg 
+                  className={`w-4 h-4 text-zinc-600 transition-transform ${showCityDropdown ? 'rotate-180' : ''}`}
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+              <p className="text-xs text-zinc-500">Hello {session?.user?.name || "Guest"}</p>
+            </div>
           </div>
+
+          {/* City Dropdown */}
+          {showCityDropdown && (
+            <>
+              <div 
+                className="fixed inset-0 z-10" 
+                onClick={() => setShowCityDropdown(false)}
+              />
+              <div className="absolute top-full left-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-20 max-h-80 overflow-y-auto">
+                <div className="p-2">
+                  <input
+                    type="text"
+                    placeholder="Search city..."
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+                <div className="py-1">
+                  {cities.map((city) => (
+                    <button
+                      key={city}
+                      onClick={() => handleCitySelect(city)}
+                      className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors ${
+                        selectedCity === city ? 'bg-sky-50 text-sky-700 font-medium' : 'text-gray-700'
+                      }`}
+                    >
+                      {city}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
+
         <div className="flex items-center gap-32 sm:gap-16 md:gap-24 lg:gap-36">
           <span className="text-lg md:text-xl font-bold">{logoText}</span>
           <div 

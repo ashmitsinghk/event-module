@@ -17,7 +17,18 @@ import DesktopNavbar from "../../components/home/desktop-navbar"
 
 type Banner = { id: string; title: string; img: string; alt: string }
 type EventCategory = { id: string; title: string; img: string }
-type Event = { id: string; category: string; name: string; price: string; img: string }
+type Event = { 
+  id: string; 
+  category: string; 
+  name: string; 
+  price: string; 
+  img: string;
+  href?: string;
+  date?: string;
+  language: string;
+  ageLimit: string;
+  eventType: string;
+}
 
 export default function HomePage() {
   const { data: session, status } = useSession()
@@ -70,18 +81,18 @@ export default function HomePage() {
   ]
 
   const events: Event[] = [
-    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg" },
-    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg" },
-    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
-    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
+    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "events" },
+    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "13+", eventType: "movies" },
+    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "sports" },
   ]
   if (isDesktop) {
     return (
-              <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
-                <DesktopNavbar logoText="EventApp" />
-                <DesktopMainLayout events={events} />
-              </div>
-            )
+      <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
+        <DesktopNavbar logoText="EventApp" />
+        <DesktopMainLayout events={events} />
+      </div>
+    )
   }
 
   return (
@@ -90,7 +101,7 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-32 md:pt-36">
+        <main className="sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
           {/* Banner carousel (replaced by Carousel component) */}
           <Carousel banners={banners} />
 
@@ -107,7 +118,7 @@ export default function HomePage() {
           <Categories
             categories={eventCategories}
             title="campuses"
-            seeAllHref="/Eventspage/allevents"
+            seeAllHref="/event/allevents"
             gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
           />
 

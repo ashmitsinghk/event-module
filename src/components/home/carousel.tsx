@@ -1,7 +1,7 @@
 "use client";
 
 import { Swiper, SwiperSlide } from "swiper/react";
-import { EffectCoverflow } from "swiper/modules";
+import { EffectCoverflow, Autoplay } from "swiper/modules";
 import { useState } from "react";
 import "swiper/css";
 import "swiper/css/effect-coverflow";
@@ -22,7 +22,7 @@ interface BannerCarouselProps {
 
 export default function BannerCarousel({ banners }: BannerCarouselProps) {
   return (
-    <div className="w-full py-4">
+    <div className="w-full  ">
       <Swiper
         effect={"coverflow"}
         grabCursor={true}
@@ -30,6 +30,10 @@ export default function BannerCarousel({ banners }: BannerCarouselProps) {
         slidesPerView="auto"
         spaceBetween={36}
         loop={true}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+        }}
         coverflowEffect={{
           rotate: 0,
           stretch: 0,
@@ -37,7 +41,7 @@ export default function BannerCarousel({ banners }: BannerCarouselProps) {
           modifier: 1,
           slideShadows: false, // disables shadow to keep same brightness
         }}
-        modules={[EffectCoverflow]}
+        modules={[EffectCoverflow, Autoplay]}
         className="mySwiper"
       >
         {banners.map((banner, index) => (
@@ -113,10 +117,10 @@ export function FilterButtons({ filters, activeFilters, onToggleFilter, classNam
         <button
           key={filter}
           onClick={() => onToggleFilter(filter)}
-          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+          className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
             activeFilters.includes(filter)
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              ? 'bg-gray-900 text-white'
+              : 'bg-white text-gray-700 hover:bg-gray-300 border-gray-300'
           }`}
         >
           {filter}
