@@ -7,6 +7,8 @@ import Image from "next/image";
 import { getCampusById } from "@/lib/campuses";
 import { useSession } from "next-auth/react";
 import { useDesktop } from "@/hooks/useDesktop";
+import Navbar from "@/components/home/navbar";
+import DesktopNavbar from "@/components/home/desktop-navbar";
 const inter = Inter({ subsets: ["latin"] });
 
 type Event = { id: string; category: string; name: string; price: string; img: string };
@@ -122,21 +124,10 @@ export default function CampusEventPage({ params }: PageProps) {
 				</div>
 
 				{/* Desktop Header */}
-				<header className="bg-white/80 backdrop-blur-sm border-b sticky top-0 z-40 relative">
-					<div className="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between">
-						<button onClick={() => router.back()} className="flex items-center gap-2 text-gray-600 hover:text-gray-900">
-							<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-							</svg>
-							Back
-						</button>
-						<span className="text-xl font-bold">Logo</span>
-						<div className="w-10 h-10 rounded-full bg-zinc-300" />
-					</div>
-				</header>
+				<DesktopNavbar logoText="EventApp" />
 
 				{/* Desktop Main Content */}
-				<div className="max-w-7xl mx-auto px-8 py-12 relative z-10">
+				<div className="max-w-7xl mx-auto px-8 py-24 relative z-10">
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
 						{/* Left Column - Event Image & Details */}
 						<div>
@@ -418,13 +409,7 @@ export default function CampusEventPage({ params }: PageProps) {
 	return (
 		<div className="min-h-dvh bg-gray-50">
 			<div className="mx-auto w-full max-w-[420px] bg-white">
-				<header className="px-4 pt-4 pb-2">
-					<div className="flex items-center justify-between mb-4">
-						<div />
-						<span className="text-lg font-bold">Logo</span>
-						<div className="w-8 h-8 rounded-full bg-zinc-300" />
-					</div>
-				</header>
+				<Navbar/>
 
 				<main className="px-4 pb-8">
 					<div className="mb-4">

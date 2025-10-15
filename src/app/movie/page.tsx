@@ -170,7 +170,7 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
+        <main className=" sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
           {/* Banner carousel (replaced by Carousel component) */}
           <Carousel banners={banners} />
 

@@ -112,15 +112,15 @@ interface FilterButtonsProps {
 
 export function FilterButtons({ filters, activeFilters, onToggleFilter, className = "" }: FilterButtonsProps) {
   return (
-    <div className={`flex flex-wrap gap-2 mb-6  ${className}`}>
+    <div className={`flex flex-wrap gap-2 mb-6 ${className}`}>
       {filters.map((filter) => (
         <button
           key={filter}
           onClick={() => onToggleFilter(filter)}
-          className={`px-4 py-2 rounded-full border border-rounded-full border-gray-300 text-sm font-medium transition-colors ${
+          className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
             activeFilters.includes(filter)
               ? 'bg-gray-900 text-white'
-              : 'bg-white  text-gray-700 hover:bg-gray-300'
+              : 'bg-white text-gray-700 hover:bg-gray-300 border-gray-300'
           }`}
         >
           {filter}
