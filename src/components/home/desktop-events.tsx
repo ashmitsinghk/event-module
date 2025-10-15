@@ -40,13 +40,13 @@ export default function DesktopEventGrid({
         {events.map((event) => (
           <Link key={event.id} href={event.href || '#'} className="group">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:border-sky-200">
-              <div className="aspect-[16/9] relative overflow-hidden bg-gray-100">
+              <div className="aspect-[14/9] relative overflow-hidden bg-gray-100">
                 <Image
                   src={event.img || '/placeholder.svg'}
                   alt={event.name}
                   width={1500}
                   height={597}
-                  className="w-[183px] h-[235px] object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-[183px] h-[535px] object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
