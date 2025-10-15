@@ -8,16 +8,31 @@ import EventGrid from "../../components/home/events"
 import Categories from "../../components/home/categories"
 import Carousel from "../../components/home/carousel"
 import Navbar from "../../components/home/navbar"
+import DesktopNavbar from "../../components/home/desktop-navbar"
+import DesktopMainLayout from "../../components/home/desktop-main-layout"
+import { useDesktop } from "../../hooks/useDesktop"
 
 const inter = Inter({ subsets: ["latin"] })
 
 type Banner = {  id: string; title: string; img: string; alt: string }
 type EventCategory = { id: string; title: string; img: string }
-type Event = { id: string; category: string; name: string; price: string; img: string }
+type Event = { 
+  id: string; 
+  category: string; 
+  name: string; 
+  price: string; 
+  img: string;
+  href?: string;
+  date?: string;
+  language: string;
+  ageLimit: string;
+  eventType: string;
+}
 
 export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const isDesktop = useDesktop()
 
   const [activeFilters, setActiveFilters] = useState<string[]>([])
 
@@ -68,11 +83,20 @@ export default function HomePage() {
   ]
 
   const events: Event[] = [
-    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg" },
-    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg" },
-    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg" },
-    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg" },
+    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "13+", eventType: "campus" },
+    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "campus" },
   ]
+
+  if (isDesktop) {
+    return (
+      <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
+        <DesktopNavbar logoText="EventApp" />
+        <DesktopMainLayout events={events} />
+      </div>
+    )
+  }
 
   return (
     <div className={`min-h-dvh bg-gray-50 ${inter.className}`}>

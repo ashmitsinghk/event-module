@@ -110,9 +110,8 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
       }
     }
 
-    // Always fetch from database on mount, ignore propEvents
     fetchEvents()
-  }, [propEvents]) // Empty dependency array - only run once on mount
+  }, []) // Remove propEvents from dependency array
 
   // Category tabs data
   const categoryTabs = [
@@ -265,13 +264,6 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
   //   // TODO: Implement search logic
   // }
 
-  // Update events state when propEvents change
-  useEffect(() => {
-    if (propEvents && propEvents.length > 0) {
-      setEvents(propEvents);
-    }
-  }, [propEvents]); // Add propEvents to dependency array
-
   return (
     <div className="min-h-screen bg-gray-50 pt-[73px]">
       {/* Event Hero Section with Sliding - Full Width */}
@@ -309,16 +301,16 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
                 <span className="ml-2 text-gray-600">Loading events...</span>
               </div>
             ) : filteredEvents.length > 0 ? (
-              <div className="grid grid-cols-4 gap-y-[28px] gap-x-[26px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-[28px] gap-x-[26px]">
                 {filteredEvents.map((event) => (
-                  <div key={event.id} className="rounded-xl overflow-hidden hover:cursor-pointer transition-all duration-300 group">
-                    <div className="w-[183px] h-[235px] relative overflow-hidden rounded-lg">
+                  <div key={event.id} className="rounded-xl overflow-hidden hover:cursor-pointer transition-all duration-300 group w-full">
+                    <div className="w-full aspect-[16/9] relative overflow-hidden rounded-lg">
                       <Image 
                         src={event.img} 
                         alt={event.name}
-                        width={400}
-                        height={300}
-                        className="w-full h-48 object-cover"
+                        fill
+                        sizes="(max-width: 840px) 130vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>
@@ -330,7 +322,7 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
                         </span>
                       </div>
 
-                      <h3 className="text-[15px] text-black truncate w-[183px] group-hover:text-sky-600 transition-colors line-clamp-2">
+                      <h3 className="text-[15px] text-black group-hover:text-sky-600 transition-colors line-clamp-2">
                         {event.name}
                       </h3>
                       
