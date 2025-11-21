@@ -6,6 +6,7 @@ import DesktopSidebarFilters, { defaultFilters } from './desktop-sidebar-filters
 import { getEventsClient, getFeaturedEventsClient, transformEventToFrontend } from '@/lib/events-client'
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 
 const isToday = (dateString: string) => {
   const today = new Date();
@@ -289,6 +290,7 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
           {/* Left Sidebar - Filters */}
           <DesktopSidebarFilters 
             filters={defaultFilters}
+            selectedFilters={selectedFilters}
             onFilterChange={handleFilterChange}
           />
 
@@ -301,46 +303,67 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
                 <span className="ml-2 text-gray-600">Loading events...</span>
               </div>
             ) : filteredEvents.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-[28px] gap-x-[26px]">
-                {filteredEvents.map((event) => (
-                  <div key={event.id} className="rounded-xl overflow-hidden hover:cursor-pointer transition-all duration-300 group w-full">
-                    <div className="w-full aspect-[16/9] relative overflow-hidden rounded-lg">
-                      <Image 
-                        src={event.img} 
-                        alt={event.name}
-                        fill
-                        sizes="(max-width: 840px) 130vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        className="object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    </div>
-
-                    <div className="mt-3">
-                      <div className="">
-                        <span className="text-[13px] text-black/50">
-                          {event.category}
-                        </span>
-                      </div>
-
-                      <h3 className="text-[15px] text-black group-hover:text-sky-600 transition-colors line-clamp-2">
-                        {event.name}
-                      </h3>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-[17px] font-medium text-black">
-                          {event.price === '0' || event.price.toLowerCase() === 'free' 
-                            ? 'FREE' 
-                            : event.price.includes('₹') 
-                              ? event.price 
-                              : `₹${event.price}`}
-                        </span>
-                        <button className="text-sky-600 hover:text-sky-700 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-200">
-                          Book Now →
-                        </button>
-                      </div>
-                    </div>
+              <div>
+                {/* Show active filter count */}
+                {Object.values(selectedFilters).some(arr => arr.length > 0) && (
+                  <div className="mb-4 flex items-center gap-2">
+                    <span className="text-sm text-gray-600">
+                      {filteredEvents.length} event{filteredEvents.length !== 1 ? 's' : ''} found
+                    </span>
+                    <button
+                      onClick={() => setSelectedFilters({})}
+                      className="text-sm text-sky-600 hover:text-sky-700 font-medium"
+                    >
+                      Clear all filters
+                    </button>
                   </div>
-                ))}
+                )}
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-[28px] gap-x-[26px]">
+                  {filteredEvents.map((event) => (
+                    <Link 
+                      key={event.id} 
+                      href={event.href || `/campus-events/${event.id}`}
+                      className="rounded-xl overflow-hidden hover:cursor-pointer transition-all duration-300 group w-full block"
+                    >
+                      <div className="w-full aspect-[5/6] relative overflow-hidden rounded-lg">
+                        <Image 
+                          src={event.img} 
+                          alt={event.name}
+                          fill
+                          sizes="(max-width: 840px) 130vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          className="object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      </div>
+
+                      <div className="mt-3">
+                        <div className="">
+                          <span className="text-[13px] text-black/50">
+                            {event.category}
+                          </span>
+                        </div>
+
+                        <h3 className="text-[15px] text-black group-hover:text-sky-600 transition-colors line-clamp-2">
+                          {event.name}
+                        </h3>
+                        
+                        <div className="flex items-center justify-between">
+                          <span className="text-[17px] font-medium text-black">
+                            {event.price === '0' || event.price.toLowerCase() === 'free' 
+                              ? 'FREE' 
+                              : event.price.includes('₹') 
+                                ? event.price 
+                                : `₹${event.price}`}
+                          </span>
+                          <span className="text-sky-600 group-hover:text-sky-700 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-200">
+                            Book Now →
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center">
