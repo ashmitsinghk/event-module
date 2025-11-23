@@ -18,7 +18,7 @@ type Props = {
   gridClass?: string; // optional tailwind classes to customize grid columns
 };
 
-export default function EventGrid({ events, title = 'All Events', seeAllHref = '#', gridClass = 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' }: Props) {
+export default function EventGrid({ events, title = 'All Events', seeAllHref = '/events', gridClass = 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' }: Props) {
   return (
     <section aria-labelledby="all-events" className="mb-6 md:mb-8">
       <div className="mb-3 md:mb-4 flex items-center gap-3">

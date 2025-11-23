@@ -157,7 +157,7 @@ export default function HomePage() {
 
   const eventsWithHref = events.map((e) => ({ 
     ...e, 
-    href: `/Eventspage/Eventname/${e.id}` 
+    href: `/events/${e.id}` 
   }))
 
   // Desktop Layout

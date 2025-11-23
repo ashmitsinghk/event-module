@@ -16,6 +16,7 @@ type EventDetails = {
 
 type Props = {
   events: EventDetails[];
+  showArtistNearYou?: boolean;
 }
 
 export default function DesktopEventHero({ events }: Props) {
@@ -233,7 +234,7 @@ export default function DesktopEventHero({ events }: Props) {
         {/* Navigation Arrows */}
         <button
           onClick={goToPrevious}
-          className="absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all duration-200"
+          className="absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-black backdrop-blur-sm hover:bg-gray-800 rounded-full flex items-center justify-center text-white transition-all duration-200"
           aria-label="Previous slide"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -243,7 +244,7 @@ export default function DesktopEventHero({ events }: Props) {
 
         <button
           onClick={goToNext}
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all duration-200"
+          className="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-black backdrop-blur-sm hover:bg-gray-800 rounded-full flex items-center justify-center text-white transition-all duration-200"
           aria-label="Next slide"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

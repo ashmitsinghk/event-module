@@ -144,7 +144,10 @@ export const authOptions: AuthOptions = {
       },
     },
   },
-  debug: process.env.NODE_ENV === 'development',
+  // Enable debug only when NEXTAUTH_DEBUG is explicitly set to the string "true".
+  // This prevents NextAuth from logging the DEBUG_ENABLED warning when NODE_ENV
+  // is development on some hosts where you don't want NextAuth debug output.
+  debug: process.env.NEXTAUTH_DEBUG === 'true',
 };
 
 const handler = NextAuth(authOptions);

@@ -124,7 +124,7 @@ export default function HomePage() {
 
           {/* All Events */}
           <EventGrid
-            events={events.map((e) => ({ ...e, href: `/campuses/${e.id}` }))}
+            events={events.map((e) => ({ ...e, href: `/events/${e.id}` }))}
             title="All Campus Events"
             seeAllHref="/Eventspage/allevents"
             gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
