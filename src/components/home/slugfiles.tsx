@@ -10,6 +10,7 @@ import { useDesktop } from "@/hooks/useDesktop";
 import { Inter } from "next/font/google";
 import Navbar from "./navbar";
 import DesktopNavbar from "./desktop-navbar";
+import { TeamManagement } from "@/components/events/TeamManagement";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -39,17 +40,40 @@ interface Props {
     /** alternatively pass campus and event directly */
     campus?: Campus;
     event?: Event;
+    /** optional server event data with team-related fields */
+    serverEvent?: {
+      id?: string;
+      slug?: string;
+      event_type?: string;
+      category?: string;
+      event_name?: string;
+      name?: string;
+      price?: string;
+      landscape_poster?: string;
+      portrait_poster?: string;
+      campus_slug?: string;
+      campus?: string;
+      venue?: string;
+      is_team_event?: boolean;
+      min_team_size?: number;
+      max_team_size?: number;
+    };
     /** callback when campus is missing instead of redirecting */
     onCampusMissing?: () => void;
 }
 
-export default function CampusEventComponent({ slug, campus: propCampus, event: propEvent, onCampusMissing }: Props) {
+export default function CampusEventComponent({ slug, campus: propCampus, event: propEvent, serverEvent, onCampusMissing }: Props) {
     const router = useRouter();
     const [campus, setCampus] = useState<Campus | null>(propCampus || null);
     const [event, setEvent] = useState<Event | null>(propEvent || null);
     const [qty, setQty] = useState(1);
     const [showModal, setShowModal] = useState(false);
     const [isBooking, setIsBooking] = useState(false);
+    
+    // Debug: Log the received data
+    console.log('CampusEventComponent - serverEvent:', serverEvent);
+    console.log('CampusEventComponent - event:', event);
+    console.log('CampusEventComponent - campus:', campus);
     const { data: session } = useSession();
     const isDesktop = useDesktop();
 
@@ -174,10 +198,23 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
                             </div>
 
                             <button 
-                                onClick={() => setShowModal(true)} 
+                                onClick={() => {
+                                    // For team events, scroll to team management section instead of showing booking modal
+                                    if (serverEvent?.is_team_event && (serverEvent.event_type === 'campus_event' || serverEvent.event_type === 'campus-event' || serverEvent.event_type === 'Campus Event')) {
+                                        const teamSection = document.querySelector('[data-team-management]');
+                                        if (teamSection) {
+                                            teamSection.scrollIntoView({ behavior: 'smooth' });
+                                            return;
+                                        }
+                                    }
+                                    setShowModal(true);
+                                }} 
                                 className="w-full mb-6 bg-gray-900 hover:bg-gray-800 text-white py-4 rounded-lg font-semibold text-lg transition-colors"
                             >
-                                Proceed to Book
+                                {serverEvent?.is_team_event && (serverEvent.event_type === 'campus_event' || serverEvent.event_type === 'campus-event' || serverEvent.event_type === 'Campus Event') 
+                                    ? 'Join or Create Team' 
+                                    : 'Proceed to Book'
+                                }
                             </button>
 
                             <h1 className="text-3xl font-bold mb-6">{event.name}</h1>
@@ -256,6 +293,18 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
                                     </button>
                                 </div>
                             </section>
+
+                            {/* Team Management Section */}
+                            {serverEvent?.is_team_event && (serverEvent.event_type === 'campus_event' || serverEvent.event_type === 'campus-event' || serverEvent.event_type === 'Campus Event') && (
+                                <section className="bg-white rounded-lg p-6 shadow-sm mt-6" data-team-management>
+                                    <TeamManagement
+                                        eventId={serverEvent.id || event.id}
+                                        isTeamEvent={serverEvent.is_team_event}
+                                        minTeamSize={serverEvent.min_team_size}
+                                        maxTeamSize={serverEvent.max_team_size}
+                                    />
+                                </section>
+                            )}
                         </div>
 
                         {/* Right Column - Booking Card */}
@@ -497,6 +546,18 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
                         <p className="leading-relaxed">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse a accumsan dui. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Quisque varius tellus ut urna ullamcorper, at pulvinar lorem lobortis. In gravida ante sit amet, ac tempus massa ullamcorper eu.</p>
                     </section>
 
+                    {/* Team Management Section - Mobile */}
+                    {serverEvent?.is_team_event && (serverEvent.event_type === 'campus-event' || serverEvent.event_type === 'Campus Event') && (
+                        <section className="mb-6">
+                            <TeamManagement
+                                eventId={serverEvent.id || event.id}
+                                isTeamEvent={serverEvent.is_team_event}
+                                minTeamSize={serverEvent.min_team_size}
+                                maxTeamSize={serverEvent.max_team_size}
+                            />
+                        </section>
+                    )}
+
                     <div className="mb-8">
                         <div className="flex items-center justify-between">
                             <div className="text-sm text-zinc-700">Quantity</div>
@@ -513,7 +574,25 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
                                         <div className="text-lg font-semibold">₹{total}</div>
                                     </div>
 
-                                    <button onClick={() => setShowModal(true)} className="w-full bg-black text-white py-3 rounded-lg font-semibold">Book Seats</button>
+                                    <button 
+                                        onClick={() => {
+                                            // For team events, scroll to team management section instead of showing booking modal
+                                            if (serverEvent?.is_team_event && (serverEvent.event_type === 'campus_event' || serverEvent.event_type === 'campus-event' || serverEvent.event_type === 'Campus Event')) {
+                                                const teamSection = document.querySelector('[data-team-management]');
+                                                if (teamSection) {
+                                                    teamSection.scrollIntoView({ behavior: 'smooth' });
+                                                    return;
+                                                }
+                                            }
+                                            setShowModal(true);
+                                        }} 
+                                        className="w-full bg-black text-white py-3 rounded-lg font-semibold"
+                                    >
+                                        {serverEvent?.is_team_event && (serverEvent.event_type === 'campus_event' || serverEvent.event_type === 'campus-event' || serverEvent.event_type === 'Campus Event') 
+                                            ? 'Join or Create Team' 
+                                            : 'Book Seats'
+                                        }
+                                    </button>
 
                                     {/* Modal overlay */}
                                     {showModal && (
@@ -554,6 +633,18 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
                                             </div>
                                         </div>
                                     )}
+
+                    {/* Mobile Team Management Section */}
+                    {serverEvent?.is_team_event && (serverEvent.event_type === 'campus_event' || serverEvent.event_type === 'campus-event' || serverEvent.event_type === 'Campus Event') && (
+                        <section className="bg-white rounded-lg p-4 shadow-sm mt-6" data-team-management>
+                            <TeamManagement
+                                eventId={serverEvent.id || event.id}
+                                isTeamEvent={serverEvent.is_team_event}
+                                minTeamSize={serverEvent.min_team_size}
+                                maxTeamSize={serverEvent.max_team_size}
+                            />
+                        </section>
+                    )}
                 </main>
             </div>
         </div>

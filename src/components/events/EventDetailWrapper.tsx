@@ -39,6 +39,9 @@ function EventDetailWrapper({ slug, serverEvent }: { slug: string; serverEvent?:
   }, [serverEvent, slug]);
 
   if (serverEvent) {
+    // Debug: Log the server event data
+    console.log('EventDetailWrapper - serverEvent:', serverEvent);
+    
     // serverEvent shape from DB — convert to the small Event shape expected by slugfiles
     const ev = {
       id: serverEvent.id?.toString() || serverEvent.slug || slug,
@@ -71,7 +74,7 @@ function EventDetailWrapper({ slug, serverEvent }: { slug: string; serverEvent?:
 
     return (
       <SessionProvider>
-        <CampusEventComponent campus={campus} event={ev} />
+        <CampusEventComponent campus={campus} event={ev} serverEvent={serverEvent} />
       </SessionProvider>
     );
   }

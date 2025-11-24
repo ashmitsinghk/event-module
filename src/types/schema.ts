@@ -15,7 +15,10 @@ export const eventSchema = z.object({
   price: z.string().min(1, 'Price is required'),
   description: z.string().min(1, 'Description is required'),
   performers: z.string().min(1, 'Performers are required'),
-  campus_slug: z.string().optional() // Optional campus mapping for better event categorization
+  campus_slug: z.string().optional(), // Optional campus mapping for better event categorization
+  isTeamEvent: z.boolean().optional().default(false),
+  minTeamSize: z.number().min(1).max(50).optional(),
+  maxTeamSize: z.number().min(1).max(50).optional()
 });
 
 export type EventFormData = z.infer<typeof eventSchema>;

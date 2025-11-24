@@ -3,14 +3,14 @@
 
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { EventNameAndPosters } from '@/components/events/create/EventNameAndPosters';
 import { DateTimeSection } from '@/components/events/create/DateTimeSection';
 import { MasterSelects } from '@/components/events/create/MasterSelects';
 import { VenueAndDetails } from '@/components/events/create/VenueAndDetails';
+import { TeamSettings } from '@/components/events/create/TeamSettings';
 import { supabase } from '@/lib/supabase';
-import { eventSchema, type EventFormData } from '@/types/schema';
+import { type EventFormData } from '@/types/schema';
 
 // Helper function to load Google Maps script
 function loadGoogleMaps(apiKey: string): Promise<void> {
@@ -44,14 +44,20 @@ export default function CreateEventPage() {
   const [loadingMaster, setLoadingMaster] = useState(true);
   const [masterError, setMasterError] = useState<string | null>(null);
 
+  const form = useForm<EventFormData>({
+    mode: 'onChange',
+    defaultValues: {
+      isTeamEvent: false,
+    }
+  });
+
   const {
     register,
     handleSubmit,
     formState: { errors },
     setValue,
-  } = useForm<EventFormData>({
-    resolver: zodResolver(eventSchema),
-  });
+    watch,
+  } = form;
 
   useEffect(() => {
     let isCancelled = false;
@@ -77,6 +83,9 @@ export default function CreateEventPage() {
         setCategories(catRes.data || []);
         setLanguages(langRes.data || []);
         setAgeRatings(ageRes.data || []);
+        
+        // Debug: Log available event types
+        console.log('Available event types:', etRes.data);
       } catch (error) {
         if (!isCancelled) setMasterError(
           error instanceof Error ? error.message : 'Failed to load master data'
@@ -187,6 +196,8 @@ export default function CreateEventPage() {
         />
 
         <VenueAndDetails register={register} errors={errors} setValue={setValue} />
+
+        <TeamSettings register={register} watch={watch} setValue={setValue} errors={errors} />
 
         <Button type="submit" className="w-full">Create Event</Button>
       </form>

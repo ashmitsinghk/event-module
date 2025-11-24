@@ -22,6 +22,9 @@ export interface CreateEventInput {
   description: string;
   performers: string;
   creatorEmail: string;
+  minTeamSize?: number;
+  maxTeamSize?: number;
+  isTeamEvent?: boolean;
 }
 
 export async function createEvent(event: CreateEventInput) {
@@ -50,6 +53,9 @@ export async function createEvent(event: CreateEventInput) {
         description: event.description,
         performers: event.performers,
         creator_email: event.creatorEmail,
+        min_team_size: event.isTeamEvent ? (event.minTeamSize || 1) : 1,
+        max_team_size: event.isTeamEvent ? (event.maxTeamSize || 10) : 1,
+        is_team_event: event.isTeamEvent || false,
       },
     ])
     .select()
