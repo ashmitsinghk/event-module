@@ -61,7 +61,7 @@ export default function Home() {
         </div>
 
         <div className="text-center text-xs text-gray-400">
-          © {new Date().getFullYear()} Evently
+          © {new Date().getFullYear()} rkade
         </div>
       </div>
     </div>

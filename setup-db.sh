@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Database setup script for Event Module
-echo "Setting up database for Event Module..."
+# Database setup script for rkade
+echo "Setting up database for rkade..."
 
 # Check if Supabase CLI is installed
 if ! command -v supabase &> /dev/null; then

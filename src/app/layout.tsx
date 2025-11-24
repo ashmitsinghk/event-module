@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Event Module",
+  title: "rkade",
   description: "A fully modularized web app with authentication",
 };
 

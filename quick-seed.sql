@@ -37,7 +37,7 @@ INSERT INTO events (
   'Free',
   'Join the biggest campus hackathon of the year! Build innovative solutions to real-world problems with your team. Prizes worth ₹50,000 to be won. Form teams of 2-5 members and compete with the best minds on campus. Register now and showcase your coding skills!',
   'Tech Community, Campus Innovation Club',
-  'admin@eventapp.com',
+  'admin@rkade.com',
   true,
   2,
   5

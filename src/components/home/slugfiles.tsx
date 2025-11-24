@@ -180,7 +180,7 @@ export default function CampusEventComponent({ slug, campus: propCampus, event: 
                 </div>
 
                 {/* Desktop Header */}
-                <DesktopNavbar logoText="EventApp" />
+                <DesktopNavbar logoText="rkade" />
 
                 {/* Desktop Main Content */}
                 <div className="max-w-7xl mx-auto px-8 py-24 relative z-10">

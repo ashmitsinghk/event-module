@@ -33,7 +33,7 @@ INSERT INTO events (
   '₹2999',
   'Experience the electrifying performance of Travis Scott live in Delhi. The Circus Maximus Tour brings his biggest hits and spectacular stage production.',
   'Travis Scott',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 ),
 (
   'GO GOA GONE 2',
@@ -51,7 +51,7 @@ INSERT INTO events (
   '₹199',
   'The sequel to the hit comedy film. Join the gang for another hilarious adventure in Goa.',
   'Kunal Kemmu, Vir Das, Anand Tiwari',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 ),
 (
   'Zero to One',
@@ -69,7 +69,7 @@ INSERT INTO events (
   'FREE',
   'A comprehensive workshop on entrepreneurship and innovation. Learn from industry experts and successful entrepreneurs.',
   'Various Industry Experts',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 ),
 (
   'iHGF Delhi Fair Autumn Edition',
@@ -87,7 +87,7 @@ INSERT INTO events (
   'FREE',
   'The largest handicrafts and gifts fair in India. Discover unique products from artisans across the country.',
   'Various Artisans',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 ),
 (
   'East Bengal FC vs Real Kashmir FC',
@@ -105,7 +105,7 @@ INSERT INTO events (
   '₹599',
   'Witness the thrilling match between East Bengal FC and Real Kashmir FC in the I-League.',
   'East Bengal FC, Real Kashmir FC',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 ),
 (
   'Udgaar 2025 – Youth Cultural Festival',
@@ -123,7 +123,7 @@ INSERT INTO events (
   '₹299',
   'Join us for the biggest youth cultural festival of the year. Music, dance, food, and fun activities.',
   'Various Artists',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 ),
 (
   'Kantara: A Legend Chapter 1',
@@ -141,7 +141,7 @@ INSERT INTO events (
   '₹149',
   'Experience the epic tale of Kantara. A story of tradition, culture, and supernatural elements.',
   'Rishab Shetty, Sapthami Gowda',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 ),
 (
   'Karan Aujla India Tour',
@@ -159,6 +159,6 @@ INSERT INTO events (
   '₹1999',
   'Don''t miss Karan Aujla live in concert. Experience his biggest hits and latest tracks.',
   'Karan Aujla',
-  'admin@eventapp.com'
+  'admin@rkade.com'
 )
 ON CONFLICT (slug) DO NOTHING;

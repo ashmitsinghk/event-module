@@ -114,7 +114,7 @@ export default function HomePage() {
     
      return (
           <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
-            <DesktopNavbar logoText="EventApp" />
+            <DesktopNavbar logoText="rkade" />
             <DesktopMainLayout events={sportsEvents} />
           </div>
         )
