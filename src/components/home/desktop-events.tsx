@@ -38,15 +38,15 @@ export default function DesktopEventGrid({
 
       <div className="grid grid-cols-4 gap-6">
         {events.map((event) => (
-          <Link key={event.id} href={event.href || `/campus-events/${event.id}`} className="group block">
+          <Link key={event.id} href={event.href || '/campus-events/{event.id}'} className="group">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:border-sky-200">
-              <div className="aspect-[4/5] relative overflow-hidden bg-gray-100">
+              <div className="aspect-[3/2] relative overflow-hidden bg-gray-100">
                 <Image
                   src={event.img || '/placeholder.svg'}
                   alt={event.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  width={1500}
+                  height={597}
+                  className="w-[183px] h-[535px] object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
@@ -64,9 +64,9 @@ export default function DesktopEventGrid({
                 
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-gray-900">{event.price}</span>
-                  <span className="text-sky-600 group-hover:text-sky-700 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-200">
+                  <button className="text-sky-600 hover:text-sky-700 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-200">
                     Books Now →
-                  </span>
+                  </button>
                 </div>
               </div>
             </div>

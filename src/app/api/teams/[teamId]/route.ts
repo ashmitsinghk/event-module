@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { leaveTeam, deleteTeam } from '@/lib/teams';
 import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { authOptions } from '@/lib/auth-config';
 
 // Leave a team
 export async function DELETE(

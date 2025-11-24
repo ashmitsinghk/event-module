@@ -1,6 +1,4 @@
-'use client'
-
-import React from 'react'
+import React, { useState } from 'react'
 
 type FilterOption = {
   id: string;
@@ -19,10 +17,11 @@ type FilterSection = {
 type Props = {
   filters: FilterSection[];
   onFilterChange?: (sectionId: string, selectedOptions: string[]) => void;
-  selectedFilters?: Record<string, string[]>; // Add this prop
 }
 
-export default function DesktopSidebarFilters({ filters, onFilterChange, selectedFilters = {} }: Props) {
+export default function DesktopSidebarFilters({ filters, onFilterChange }: Props) {
+  const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({})
+
   const handleFilterChange = (sectionId: string, optionId: string, isChecked: boolean) => {
     const currentSelection = selectedFilters[sectionId] || []
     let newSelection: string[]
@@ -33,63 +32,41 @@ export default function DesktopSidebarFilters({ filters, onFilterChange, selecte
       newSelection = currentSelection.filter(id => id !== optionId)
     }
 
+    setSelectedFilters(prev => ({
+      ...prev,
+      [sectionId]: newSelection
+    }))
+
     onFilterChange?.(sectionId, newSelection)
   }
 
-  const clearFilters = () => {
-    filters.forEach(section => {
-      onFilterChange?.(section.id, [])
-    })
-  }
-
-  const hasActiveFilters = Object.values(selectedFilters).some(arr => arr.length > 0)
-
   return (
     <div className="w-[300px] sticky top-[140px] h-fit">
-      {/* Header with Clear All */}
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-[24px] font-bold text-black">Filters</h3>
-        {hasActiveFilters && (
-          <button
-            onClick={clearFilters}
-            className="text-[14px] text-sky-600 hover:text-sky-700 font-medium transition-colors"
-          >
-            Clear All
-          </button>
-        )}
-      </div>
-
       {/* Filter Sections */}
-      <div className="space-y-[24px]">
+      <div className="space-y-[18px]">
         {filters.map((section) => (
           <div key={section.id}>
             {/* Section Header */}
-            <h4 className="text-[18px] font-semibold text-black mb-[12px]">{section.title}</h4>
+            <h4 className="text-[20px] font-semibold text-black mb-[9px]">{section.title}</h4>
             
             {/* Section Options */}
-            <div className="flex flex-wrap gap-[8px]">
-              {section.options.map((option) => {
-                const isSelected = (selectedFilters[section.id] || []).includes(option.id)
-                return (
-                  <button
-                    key={option.id}
-                    onClick={() => handleFilterChange(section.id, option.id, !isSelected)}
-                    className={`px-4 py-2 rounded-full border text-[14px] font-medium transition-all duration-200 ${
-                      isSelected
-                        ? 'bg-black text-white border-black'
-                        : 'bg-white text-black border-gray-300 hover:border-black hover:bg-gray-50'
-                    }`}
-                    aria-pressed={isSelected}
-                  >
-                    {option.label}
-                    {option.count !== undefined && (
-                      <span className={`ml-1.5 ${isSelected ? 'text-gray-300' : 'text-gray-500'}`}>
-                        ({option.count})
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
+            <div className="flex flex-wrap gap-[4px] ">
+              {section.options.map((option) => (
+                <button
+                  key={option.id}
+                  onClick={() => {
+                    const isSelected = (selectedFilters[section.id] || []).includes(option.id)
+                    handleFilterChange(section.id, option.id, !isSelected)
+                  }}
+                  className={`px-4 py-1.5 rounded-full border text-[14px] transition-all duration-200 ${
+                    (selectedFilters[section.id] || []).includes(option.id)
+                      ? 'bg-black text-white border-black'
+                      : 'bg-white text-black border-gray-300 hover:border-gray-400'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
         ))}
@@ -142,9 +119,9 @@ export const defaultFilters: FilterSection[] = [
     type: 'checkbox',
     options: [
       { id: 'free', label: 'Free' },
-      { id: 'under-1000', label: 'Under ₹1000' },
-      { id: 'under-2000', label: '₹1000 - ₹2000' },
-      { id: 'above-2000', label: 'Above ₹2000' },
+      { id: 'under-1000', label: 'Under 1000' },
+      { id: 'under-2000', label: 'Under 2000' },
+      { id: 'above-2000', label: 'Above 2000' },
     ]
   },
   {
@@ -152,9 +129,9 @@ export const defaultFilters: FilterSection[] = [
     title: 'Age Rating',
     type: 'checkbox',
     options: [
-      { id: 'all', label: 'All Ages' },
-      { id: '13+', label: '13+' },
-      { id: '18+', label: '18+' },
+      { id: 'u', label: 'U' },
+      { id: 'ua', label: 'U/A' },
+      { id: 'a', label: 'A' },
       { id: 'pg13', label: 'PG13' },
     ]
   }

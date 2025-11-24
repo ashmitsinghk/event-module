@@ -11,6 +11,7 @@ import Navbar from "../../components/home/navbar"
 import DesktopNavbar from "../../components/home/desktop-navbar"
 import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
+import { getEventsByTypeClient, transformEventToFrontend } from '@/lib/events-client'
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -35,6 +36,11 @@ export default function HomePage() {
   const isDesktop = useDesktop()
 
   const [activeFilters, setActiveFilters] = useState<string[]>([])
+  
+  // State for database events
+  const [dbEvents, setDbEvents] = useState<Event[]>([])
+  const [loading, setLoading] = useState(false)
+  const [hasLoadedFromDb, setHasLoadedFromDb] = useState(false)
 
   // Toggle filter function
   const toggleFilter = (filter: string) => {
@@ -62,6 +68,33 @@ export default function HomePage() {
     }
   }, [session, status, router])
 
+  // Fetch campus events from database
+  useEffect(() => {
+    const fetchCampusEvents = async () => {
+      if (hasLoadedFromDb) return
+      
+      try {
+        console.log('Fetching campus events from database...')
+        setLoading(true)
+        const campusEvents = await getEventsByTypeClient('campus')
+        
+        console.log('Fetched campus events:', campusEvents.length, 'events')
+        
+        const transformedEvents = campusEvents.map(transformEventToFrontend)
+        setDbEvents(transformedEvents)
+        setHasLoadedFromDb(true)
+      } catch (error) {
+        console.error('Error fetching campus events:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    if (session) {
+      fetchCampusEvents()
+    }
+  }, [session, hasLoadedFromDb])
+
   if (status === "loading") {
     return (
       <div className={`min-h-dvh bg-white flex items-center justify-center ${inter.className}`}>
@@ -82,18 +115,25 @@ export default function HomePage() {
     { id: "c4", title: "DTU", img: "/wood.svg" },
   ]
 
-  const events: Event[] = [
+  const fallbackEvents: Event[] = [
     { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
     { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "campus" },
     { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "13+", eventType: "campus" },
     { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "campus" },
   ]
 
+  const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
+
   if (isDesktop) {
+    const eventsWithHref = events.map(event => ({
+      ...event,
+      href: `/events/${event.id}`
+    }))
+    
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
         <DesktopNavbar logoText="rkade" />
-        <DesktopMainLayout events={events} />
+        <DesktopMainLayout events={eventsWithHref} />
       </div>
     )
   }
@@ -103,16 +143,16 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className=" sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
-          {/* ✅ Carousel (your component handles all functionality) */}
-          <Carousel banners={banners} />
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
+          {/* ✅ Carousel with events from database */}
+          <Carousel events={events} banners={banners} />
           {/* Categories */}
           <Categories
             categories={eventCategories.map((c) => ({
               id: c.id,
               title: c.title,
               img: c.img,
-              href: `/campus-events/`,
+              href: `/all-campus/`,
             }))}
             title="Campuses"
           />
@@ -135,12 +175,22 @@ export default function HomePage() {
           </div>
 
           {/* Events */}
-          <EventGrid
-            events={events.map((e) => ({ ...e, href: `/campuses/${e.id}` }))}
-            title="All Campus Events"
-            seeAllHref="/all-campus"
-            gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-          />
+          {loading ? (
+            <div className="mb-6 md:mb-8">
+              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Campus Events</h2>
+              <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-sky-600"></div>
+                <span className="ml-2 text-sm text-zinc-600">Loading campus events...</span>
+              </div>
+            </div>
+          ) : (
+            <EventGrid
+              events={events.map((e) => ({ ...e, href: `/events/${e.id}` }))}
+              title="All Campus Events"
+              seeAllHref="/all-campus"
+              gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+            />
+          )}
         </main>
       </div>
     </div>

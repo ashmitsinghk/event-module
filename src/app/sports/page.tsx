@@ -127,9 +127,9 @@ export default function HomePage() {
         <Navbar />
       
 
-        <main className=" sm:px-6 md:px-8 pb-[96px] ">
-          {/* Banner carousel (replaced by BannerCarousel component) */}
-          <BannerCarousel banners={banners} />
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] pt-0 md:pt-36">
+          {/* Banner carousel with sports events from database */}
+          <BannerCarousel events={sportsEvents} banners={banners} />
 
           {/* Categories */}
           <Categories
@@ -147,7 +147,7 @@ export default function HomePage() {
 
           {/* All Events */}
           <EventGrid
-            events={sportsEvents.map((e) => ({ ...e, href: `/sports/${e.id}` }))}
+            events={sportsEvents}
             title="All Sports"
             seeAllHref="/sports/allevents"
             gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
