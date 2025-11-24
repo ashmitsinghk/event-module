@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Eye, EyeOff, Mail, Lock, User, Phone, MapPin, Calendar } from 'lucide-react';
-import Image from 'next/image';
 
 import { signUpSchema, type SignUpFormData } from '@/lib/schemas';
 import { Button } from '@/components/ui/button';
@@ -22,13 +22,6 @@ export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
   const router = useRouter();
-
-  const backgrounds = ['/cu.jpg', '/banner.svg', '/brand1.svg'];
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setActive((p) => (p + 1) % backgrounds.length), 5000);
-    return () => clearInterval(id);
-  }, [backgrounds.length]);
 
   const {
     register,
@@ -152,469 +145,362 @@ export function SignUpForm() {
     }
   };
 
+  const handleGoogleSignUp = () => {
+    signIn('google', { callbackUrl: '/home' });
+  };
+
   return (
-    <div className="relative w-full">
-      {/* Background slideshow (added) */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        {backgrounds.map((src, i) => (
-          <div
-            key={i}
-            className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-            style={{ opacity: i === active ? 1 : 0 }}
-            aria-hidden
-          >
-            <Image
-  src={src}
-  alt={`bg-${i}`}
-  fill
-  unoptimized
-  className="object-cover"
-/>
-
+    <Card className="w-full max-w-lg mx-auto border border-gray-200 bg-white">
+      <CardHeader className="text-center pb-8">
+        <CardTitle className="text-3xl font-bold text-black">Create Account</CardTitle>
+        <CardDescription className="text-gray-500 mt-2">
+          Step {currentStep} of 2: {currentStep === 1 ? 'Account Details' : 'Personal Information'}
+        </CardDescription>
+        
+        {/* Progress indicator */}
+        <div className="flex items-center justify-center mt-4">
+          <div className="flex space-x-2">
+            <div className={`w-3 h-3 rounded-full ${currentStep >= 1 ? 'bg-black' : 'bg-gray-300'}`} />
+            <div className={`w-3 h-3 rounded-full ${currentStep >= 2 ? 'bg-black' : 'bg-gray-300'}`} />
           </div>
-        ))}
-        <div className="absolute inset-0 bg-black/30" />
-      </div>
+        </div>
+      </CardHeader>
 
-      {/* Form card (gradient + readable inputs) */}
-      <div className="relative z-10 flex justify-center">
-        <Card className="w-full max-w-md bg-gradient-to-b from-white via-gray-100 to-slate-900 border border-gray-200">
-          <CardHeader className="text-center">
-            <CardTitle className="text-gray-900">Create Account</CardTitle>
-            <CardDescription className="text-gray-300">
-              Step {currentStep} of 2: {currentStep === 1 ? 'Account Details' : 'Personal Information'}
-            </CardDescription>
-          </CardHeader>
+      <CardContent className="px-8">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          {currentStep === 1 && (
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-medium text-black">
+                  Email
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors bg-white"
+                    {...register('email')}
+                  />
+                </div>
+                {errors.email && (
+                  <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+                )}
+              </div>
 
-          <CardContent className="space-y-4">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              {currentStep === 1 && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        className="pl-10 bg-white/90 text-black"
-                        {...register('email')}
-                      />
-                    </div>
-                    {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-sm font-medium text-black">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your password"
+                    className="pl-10 pr-12 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors bg-white"
+                    {...register('password')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword" className="text-sm font-medium text-black">
+                  Confirm Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="Confirm your password"
+                    className="pl-10 pr-12 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors bg-white"
+                    {...register('confirmPassword')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    {showConfirmPassword ? <EyeOff /> : <Eye />}
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>
+                )}
+              </div>
+
+              {error && (
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                  <p className="text-sm text-black text-center">{error}</p>
+                </div>
+              )}
+
+              <Button
+                type="button"
+                onClick={nextStep}
+                className="w-full h-12 bg-black hover:bg-gray-800 text-white font-medium transition-colors"
+              >
+                Next Step
+              </Button>
+            </div>
+          )}
+
+          {currentStep === 2 && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="firstName" className="text-sm font-medium text-black">
+                    First Name
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="firstName"
+                      placeholder="First name"
+                      className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                      {...register('firstName')}
+                    />
                   </div>
+                  {errors.firstName && (
+                    <p className="text-sm text-red-600 mt-1">{errors.firstName.message}</p>
+                  )}
+                </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="Enter your password"
-                        className="pl-10 pr-10 bg-white/90 text-black"
-                        {...register('password')}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-3 h-4 w-4 text-gray-400 hover:text-gray-600"
-                      >
-                        {showPassword ? <EyeOff /> : <Eye />}
-                      </button>
-                    </div>
-                    {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
+                <div className="space-y-2">
+                  <Label htmlFor="lastName" className="text-sm font-medium text-black">
+                    Last Name
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="lastName"
+                      placeholder="Last name"
+                      className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                      {...register('lastName')}
+                    />
                   </div>
+                  {errors.lastName && (
+                    <p className="text-sm text-red-600 mt-1">{errors.lastName.message}</p>
+                  )}
+                </div>
+              </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="confirmPassword"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        placeholder="Confirm your password"
-                        className="pl-10 pr-10 bg-white/90 text-black"
-                        {...register('confirmPassword')}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-3 h-4 w-4 text-gray-400 hover:text-gray-600"
-                      >
-                        {showConfirmPassword ? <EyeOff /> : <Eye />}
-                      </button>
-                    </div>
-                    {errors.confirmPassword && <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>}
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="text-sm font-medium text-black">
+                  Phone Number
+                </Label>
+                <div className="flex space-x-3">
+                  <div className="w-32">
+                    <select
+                      {...register('countryCode')}
+                      className="w-full h-12 px-3 border border-gray-300 rounded-md focus:border-black focus:ring-black bg-white text-sm transition-colors"
+                      defaultValue="+91"
+                    >
+                      <option value="+91">🇮🇳 +91</option>
+                      <option value="+1">🇺🇸 +1</option>
+                      <option value="+44">🇬🇧 +44</option>
+                      <option value="+86">🇨🇳 +86</option>
+                      <option value="+81">🇯🇵 +81</option>
+                      <option value="+82">🇰🇷 +82</option>
+                      <option value="+33">🇫🇷 +33</option>
+                      <option value="+49">🇩🇪 +49</option>
+                      <option value="+39">🇮🇹 +39</option>
+                      <option value="+34">🇪🇸 +34</option>
+                      <option value="+7">🇷🇺 +7</option>
+                      <option value="+55">🇧🇷 +55</option>
+                      <option value="+61">🇦🇺 +61</option>
+                      <option value="+27">🇿🇦 +27</option>
+                    </select>
                   </div>
+                  <div className="flex-1 relative">
+                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="phone"
+                      placeholder="Phone number"
+                      className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                      {...register('phoneNumber')}
+                    />
+                  </div>
+                </div>
+                {(errors.countryCode || errors.phoneNumber) && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {errors.countryCode?.message || errors.phoneNumber?.message}
+                  </p>
+                )}
+              </div>
 
-                  {/* Show password mismatch error if present */}
-                  {error && <p className="text-sm text-red-600 text-center">{error}</p>}
-
-                  <Button type="button" onClick={nextStep} className="w-full">
-                    Next Step
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="country" className="text-sm font-medium text-black">
+                    Country
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleUseMyLocation}
+                    disabled={isLocating}
+                    className="text-xs border-gray-300 hover:bg-gray-50 text-black"
+                  >
+                    {isLocating ? 'Detecting…' : 'Use my location'}
                   </Button>
-                </>
+                </div>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="country"
+                    placeholder="Your country"
+                    className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                    {...register('country')}
+                  />
+                </div>
+                {errors.country && (
+                  <p className="text-sm text-red-600 mt-1">{errors.country.message}</p>
+                )}
+                {locationError && (
+                  <p className="text-xs text-red-600">{locationError}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="currentCity" className="text-sm font-medium text-black">
+                  Current City
+                </Label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="currentCity"
+                    placeholder="Your current city"
+                    className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                    {...register('currentCity')}
+                  />
+                </div>
+                {errors.currentCity && (
+                  <p className="text-sm text-red-600 mt-1">{errors.currentCity.message}</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="birthday" className="text-sm font-medium text-black">
+                    Birthday <span className="text-gray-400">(Optional)</span>
+                  </Label>
+                  <div className="relative">
+                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="birthday"
+                      type="date"
+                      className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                      {...register('birthday')}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="gender" className="text-sm font-medium text-black">
+                    Gender <span className="text-gray-400">(Optional)</span>
+                  </Label>
+                  <Select
+                    {...register('gender')}
+                    className="h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                  >
+                    <option value="">Select gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                  </Select>
+                </div>
+              </div>
+
+              {error && (
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                  <p className="text-sm text-black text-center">{error}</p>
+                </div>
               )}
 
-              {currentStep === 2 && (
-                <>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName">First Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <Input id="firstName" placeholder="First name" className="pl-10 bg-white/90 text-black" {...register('firstName')} />
-                      </div>
-                      {errors.firstName && <p className="text-sm text-red-600">{errors.firstName.message}</p>}
-                    </div>
+              <div className="flex space-x-3">
+                <Button
+                  type="button"
+                  onClick={prevStep}
+                  variant="outline"
+                  className="flex-1 h-12 border-gray-300 hover:bg-gray-50 transition-colors text-black"
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1 h-12 bg-black hover:bg-gray-800 text-white font-medium transition-colors"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Creating Account...' : 'Create Account'}
+                </Button>
+              </div>
+            </div>
+          )}
+        </form>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName">Last Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <Input id="lastName" placeholder="Last name" className="pl-10 bg-white/90 text-black" {...register('lastName')} />
-                      </div>
-                      {errors.lastName && <p className="text-sm text-red-600">{errors.lastName.message}</p>}
-                    </div>
-                  </div>
+        {/* Google Sign Up Option */}
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-200" />
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="bg-white px-4 text-gray-400">Or continue with</span>
+          </div>
+        </div>
 
-                  <div className="grid grid-cols-1 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number</Label>
-                      <div className="flex space-x-2">
-                        <div className="w-32">
-                          <select
-                            {...register('countryCode')}
-                            className="w-full p-2 border rounded bg-white"
-                            defaultValue="+91"
-                            style={{ fontFamily: 'Arial, sans-serif' }}
-                          >
-                            <option value="" disabled>Select code</option>
-                            <option value="+91">IN India (+91)</option>
-                            <option value="+93">AF Afghanistan (+93)</option>
-                            <option value="+355">AL Albania (+355)</option>
-                            <option value="+213">DZ Algeria (+213)</option>
-                            <option value="+1-684">AS American Samoa (+1-684)</option>
-                            <option value="+376">AD Andorra (+376)</option>
-                            <option value="+244">AO Angola (+244)</option>
-                            <option value="+1-264">AI Anguilla (+1-264)</option>
-                            <option value="+672">AQ Antarctica (+672)</option>
-                            <option value="+1-268">AG Antigua and Barbuda (+1-268)</option>
-                            <option value="+54">AR Argentina (+54)</option>
-                            <option value="+374">AM Armenia (+374)</option>
-                            <option value="+297">AW Aruba (+297)</option>
-                            <option value="+61">AU Australia (+61)</option>
-                            <option value="+43">AT Austria (+43)</option>
-                            <option value="+994">AZ Azerbaijan (+994)</option>
-                            <option value="+1-242">BS Bahamas (+1-242)</option>
-                            <option value="+973">BH Bahrain (+973)</option>
-                            <option value="+880">BD Bangladesh (+880)</option>
-                            <option value="+1-246">BB Barbados (+1-246)</option>
-                            <option value="+375">BY Belarus (+375)</option>
-                            <option value="+32">BE Belgium (+32)</option>
-                            <option value="+501">BZ Belize (+501)</option>
-                            <option value="+229">BJ Benin (+229)</option>
-                            <option value="+1-441">BM Bermuda (+1-441)</option>
-                            <option value="+975">BT Bhutan (+975)</option>
-                            <option value="+591">BO Bolivia (+591)</option>
-                            <option value="+387">BA Bosnia and Herzegovina (+387)</option>
-                            <option value="+267">BW Botswana (+267)</option>
-                            <option value="+55">BR Brazil (+55)</option>
-                            <option value="+246">IO British Indian Ocean Territory (+246)</option>
-                            <option value="+1-284">VG British Virgin Islands (+1-284)</option>
-                            <option value="+673">BN Brunei (+673)</option>
-                            <option value="+359">BG Bulgaria (+359)</option>
-                            <option value="+226">BF Burkina Faso (+226)</option>
-                            <option value="+257">BI Burundi (+257)</option>
-                            <option value="+855">KH Cambodia (+855)</option>
-                            <option value="+237">CM Cameroon (+237)</option>
-                            <option value="+1">CA Canada (+1)</option>
-                            <option value="+238">CV Cape Verde (+238)</option>
-                            <option value="+1-345">KY Cayman Islands (+1-345)</option>
-                            <option value="+236">CF Central African Republic (+236)</option>
-                            <option value="+235">TD Chad (+235)</option>
-                            <option value="+56">CL Chile (+56)</option>
-                            <option value="+86">CN China (+86)</option>
-                            <option value="+61">CX Christmas Island (+61)</option>
-                            <option value="+61">CC Cocos Islands (+61)</option>
-                            <option value="+57">CO Colombia (+57)</option>
-                            <option value="+269">KM Comoros (+269)</option>
-                            <option value="+242">CG Republic of the Congo (+242)</option>
-                            <option value="+243">CD Democratic Republic of the Congo (+243)</option>
-                            <option value="+682">CK Cook Islands (+682)</option>
-                            <option value="+506">CR Costa Rica (+506)</option>
-                            <option value="+385">HR Croatia (+385)</option>
-                            <option value="+53">CU Cuba (+53)</option>
-                            <option value="+599">CW Curacao (+599)</option>
-                            <option value="+357">CY Cyprus (+357)</option>
-                            <option value="+420">CZ Czech Republic (+420)</option>
-                            <option value="+45">DK Denmark (+45)</option>
-                            <option value="+253">DJ Djibouti (+253)</option>
-                            <option value="+1-767">DM Dominica (+1-767)</option>
-                            <option value="+1-809">DO Dominican Republic (+1-809)</option>
-                            <option value="+1-829">DO Dominican Republic (+1-829)</option>
-                            <option value="+1-849">DO Dominican Republic (+1-849)</option>
-                            <option value="+670">TL East Timor (+670)</option>
-                            <option value="+593">EC Ecuador (+593)</option>
-                            <option value="+20">EG Egypt (+20)</option>
-                            <option value="+503">SV El Salvador (+503)</option>
-                            <option value="+240">GQ Equatorial Guinea (+240)</option>
-                            <option value="+291">ER Eritrea (+291)</option>
-                            <option value="+372">EE Estonia (+372)</option>
-                            <option value="+251">ET Ethiopia (+251)</option>
-                            <option value="+500">FK Falkland Islands (+500)</option>
-                            <option value="+298">FO Faroe Islands (+298)</option>
-                            <option value="+679">FJ Fiji (+679)</option>
-                            <option value="+358">FI Finland (+358)</option>
-                            <option value="+33">FR France (+33)</option>
-                            <option value="+689">PF French Polynesia (+689)</option>
-                            <option value="+241">GA Gabon (+241)</option>
-                            <option value="+220">GM Gambia (+220)</option>
-                            <option value="+995">GE Georgia (+995)</option>
-                            <option value="+49">DE Germany (+49)</option>
-                            <option value="+233">GH Ghana (+233)</option>
-                            <option value="+350">GI Gibraltar (+350)</option>
-                            <option value="+30">GR Greece (+30)</option>
-                            <option value="+299">GL Greenland (+299)</option>
-                            <option value="+1-473">GD Grenada (+1-473)</option>
-                            <option value="+1-671">GU Guam (+1-671)</option>
-                            <option value="+502">GT Guatemala (+502)</option>
-                            <option value="+44-1481">GG Guernsey (+44-1481)</option>
-                            <option value="+224">GN Guinea (+224)</option>
-                            <option value="+245">GW Guinea-Bissau (+245)</option>
-                            <option value="+592">GY Guyana (+592)</option>
-                            <option value="+509">HT Haiti (+509)</option>
-                            <option value="+504">HN Honduras (+504)</option>
-                            <option value="+852">HK Hong Kong (+852)</option>
-                            <option value="+36">HU Hungary (+36)</option>
-                            <option value="+354">IS Iceland (+354)</option>
-                            <option value="+62">ID Indonesia (+62)</option>
-                            <option value="+98">IR Iran (+98)</option>
-                            <option value="+964">IQ Iraq (+964)</option>
-                            <option value="+353">IE Ireland (+353)</option>
-                            <option value="+44-1624">IM Isle of Man (+44-1624)</option>
-                            <option value="+972">IL Israel (+972)</option>
-                            <option value="+39">IT Italy (+39)</option>
-                            <option value="+225">CI Ivory Coast (+225)</option>
-                            <option value="+1-876">JM Jamaica (+1-876)</option>
-                            <option value="+81">JP Japan (+81)</option>
-                            <option value="+44-1534">JE Jersey (+44-1534)</option>
-                            <option value="+962">JO Jordan (+962)</option>
-                            <option value="+7">KZ Kazakhstan (+7)</option>
-                            <option value="+254">KE Kenya (+254)</option>
-                            <option value="+686">KI Kiribati (+686)</option>
-                            <option value="+383">XK Kosovo (+383)</option>
-                            <option value="+965">KW Kuwait (+965)</option>
-                            <option value="+996">KG Kyrgyzstan (+996)</option>
-                            <option value="+856">LA Laos (+856)</option>
-                            <option value="+371">LV Latvia (+371)</option>
-                            <option value="+961">LB Lebanon (+961)</option>
-                            <option value="+266">LS Lesotho (+266)</option>
-                            <option value="+231">LR Liberia (+231)</option>
-                            <option value="+218">LY Libya (+218)</option>
-                            <option value="+423">LI Liechtenstein (+423)</option>
-                            <option value="+370">LT Lithuania (+370)</option>
-                            <option value="+352">LU Luxembourg (+352)</option>
-                            <option value="+853">MO Macau (+853)</option>
-                            <option value="+389">MK Macedonia (+389)</option>
-                            <option value="+261">MG Madagascar (+261)</option>
-                            <option value="+265">MW Malawi (+265)</option>
-                            <option value="+60">MY Malaysia (+60)</option>
-                            <option value="+960">MV Maldives (+960)</option>
-                            <option value="+223">ML Mali (+223)</option>
-                            <option value="+356">MT Malta (+356)</option>
-                            <option value="+692">MH Marshall Islands (+692)</option>
-                            <option value="+222">MR Mauritania (+222)</option>
-                            <option value="+230">MU Mauritius (+230)</option>
-                            <option value="+262">YT Mayotte (+262)</option>
-                            <option value="+52">MX Mexico (+52)</option>
-                            <option value="+691">FM Micronesia (+691)</option>
-                            <option value="+373">MD Moldova (+373)</option>
-                            <option value="+377">MC Monaco (+377)</option>
-                            <option value="+976">MN Mongolia (+976)</option>
-                            <option value="+382">ME Montenegro (+382)</option>
-                            <option value="+1-664">MS Montserrat (+1-664)</option>
-                            <option value="+212">MA Morocco (+212)</option>
-                            <option value="+258">MZ Mozambique (+258)</option>
-                            <option value="+264">NA Namibia (+264)</option>
-                            <option value="+674">NR Nauru (+674)</option>
-                            <option value="+977">NP Nepal (+977)</option>
-                            <option value="+31">NL Netherlands (+31)</option>
-                            <option value="+599">AN Netherlands Antilles (+599)</option>
-                            <option value="+687">NC New Caledonia (+687)</option>
-                            <option value="+64">NZ New Zealand (+64)</option>
-                            <option value="+505">NI Nicaragua (+505)</option>
-                            <option value="+227">NE Niger (+227)</option>
-                            <option value="+234">NG Nigeria (+234)</option>
-                            <option value="+683">NU Niue (+683)</option>
-                            <option value="+1-670">MP Northern Mariana Islands (+1-670)</option>
-                            <option value="+850">KP North Korea (+850)</option>
-                            <option value="+47">NO Norway (+47)</option>
-                            <option value="+968">OM Oman (+968)</option>
-                            <option value="+92">PK Pakistan (+92)</option>
-                            <option value="+680">PW Palau (+680)</option>
-                            <option value="+970">PS Palestine (+970)</option>
-                            <option value="+507">PA Panama (+507)</option>
-                            <option value="+675">PG Papua New Guinea (+675)</option>
-                            <option value="+595">PY Paraguay (+595)</option>
-                            <option value="+51">PE Peru (+51)</option>
-                            <option value="+63">PH Philippines (+63)</option>
-                            <option value="+64">PN Pitcairn (+64)</option>
-                            <option value="+48">PL Poland (+48)</option>
-                            <option value="+351">PT Portugal (+351)</option>
-                            <option value="+1-787">PR Puerto Rico (+1-787)</option>
-                            <option value="+1-939">PR Puerto Rico (+1-939)</option>
-                            <option value="+974">QA Qatar (+974)</option>
-                            <option value="+262">RE Reunion (+262)</option>
-                            <option value="+40">RO Romania (+40)</option>
-                            <option value="+7">RU Russia (+7)</option>
-                            <option value="+250">RW Rwanda (+250)</option>
-                            <option value="+590">BL Saint Barthelemy (+590)</option>
-                            <option value="+685">WS Samoa (+685)</option>
-                            <option value="+378">SM San Marino (+378)</option>
-                            <option value="+239">ST Sao Tome and Principe (+239)</option>
-                            <option value="+966">SA Saudi Arabia (+966)</option>
-                            <option value="+221">SN Senegal (+221)</option>
-                            <option value="+381">RS Serbia (+381)</option>
-                            <option value="+248">SC Seychelles (+248)</option>
-                            <option value="+232">SL Sierra Leone (+232)</option>
-                            <option value="+65">SG Singapore (+65)</option>
-                            <option value="+1-721">SX Sint Maarten (+1-721)</option>
-                            <option value="+421">SK Slovakia (+421)</option>
-                            <option value="+386">SI Slovenia (+386)</option>
-                            <option value="+677">SB Solomon Islands (+677)</option>
-                            <option value="+252">SO Somalia (+252)</option>
-                            <option value="+27">ZA South Africa (+27)</option>
-                            <option value="+82">KR South Korea (+82)</option>
-                            <option value="+211">SS South Sudan (+211)</option>
-                            <option value="+34">ES Spain (+34)</option>
-                            <option value="+94">LK Sri Lanka (+94)</option>
-                            <option value="+290">SH Saint Helena (+290)</option>
-                            <option value="+1-869">KN Saint Kitts and Nevis (+1-869)</option>
-                            <option value="+1-758">LC Saint Lucia (+1-758)</option>
-                            <option value="+590">MF Saint Martin (+590)</option>
-                            <option value="+508">PM Saint Pierre and Miquelon (+508)</option>
-                            <option value="+1-784">VC Saint Vincent and the Grenadines (+1-784)</option>
-                            <option value="+249">SD Sudan (+249)</option>
-                            <option value="+597">SR Suriname (+597)</option>
-                            <option value="+47">SJ Svalbard and Jan Mayen (+47)</option>
-                            <option value="+268">SZ Swaziland (+268)</option>
-                            <option value="+46">SE Sweden (+46)</option>
-                            <option value="+41">CH Switzerland (+41)</option>
-                            <option value="+963">SY Syria (+963)</option>
-                            <option value="+886">TW Taiwan (+886)</option>
-                            <option value="+992">TJ Tajikistan (+992)</option>
-                            <option value="+255">TZ Tanzania (+255)</option>
-                            <option value="+66">TH Thailand (+66)</option>
-                            <option value="+228">TG Togo (+228)</option>
-                            <option value="+690">TK Tokelau (+690)</option>
-                            <option value="+676">TO Tonga (+676)</option>
-                            <option value="+1-868">TT Trinidad and Tobago (+1-868)</option>
-                            <option value="+216">TN Tunisia (+216)</option>
-                            <option value="+90">TR Turkey (+90)</option>
-                            <option value="+993">TM Turkmenistan (+993)</option>
-                            <option value="+1-649">TC Turks and Caicos Islands (+1-649)</option>
-                            <option value="+688">TV Tuvalu (+688)</option>
-                            <option value="+971">AE United Arab Emirates (+971)</option>
-                            <option value="+256">UG Uganda (+256)</option>
-                            <option value="+44">GB United Kingdom (+44)</option>
-                            <option value="+380">UA Ukraine (+380)</option>
-                            <option value="+598">UY Uruguay (+598)</option>
-                            <option value="+1">US United States (+1)</option>
-                            <option value="+998">UZ Uzbekistan (+998)</option>
-                            <option value="+678">VU Vanuatu (+678)</option>
-                            <option value="+379">VA Vatican (+379)</option>
-                            <option value="+58">VE Venezuela (+58)</option>
-                            <option value="+84">VN Vietnam (+84)</option>
-                            <option value="+1-340">VI U.S. Virgin Islands (+1-340)</option>
-                            <option value="+681">WF Wallis and Futuna (+681)</option>
-                            <option value="+212">EH Western Sahara (+212)</option>
-                            <option value="+967">YE Yemen (+967)</option>
-                            <option value="+260">ZM Zambia (+260)</option>
-                            <option value="+263">ZW Zimbabwe (+263)</option>
-                          </select>
-                        </div>
-                        <div className="flex-1 relative">
-                          <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                          <Input id="phone" placeholder="Phone number" className="pl-10 bg-white/90 text-black" {...register('phoneNumber')} />
-                        </div>
-                      </div>
-                      {(errors.countryCode || errors.phoneNumber) && (
-                        <p className="text-sm text-red-600">{errors.countryCode?.message || errors.phoneNumber?.message}</p>
-                      )}
-                    </div>
-                  </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full h-12 border-gray-300 hover:bg-gray-50 transition-colors text-black"
+          onClick={handleGoogleSignUp}
+        >
+          <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
+            <path
+              fill="currentColor"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+            />
+            <path
+              fill="currentColor"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+            />
+            <path
+              fill="currentColor"
+              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+            />
+            <path
+              fill="currentColor"
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+            />
+          </svg>
+          Continue with Google
+        </Button>
+      </CardContent>
 
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="country">Country</Label>
-                      <Button type="button" variant="outline" size="sm" onClick={handleUseMyLocation} disabled={isLocating}>
-                        {isLocating ? 'Detecting…' : 'Use my location'}
-                      </Button>
-                    </div>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input id="country" placeholder="Your country" className="pl-10 bg-white/90 text-black" {...register('country')} />
-                    </div>
-                    {errors.country && <p className="text-sm text-red-600">{errors.country.message}</p>}
-                    {locationError && <p className="text-xs text-red-600">{locationError}</p>}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="currentCity">Current City</Label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input id="currentCity" placeholder="Your current city" className="pl-10 bg-white/90 text-black" {...register('currentCity')} />
-                    </div>
-                    {errors.currentCity && <p className="text-sm text-red-600">{errors.currentCity.message}</p>}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="birthday">Birthday (Optional)</Label>
-                    <div className="relative">
-                      <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                      <Input id="birthday" type="date" className="pl-10 bg-white/90 text-black" {...register('birthday')} />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="gender">Gender (Optional)</Label>
-                    <Select {...register('gender')} className="bg-white/90 text-black">
-                      <option value="">Select gender</option>
-                      <option value="male">Male</option>
-                      <option value="female">Female</option>
-                      <option value="other">Other</option>
-                      <option value="prefer_not_to_say">Prefer not to say</option>
-                    </Select>
-                  </div>
-
-                  {error && <p className="text-sm text-red-600 text-center">{error}</p>}
-
-                  <div className="flex space-x-2">
-                    <Button type="button" onClick={prevStep} variant="outline" className="flex-1">
-                      Back
-                    </Button>
-                    <Button type="submit" className="flex-1" disabled={isLoading}>
-                      {isLoading ? 'Creating Account...' : 'Create Account'}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </form>
-          </CardContent>
-
-          <CardFooter className="justify-center">
-            <p className="text-sm text-gray-200">
-              Already have an account?{' '}
-              <Link href="/auth/signin" className="text-white/90 hover:underline">
-                Sign in
-              </Link>
-            </p>
-          </CardFooter>
-        </Card>
-      </div>
-    </div>
+      <CardFooter className="justify-center pb-8">
+        <p className="text-sm text-gray-500">
+          Already have an account?{' '}
+          <Link
+            href="/auth/signin"
+            className="text-black hover:text-gray-700 font-medium hover:underline transition-colors"
+          >
+            Sign in
+          </Link>
+        </p>
+      </CardFooter>
+    </Card>
   );
 }

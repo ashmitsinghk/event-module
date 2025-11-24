@@ -26,32 +26,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 relative">
-      {/* Fullscreen background images (stacked with fade transition) */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        {backgrounds.map((src, i) => (
-          <div
-            key={i}
-            className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-            style={{ opacity: i === active ? 1 : 0 }}
-            aria-hidden
-          >
-            <Image
-              src={src}
-              alt={`background-${i}`}
-              fill
-              sizes="100vw"
-              className="object-cover w-full h-full"
-              priority={i === 0}
-            />
-          </div>
-        ))}
-        {/* optional overlay for better contrast */}
-        <div className="absolute inset-0 bg-black/30" />
-      </div>
-
       {/* Page content above background */}
       <div className="relative z-10 max-w-md w-full space-y-8 text-center">
-        <div className=" bg-gradient-to-b from-white via-gray-100 to-slate-900 border border-gray-200 p-8 rounded-2xl shadow-xl">
+        <div className=" bg-white  border border-gray-200 p-8 rounded-2xl shadow-xl">
           {/* logo */}
           <div className="flex items-center justify-center mb-4">
             <div className={`w-24 h-24 rounded-full bg-black flex items-center justify-center ${inter.className}`}>

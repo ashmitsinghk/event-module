@@ -8,10 +8,10 @@ export default function Footer() {
       <div className="hidden md:flex flex-col justify-between h-[401px]">
         {/* Giant Background Text */}
         <h1
-          className="pointer-events-none absolute bottom-[12rem] left-1/2 -translate-x-1/2 text-[10rem] md:text-[24rem] text-white select-none leading-none tracking-tight"
+          className="pointer-events-none absolute bottom-[10rem] left-1/2 -translate-x-1/2 text-[10rem] md:text-[24rem] text-white select-none leading-none tracking-tight"
           style={{ zIndex: 0 }}
         >
-          evently
+          Rkade
         </h1>
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-4 gap-75 max-w-7xl mx-auto top-[15rem]">
