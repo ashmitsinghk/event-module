@@ -48,25 +48,25 @@ export default function DesktopNearYou() {
   
   const getGridItems = (): React.ReactNode[] => {
     if (!isExpanded) {
-      // Collapsed state: 7 items + More button
-      const items = nearYouData.slice(0, 7).map((item) => (
-        <div key={item.id} className="flex flex-col items-center">
+      // Collapsed state: 5 items + More button for single column layout
+      const items = nearYouData.slice(0, 5).map((item) => (
+        <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
           {/* Icon */}
           <div 
-            className="w-[76px] h-[76px] rounded-[15px] flex items-center justify-center overflow-hidden"
+            className="w-[50px] h-[50px] rounded-[10px] flex items-center justify-center overflow-hidden flex-shrink-0"
             style={{ backgroundColor: '#f7f7f7' }}
           >
             <Image
               src={item.image}
               alt={item.name}
-              width={76}
-              height={76}
+              width={50}
+              height={50}
               className="w-full h-full object-cover"
             />
           </div>
           
           {/* Text Label */}
-          <span className="text-[14px] font-medium text-black mt-2">
+          <span className="text-[13px] font-medium text-black truncate">
             {item.name}
           </span>
         </div>
@@ -74,101 +74,89 @@ export default function DesktopNearYou() {
 
       // Add More button
       items.push(
-        <div key="more-button" className="flex flex-col items-center">
-          <button
-            onClick={() => setIsExpanded(true)}
-            className="w-[76px] h-[76px] rounded-[15px] bg-white border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
+        <button
+          key="more-button"
+          onClick={() => setIsExpanded(true)}
+          className="flex items-center justify-center gap-2 p-3 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors mt-2"
+        >
+          <span className="text-[13px] font-medium text-black">Show More</span>
+          <svg
+            className="w-4 h-4 text-black"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <div className="flex items-center gap-1">
-              <span className="text-[14px] font-medium text-black">More</span>
-              <svg
-                className="w-4 h-4 text-black"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </button>
-          
-          {/* Button Label */}
-          <span className="text-[14px] font-medium text-black mt-2">More...</span>
-        </div>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
       );
 
       return items;
     } else {
-      // Expanded state: all items in 8-column grid with Less button at position 8
+      // Expanded state: All items in single column with scroll
       const items: React.ReactNode[] = [];
-
+      
       nearYouData.forEach((item, index) => {
-        // If we're at position 8 (end of first row), add Less button
-        if (index === 7) {
-          items.push(
-            <div key="less-button" className="flex flex-col items-center">
-              <button
-                onClick={() => setIsExpanded(false)}
-                className="w-[76px] h-[76px] rounded-[15px] bg-white border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-center gap-1">
-                  <svg
-                    className="w-4 h-4 text-black"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-                  </svg>
-                  <span className="text-[14px] font-medium text-black">Less</span>
-                </div>
-              </button>
-              
-              {/* Button Label */}
-              <span className="text-[14px] font-medium text-black mt-2">Less...</span>
-            </div>
-          );
-        }
-
         // Add regular item
         items.push(
-          <div key={item.id} className="flex flex-col items-center">
+          <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
             {/* Icon */}
             <div 
-              className="w-[76px] h-[76px] rounded-[15px] flex items-center justify-center overflow-hidden"
+              className="w-[50px] h-[50px] rounded-[10px] flex items-center justify-center overflow-hidden flex-shrink-0"
               style={{ backgroundColor: '#f7f7f7' }}
             >
               <Image
                 src={item.image}
                 alt={item.name}
-                width={76}
-                height={76}
+                width={50}
+                height={50}
                 className="w-full h-full object-cover"
               />
             </div>
             
             {/* Text Label */}
-            <span className="text-[14px] font-medium text-black mt-2">
+            <span className="text-[13px] font-medium text-black truncate">
               {item.name}
             </span>
           </div>
         );
       });
 
+      // Add Less button at the end
+      items.push(
+        <button
+          key="less-button"
+          onClick={() => setIsExpanded(false)}
+          className="flex items-center justify-center gap-2 p-3 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors mt-2 sticky bottom-0 bg-white"
+        >
+          <span className="text-[13px] font-medium text-black">Show Less</span>
+          <svg
+            className="w-4 h-4 text-black"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+      );
+
       return items;
     }
   };
 
   return (
-    <div className="w-full pt-8 px-[325px]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Title */}
-        <h2 className="text-center text-2xl font-bold text-black mb-8">
-          Artists Near You
-        </h2>
-        
-        {/* Items Grid - Always 8 columns */}
-        <div className="grid grid-cols-8 gap-6 justify-items-center">
+    <div className="w-full">
+      {/* Title */}
+      <div className="p-4 border-b border-gray-200">
+        <h3 className="text-lg font-semibold text-black">
+          Near You
+        </h3>
+      </div>
+      
+      <div className="p-4 max-h-[400px] overflow-y-auto">
+        {/* Items Grid - Single column for sidebar */}
+        <div className="flex flex-col gap-3">
           {getGridItems()}
         </div>
       </div>
