@@ -74,25 +74,35 @@ export default function HomePage() {
       if (hasLoadedFromDb) return
       
       try {
-        console.log('Fetching all events from database...')
+        console.log('🔍 CAMPUS EVENT PAGE: Starting to fetch all events from database...')
+        console.log('🔍 CAMPUS EVENT PAGE: isDesktop =', isDesktop)
+        console.log('🔍 CAMPUS EVENT PAGE: User Agent =', navigator.userAgent)
+        console.log('🔍 CAMPUS EVENT PAGE: Timestamp =', new Date().toISOString())
         setLoading(true)
         
-        // Fetch all event types
+        // Fetch all event types with detailed logging
+        console.log('🔍 CAMPUS EVENT PAGE: Making Promise.all call for campus, sports, movie events...')
+        const startTime = Date.now()
+        
         const [campusEvents, sportsEvents, movieEvents] = await Promise.all([
-          getEventsByTypeClient('campus'),
+          getEventsByTypeClient('campus_event'),
           getEventsByTypeClient('sports'),
           getEventsByTypeClient('movie')
         ])
         
-        console.log(`Fetched events - Campus: ${campusEvents.length}, Sports: ${sportsEvents.length}, Movies: ${movieEvents.length}`)
+        const endTime = Date.now()
+        console.log(`🔍 CAMPUS EVENT PAGE: Promise.all completed in ${endTime - startTime}ms`)
+        console.log(`🔍 CAMPUS EVENT PAGE: Fetched events - Campus: ${campusEvents.length}, Sports: ${sportsEvents.length}, Movies: ${movieEvents.length}`)
         
         // Combine all events
         const allEvents = [...campusEvents, ...sportsEvents, ...movieEvents]
+        console.log('🔍 CAMPUS EVENT PAGE: Total events combined:', allEvents.length)
+        
         const transformedEvents = allEvents.map(transformEventToFrontend)
         setDbEvents(transformedEvents)
         setHasLoadedFromDb(true)
       } catch (error) {
-        console.error('Error fetching events from database:', error)
+        console.error('🚨 CAMPUS EVENT PAGE: Error fetching events from database:', error)
       } finally {
         setLoading(false)
       }
@@ -101,7 +111,7 @@ export default function HomePage() {
     if (session) {
       fetchAllEvents()
     }
-  }, [session, hasLoadedFromDb])
+  }, [session, hasLoadedFromDb, isDesktop])
 
   if (status === "loading") {
     return (
@@ -123,20 +133,12 @@ export default function HomePage() {
     { id: "c4", title: "DTU", img: "/wood.svg" },
   ]
 
-  const fallbackEvents: Event[] = [
-    { id: "e1", category: "Campus", name: "Campus Event", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
-    { id: "e2", category: "Events", name: "General Event", price: "₹999", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "campus" },
-    { id: "e3", category: "Movies", name: "Movie Screening", price: "₹299", img: "/brand3.svg", language: "Hindi", ageLimit: "13+", eventType: "movie" },
-    { id: "e4", category: "Sports", name: "Sports Tournament", price: "₹199", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "sports" },
-  ]
-
-  const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
-
   if (isDesktop) {
-    const eventsWithHref = events.map(event => ({
+    const eventsWithHref = dbEvents.map(event => ({
       ...event,
       href: `/events/${event.id}`
     }))
+    console.log(dbEvents);
     
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
@@ -153,7 +155,7 @@ export default function HomePage() {
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
           {/* ✅ Carousel with events from database */}
-          <Carousel events={events} banners={banners} />
+          <Carousel events={dbEvents} banners={banners} />
           {/* Categories */}
           <Categories
             categories={eventCategories.map((c) => ({
@@ -163,7 +165,7 @@ export default function HomePage() {
               href: `/all-campus/`,
             }))}
             title="Campuses"
-            categoryType="campus"
+            categoryType="campus_event"
           />
 
           {/* Filter Buttons */}
@@ -194,7 +196,7 @@ export default function HomePage() {
             </div>
           ) : (
             <EventGrid
-              events={events.map((e) => ({ ...e, href: `/events/${e.id}` }))}
+              events={dbEvents.map((e) => ({ ...e, href: `/events/${e.id}` }))}
               title="All Campus Events"
               seeAllHref="/all-campus"
               gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"

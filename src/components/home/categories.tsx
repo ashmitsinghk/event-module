@@ -14,7 +14,7 @@ type Props = {
   title?: string;
   seeAllHref?: string;
   gridClass?: string;
-  categoryType?: 'movies' | 'sports' | 'campus' | 'events';
+  categoryType?: 'movies' | 'sports' | 'campus_event' | 'events';
 };
 
 export default function Categories({

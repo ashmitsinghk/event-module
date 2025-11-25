@@ -45,14 +45,18 @@ export async function getEventsByCategoryClient(category: string) {
 
 // Client-side function to fetch events by event type
 export async function getEventsByTypeClient(eventType: string) {
+  console.log(`🔥 getEventsByTypeClient: Making API call for eventType='${eventType}'`)
+  
   const { data, error } = await supabaseClient
     .from('events')
     .select('*')
     .eq('event_type', eventType)
     .order('created_at', { ascending: false });
   
+  console.log(`🔥 getEventsByTypeClient: API call completed for eventType='${eventType}', found ${data?.length || 0} events`)
+  
   if (error) {
-    console.error('Error fetching events by type:', error);
+    console.error(`🚨 getEventsByTypeClient: Error fetching events by type '${eventType}':`, error);
     return [];
   }
   
