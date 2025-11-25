@@ -57,93 +57,80 @@ export function SignInForm() {
   };
 
   return (
-    <Card className="w-full max-w-md mx-auto border border-gray-200 bg-white">
-      <CardHeader className="text-center pb-8">
-        <CardTitle className="text-3xl font-bold text-black">Welcome Back</CardTitle>
-        <CardDescription className="text-gray-500 mt-2">
-          Sign in to your account to continue
-        </CardDescription>
+    <Card className="w-full max-w-md">
+      <CardHeader className="text-center">
+        <CardTitle>Welcome Back</CardTitle>
+        <CardDescription>Sign in to your account to continue</CardDescription>
       </CardHeader>
-
-      <CardContent className="px-8">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      
+      <CardContent className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm font-medium text-black">
-              Email
-            </Label>
+            <Label htmlFor="email">Email</Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
                 id="email"
                 type="email"
                 placeholder="Enter your email"
-                className="pl-10 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                className="pl-10"
                 {...register('email')}
               />
             </div>
             {errors.email && (
-              <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+              <p className="text-sm text-red-600">{errors.email.message}</p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-sm font-medium text-black">
-              Password
-            </Label>
+            <Label htmlFor="password">Password</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Enter your password"
-                className="pl-10 pr-12 h-12 border-gray-300 focus:border-black focus:ring-black transition-colors"
+                className="pl-10 pr-10"
                 {...register('password')}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 hover:text-gray-600 transition-colors"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-3 h-4 w-4 text-gray-400 hover:text-gray-600"
               >
                 {showPassword ? <EyeOff /> : <Eye />}
               </button>
             </div>
             {errors.password && (
-              <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+              <p className="text-sm text-red-600">{errors.password.message}</p>
             )}
           </div>
 
           {error && (
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <p className="text-sm text-black text-center">{error}</p>
-            </div>
+            <p className="text-sm text-red-600 text-center">{error}</p>
           )}
 
-          <Button
-            type="submit"
-            className="w-full h-12 bg-black hover:bg-gray-800 text-white font-medium transition-colors"
-            disabled={isLoading}
-          >
+          <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
 
-        <div className="relative my-6">
+        <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-200" />
+            <div className="w-full border-t border-gray-300" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-4 text-gray-400">Or continue with</span>
+            <span className="bg-white px-2 text-gray-500">Or continue with</span>
           </div>
         </div>
 
         <Button
           type="button"
           variant="outline"
-          className="w-full h-12 border-gray-300 hover:bg-gray-50 transition-colors text-black"
+          className="w-full"
           onClick={handleGoogleSignIn}
         >
-          <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
+          <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
             <path
               fill="currentColor"
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -165,13 +152,10 @@ export function SignInForm() {
         </Button>
       </CardContent>
 
-      <CardFooter className="justify-center pb-8">
-        <p className="text-sm text-gray-500">
+      <CardFooter className="justify-center">
+        <p className="text-sm text-gray-600">
           Don&apos;t have an account?{' '}
-          <Link
-            href="/auth/signup"
-            className="text-black hover:text-gray-700 font-medium hover:underline transition-colors"
-          >
+          <Link href="/auth/signup" className="text-blue-600 hover:underline">
             Sign up
           </Link>
         </p>

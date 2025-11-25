@@ -24,40 +24,15 @@ export default function Dashboard() {
       try {
         // Fetch user's created events
         const eventsRes = await fetch('/api/events/user');
-        const eventsJson = await eventsRes.json();
-        // Support multiple shapes: [] or { data: [] } or { events: [] }
-        let eventsData: Event[] = [];
-        if (Array.isArray(eventsJson)) {
-          eventsData = eventsJson as Event[];
-        } else if (Array.isArray(eventsJson?.data)) {
-          eventsData = eventsJson.data as Event[];
-        } else if (Array.isArray(eventsJson?.events)) {
-          eventsData = eventsJson.events as Event[];
-        } else {
-          console.warn('Unexpected events response shape:', eventsJson);
-          eventsData = [];
-        }
+        const eventsData = await eventsRes.json();
         setUserEvents(eventsData);
 
         // Fetch user's booked events
         const bookingsRes = await fetch('/api/bookings/user');
-        const bookingsJson = await bookingsRes.json();
-        let bookingsData: Booking[] = [];
-        if (Array.isArray(bookingsJson)) {
-          bookingsData = bookingsJson as Booking[];
-        } else if (Array.isArray(bookingsJson?.data)) {
-          bookingsData = bookingsJson.data as Booking[];
-        } else if (Array.isArray(bookingsJson?.bookings)) {
-          bookingsData = bookingsJson.bookings as Booking[];
-        } else {
-          console.warn('Unexpected bookings response shape:', bookingsJson);
-          bookingsData = [];
-        }
+        const bookingsData = await bookingsRes.json();
         setUserBookings(bookingsData);
       } catch (error) {
         console.error('Error fetching user data:', error);
-        setUserEvents([]);
-        setUserBookings([]);
       } finally {
         setIsLoading(false);
       }
@@ -68,11 +43,10 @@ export default function Dashboard() {
 
   if (status === 'loading' || isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          {/* lighter, smaller spinner */}
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-gray-300 mx-auto" />
-          <p className="mt-4 text-sm text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+          <p className="mt-4">Loading...</p>
         </div>
       </div>
     );
@@ -91,8 +65,7 @@ export default function Dashboard() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {/* Use subtle border + small shadow instead of heavy styles */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
+          <Card>
             <CardHeader>
               <CardTitle>Profile Information</CardTitle>
               <CardDescription>Your account details</CardDescription>
@@ -117,7 +90,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border border-gray-200 shadow-sm">
+          <Card>
             <CardHeader>
               <CardTitle>Account Settings</CardTitle>
               <CardDescription>Manage your account</CardDescription>
@@ -137,7 +110,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border border-gray-200 shadow-sm">
+          <Card>
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>
               <CardDescription>Common tasks</CardDescription>
@@ -167,7 +140,7 @@ export default function Dashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Card className="bg-white border border-gray-200 shadow-sm">
+          <Card>
             <CardHeader>
               <CardTitle>Your Events</CardTitle>
               <CardDescription>Events you have created</CardDescription>
@@ -177,21 +150,18 @@ export default function Dashboard() {
                 {userEvents.length === 0 ? (
                   <p className="text-gray-500">You haven&apos;t created any events yet.</p>
                 ) : (
-                  <>
-                    {userEvents.map((event: Event) => (
-                      <Link href={`/events/${event.slug}`} key={event.id}>
-                        <div className="p-4 border border-gray-100 rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <h3 className="font-semibold text-gray-800">{event.event_name}</h3>
-                          <div className="text-sm text-gray-500">
-                            <p>Date: {event.date || 'TBA'}</p>
-                            <p>Venue: {event.venue}</p>
-                          </div>
+                  userEvents.map((event: Event) => (
+                    <Link href={`/events/${event.slug}`} key={event.id}>
+                      <div className="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                        <h3 className="font-semibold">{event.event_name}</h3>
+                        <div className="text-sm text-gray-500">
+                          <p>Date: {event.date || 'TBA'}</p>
+                          <p>Venue: {event.venue}</p>
                         </div>
-                      </Link>
-                    ))}
-                  </>
+                      </div>
+                    </Link>
+                  ))
                 )}
-
                 <Link href="/events/create">
                   <Button variant="outline" className="w-full mt-4">
                     Create New Event
@@ -201,7 +171,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border border-gray-200 shadow-sm">
+          <Card>
             <CardHeader>
               <CardTitle>Upcoming Events</CardTitle>
               <CardDescription>Events you have booked</CardDescription>
@@ -211,22 +181,19 @@ export default function Dashboard() {
                 {userBookings.length === 0 ? (
                   <p className="text-gray-500">You haven&apos;t booked any events yet.</p>
                 ) : (
-                  <>
-                    {userBookings.map((booking: Booking) => (
-                      <Link href={`/events/${booking.event.slug}`} key={booking.id}>
-                        <div className="p-4 border border-gray-100 rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <h3 className="font-semibold text-gray-800">{booking.event.event_name}</h3>
-                          <div className="text-sm text-gray-500">
-                            <p>Date: {booking.event.date || 'TBA'}</p>
-                            <p>Venue: {booking.event.venue}</p>
-                            <p>Booking ID: {booking.id}</p>
-                          </div>
+                  userBookings.map((booking: Booking) => (
+                    <Link href={`/events/${booking.event.slug}`} key={booking.id}>
+                      <div className="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                        <h3 className="font-semibold">{booking.event.event_name}</h3>
+                        <div className="text-sm text-gray-500">
+                          <p>Date: {booking.event.date || 'TBA'}</p>
+                          <p>Venue: {booking.event.venue}</p>
+                          <p>Booking ID: {booking.id}</p>
                         </div>
-                      </Link>
-                    ))}
-                  </>
+                      </div>
+                    </Link>
+                  ))
                 )}
-
                 <Link href="/events">
                   <Button variant="outline" className="w-full mt-4">
                     Browse Events

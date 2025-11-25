@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Inter } from "next/font/google"
@@ -12,6 +12,7 @@ import Navbar from "../../components/home/navbar"
 import DesktopNavbar from "../../components/home/desktop-navbar"
 import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
+import { getEventsByTypeClient, transformEventToFrontend } from '@/lib/events-client'
 const inter = Inter({ subsets: ["latin"] })
 
 type Banner = { id: string; title: string; img: string; alt: string }
@@ -23,7 +24,7 @@ type Event = {
   price: string; 
   img: string;
   description?: string;
-  date?: string; // Changed from string | null to string | undefined
+  date?: string;
   time?: string;
   duration?: string;
   language: string;
@@ -39,6 +40,11 @@ export default function HomePage() {
   const isDesktop = useDesktop()
 
   const { activeFilters, toggleFilter } = useFilters()
+  
+  // State for database events
+  const [dbEvents, setDbEvents] = useState<Event[]>([])
+  const [loading, setLoading] = useState(false)
+  const [hasLoadedFromDb, setHasLoadedFromDb] = useState(false)
 
   const banners: Banner[] = [
     { id: "b1", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
@@ -57,6 +63,59 @@ export default function HomePage() {
       return
     }
   }, [session, status, router])
+
+  // Fetch movie events from database
+  useEffect(() => {
+    const fetchMovieEvents = async () => {
+      if (hasLoadedFromDb) return // Skip if already loaded
+      
+      try {
+        console.log('Fetching movie events from database...')
+        setLoading(true)
+        
+        // First try to get events by type 'movies'
+        let movieEvents = await getEventsByTypeClient('movies')
+        console.log('Fetched movie events by type "movies":', movieEvents.length, 'events')
+        
+        // If no movies found, try fetching all events and filter for movies
+        if (movieEvents.length === 0) {
+          console.log('No movies found by type, fetching all events...')
+          const { getEventsClient } = await import('@/lib/events-client')
+          const allEvents = await getEventsClient()
+          console.log('Fetched all events:', allEvents.length, 'total events')
+          
+          // Filter for movie events (check both event_type and category)
+          movieEvents = allEvents.filter(event => 
+            event.event_type?.toLowerCase() === 'movies' || 
+            event.event_type?.toLowerCase() === 'movie' ||
+            event.category?.toLowerCase() === 'movies' ||
+            event.category?.toLowerCase() === 'movie'
+          )
+          console.log('Filtered movie events:', movieEvents.length, 'movie events found')
+        }
+        
+        const transformedEvents = movieEvents.map(transformEventToFrontend)
+        setDbEvents(transformedEvents)
+        setHasLoadedFromDb(true)
+        
+        if (movieEvents.length > 0) {
+          console.log('Successfully loaded', movieEvents.length, 'movie events from database')
+        } else {
+          console.log('No movie events found in database, using fallback events')
+        }
+      } catch (error) {
+        console.error('Error fetching movie events:', error)
+        // Keep using hardcoded events as fallback
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    // Only fetch if user is authenticated
+    if (session) {
+      fetchMovieEvents()
+    }
+  }, [session, hasLoadedFromDb])
 
   // Show loading while checking authentication
   if (status === "loading") {
@@ -84,7 +143,8 @@ export default function HomePage() {
     { id: "c4", title: "Telegu", img: "/samay.svg" },
   ]
 
-  const events: Event[] = [
+  // Fallback events for when database is not available
+  const fallbackEvents: Event[] = [
     { 
       id: "e1", 
       category: "Action", 
@@ -147,10 +207,13 @@ export default function HomePage() {
     },
   ]
 
+  // Use database events if available, otherwise fallback to hardcoded events
+  const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
+
   // Add href to events for navigation
   const eventsWithHref = events.map(event => ({
     ...event,
-    href: `/movies/${event.id}`
+    href: `/events/${event.id}`
   }))
 
   // Desktop Layout
@@ -170,9 +233,9 @@ export default function HomePage() {
       <div className="mx-auto w-full max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-white">
         <Navbar />
 
-        <main className=" sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
-          {/* Banner carousel (replaced by Carousel component) */}
-          <Carousel banners={banners} />
+        <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
+          {/* Banner carousel with movie events from database */}
+          <Carousel events={events} banners={banners} />
 
           {/* Categories */}
           <Categories
@@ -188,13 +251,23 @@ export default function HomePage() {
             className="justify-center"
           />
 
-          {/* All Events */}
-          <EventGrid
-            events={events.map((e) => ({ ...e, href: `/movies/${e.id}` }))}
-            title="All Movies"
-            seeAllHref="/movies/allevents"
-            gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-          />
+          {/* All Movies */}
+          {loading ? (
+            <div className="mb-6 md:mb-8">
+              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Movies</h2>
+              <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-sky-600"></div>
+                <span className="ml-2 text-sm text-zinc-600">Loading movies...</span>
+              </div>
+            </div>
+          ) : (
+            <EventGrid
+              events={events}
+              title="All Movies"
+              seeAllHref="/movies/allevents"
+              gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+            />
+          )}
         </main>
       </div>
 

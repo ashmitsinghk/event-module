@@ -100,7 +100,7 @@ type DatabaseEvent = {
   portrait_poster?: string;
   landscape_poster?: string;
   slug?: string;
-  date?: string;
+  date?: string | null;
   time?: string;
   duration?: string;
   language?: string;
@@ -121,7 +121,7 @@ export function transformEventToFrontend(dbEvent: DatabaseEvent) {
     img: dbEvent.portrait_poster || dbEvent.landscape_poster || '/placeholder.svg',
     href: `/events/${dbEvent.slug}`,
     slug: dbEvent.slug,
-    date: dbEvent.date,
+    date: dbEvent.date || undefined, // Convert null to undefined
     time: dbEvent.time,
     duration: dbEvent.duration,
     language: dbEvent.language || 'English', // Provide default value

@@ -116,7 +116,7 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
 
   // Category tabs data
   const categoryTabs = [
-    { id: 'all', label: 'All Events', href: '/home', isActive: true },
+    { id: 'all', label: 'All Events', href: '/home', isActive: false },
     { id: 'campus', label: 'Campus Events', href: '/campus_event' },
     { id: 'events', label: 'Events', href: '/event' },
     { id: 'movies', label: 'Movies', href: '/movie' },
@@ -290,7 +290,6 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
           {/* Left Sidebar - Filters */}
           <DesktopSidebarFilters 
             filters={defaultFilters}
-            selectedFilters={selectedFilters}
             onFilterChange={handleFilterChange}
           />
 

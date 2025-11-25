@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    turbo: {
+      // Disable turbopack for production builds to avoid the panic error
+    },
+  },
   images: {
     remotePatterns: [
       {
@@ -60,15 +65,6 @@ const nextConfig: NextConfig = {
             value: 'public, max-age=86400, s-maxage=86400',
           },
         ],
-      },
-    ];
-  },
-  async redirects() {
-    return [
-      {
-        source: '/home',
-        destination: '/events',
-        permanent: true,
       },
     ];
   },

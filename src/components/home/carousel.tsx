@@ -1,10 +1,11 @@
 "use client";
 
 import { Swiper, SwiperSlide } from "swiper/react";
-import { EffectCoverflow, Autoplay } from "swiper/modules";
+import { EffectCoverflow, Autoplay, Pagination } from "swiper/modules";
 import { useState } from "react";
 import "swiper/css";
 import "swiper/css/effect-coverflow";
+import "swiper/css/pagination";
 
 interface Banner {
   id: string;
@@ -16,65 +17,114 @@ interface Banner {
   price?: string;
 }
 
-interface BannerCarouselProps {
-  banners: Banner[];
+interface Event {
+  id: string;
+  category: string;
+  name: string;
+  price: string;
+  img: string;
+  href?: string;
+  date?: string;
+  language: string;
+  ageLimit: string;
+  eventType: string;
 }
 
-export default function BannerCarousel({ banners }: BannerCarouselProps) {
+interface BannerCarouselProps {
+  banners?: Banner[];
+  events?: Event[];
+}
+
+export default function BannerCarousel({ banners, events }: BannerCarouselProps) {
+  // Transform events to banner format if events are provided
+  const transformedBanners = events ? events.slice(0, 5).map(event => ({
+    id: event.id,
+    title: event.name,
+    subtitle: event.category,
+    img: event.img,
+    alt: event.name,
+    link: event.href || `/events/${event.id}`,
+    price: event.price === '0' || event.price?.toLowerCase() === 'free' ? 'FREE' : event.price
+  })) : [];
+
+  // Use events-based banners if available, otherwise use provided banners
+  const displayBanners = events && events.length > 0 ? transformedBanners : (banners || []);
+
+  if (displayBanners.length === 0) {
+    return null; // Don't render if no banners or events
+  }
+
   return (
-    <div className="w-full  ">
+    <div className="w-full relative">
       <Swiper
         effect={"coverflow"}
         grabCursor={true}
         centeredSlides={true}
         slidesPerView="auto"
-        spaceBetween={36}
-        loop={true}
+        spaceBetween={20}
+        loop={displayBanners.length > 1}
+        speed={800}
         autoplay={{
-          delay: 3000,
+          delay: 4000,
           disableOnInteraction: false,
+          pauseOnMouseEnter: true,
         }}
         coverflowEffect={{
-          rotate: 0,
+          rotate: 15,
           stretch: 0,
-          depth: 200,
-          modifier: 1,
-          slideShadows: false, // disables shadow to keep same brightness
+          depth: 300,
+          modifier: 1.2,
+          slideShadows: true,
+          scale: 0.9,
         }}
-        modules={[EffectCoverflow, Autoplay]}
-        className="mySwiper"
+        pagination={{
+          clickable: true,
+          dynamicBullets: true,
+        }}
+        breakpoints={{
+          320: {
+            spaceBetween: 15,
+            coverflowEffect: {
+              rotate: 10,
+              depth: 200,
+              modifier: 1,
+            },
+          },
+          640: {
+            spaceBetween: 20,
+            coverflowEffect: {
+              rotate: 15,
+              depth: 300,
+              modifier: 1.2,
+            },
+          },
+        }}
+        modules={[EffectCoverflow, Autoplay, Pagination]}
+        className="mySwiper pb-12"
+        style={{
+          '--swiper-pagination-color': '#3B82F6',
+          '--swiper-pagination-bullet-inactive-color': '#CBD5E1',
+          '--swiper-pagination-bullet-size': '8px',
+          '--swiper-pagination-bullet-horizontal-gap': '4px',
+        } as React.CSSProperties}
       >
-        {banners.map((banner, index) => (
+        {displayBanners.map((banner, index) => (
           <SwiperSlide key={index} style={{ width: "270px"}}>
-            <a href={banner.link ?? "#"} target="_blank" rel="noopener noreferrer">
-              <div className="rounded-xl overflow-hidden shadow-lg mb-3">
-                <img
-                  src={banner.img}
-                  alt={banner.alt ?? `banner-${index}`}
-                  className="w-full h-[380px] object-cover rounded-t-xl"
-                />
-                {(banner.title || banner.price) && (
-                  <div className="p-8 flex flex-col items-start gap-[2px] bg-white">
-                    {banner.title && (
-                      <h5
-                        className="text-lg font-semibold overflow-hidden whitespace-normal line-clamp-2 text-primary my-0"
-                        style={{ lineHeight: "22px" }}
-                      >
-                        {banner.title}
-                      </h5>
-                    )}
-                    {banner.subtitle && (
-                      <span className="text-sm font-medium overflow-hidden whitespace-normal line-clamp-1 text-quaternary">
-                        {banner.subtitle}
-                      </span>
-                    )}
-                    {banner.price && (
-                      <span className="text-sm font-medium overflow-hidden whitespace-normal line-clamp-1 text-secondary">
-                        {banner.price}
-                      </span>
-                    )}
-                  </div>
-                )}
+            <a 
+              href={banner.link ?? "#"} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="block transform transition-all duration-300 hover:scale-105"
+            >
+              <div className="rounded-xl overflow-hidden shadow-lg transition-all duration-500 hover:shadow-2xl">
+                <div className="relative overflow-hidden rounded-xl">
+                  <img
+                    src={banner.img}
+                    alt={banner.alt ?? `banner-${index}`}
+                    className="w-full h-[380px] object-cover transition-transform duration-700 hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 hover:opacity-100"></div>
+                </div>
               </div>
             </a>
           </SwiperSlide>
