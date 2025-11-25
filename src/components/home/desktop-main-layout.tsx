@@ -83,7 +83,9 @@ type Props = {
 
 export default function DesktopMainLayout({ events: propEvents, showArtistNearYou = true }: Props) {
   const pathname = usePathname(); // Get the current pathname
-  const initialCategory = pathname.split('/')[1] || 'all'; 
+  const pathSegment = pathname.split('/')[1] || 'home';
+  // Map pathname to category ID - 'home' route should map to 'all' category
+  const initialCategory = pathSegment === 'home' ? 'all' : pathSegment;
   const [selectedCategory, setSelectedCategory] = useState(initialCategory); // Initialize with URL segment
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
   const [events, setEvents] = useState<Event[]>([])
@@ -151,13 +153,11 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
       if (selectedCategory !== 'all') {
         // If a specific category tab is selected, filter by its ID (e.g., 'sports', 'movies', 'events')
         // Ensure that event.eventType (from DB) matches the selectedCategory (from tab id)
-        if (selectedCategory === 'home') {
-          return true; // 'All Events' tab selected, include all events
-        }
-        if (event.eventType.toLowerCase() !== selectedCategory.toLowerCase()) {
+        if (event.eventType && event.eventType.toLowerCase() !== selectedCategory.toLowerCase()) {
           return false;
         }
       }
+      // If selectedCategory is 'all', include all events (no category filtering)
 
       // Apply sidebar filters
       for (const sectionId in selectedFilters) {
@@ -183,20 +183,23 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
             case 'price':
               // Handle price filtering - remove currency symbols before parsing
               for (const option of selectedOptions) {
-                const eventPrice = parseFloat(event.price.replace(/[^0-9.]/g, ''));
-                if (option === 'free' && eventPrice === 0) {
+                // Handle FREE events properly
+                const isEventFree = event.price === 'FREE' || event.price === '0' || event.price.toLowerCase() === 'free';
+                const eventPrice = isEventFree ? 0 : parseFloat(event.price.replace(/[^0-9.]/g, '')) || 0;
+                
+                if (option === 'free' && isEventFree) {
                   match = true;
                   break;
                 }
-                if (option === 'under-1000' && eventPrice > 0 && eventPrice < 1000) {
+                if (option === 'under-1000' && !isEventFree && eventPrice > 0 && eventPrice < 1000) {
                   match = true;
                   break;
                 }
-                if (option === 'under-2000' && eventPrice >= 1000 && eventPrice < 2000) {
+                if (option === 'under-2000' && !isEventFree && eventPrice >= 1000 && eventPrice < 2000) {
                   match = true;
                   break;
                 }
-                if (option === 'above-2000' && eventPrice >= 2000) {
+                if (option === 'above-2000' && !isEventFree && eventPrice >= 2000) {
                   match = true;
                   break;
                 }
@@ -221,16 +224,20 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
                       match = true;
                       break;
                     }
-                    // For 'others', you might need a separate filter if "others" means
-                    // dates outside the defined categories, or you might omit it if
-                    // all other dates are simply not filtered by the specific options.
-                    // For now, if no specific date option matches, it won't be filtered by date.
+                    if (option === 'others' && 
+                        !isToday(event.date) && 
+                        !isTomorrow(event.date) && 
+                        !isThisWeek(event.date) && 
+                        !isThisMonth(event.date)) {
+                      match = true;
+                      break;
+                    }
                   }
                 } else {
-                  // If event doesn't have a date but a date filter is applied,
-                  // it won't match. You can adjust this logic if you want undated events
-                  // to show up when a date filter is selected (e.g., if 'others' is selected).
-                  match = true; // Temporary: If event has no date, and a date filter is active, let it pass
+                  // If event doesn't have a date and 'others' is selected, include it
+                  if (selectedOptions.includes('others')) {
+                    match = true;
+                  }
                 }
                 break;
             default:
@@ -251,21 +258,31 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
 
   // Transform featured events for hero section - memoized to prevent unnecessary re-computations
   const transformedFeaturedEvents = useMemo(() => {
-    return featuredEvents.map(event => ({
-      id: event.id,
-      title: event.event_name,
-      category: event.category || event.event_type || 'Event',
-      time: event.time || '7:00 PM',
-      date: event.date ? new Date(event.date).toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-      }) : '15 October 2025',
-      venue: event.venue || 'Unknown Venue',
-      language: event.language || 'English',
-      ageRating: event.age_limit || 'PG13',
-      posterImage: getSafePosterUrl(event.portrait_poster) || getSafePosterUrl(event.landscape_poster) || '/placeholder.svg',
-    }))
+    return featuredEvents.map(event => {
+      // Safe poster image extraction with type checking
+      const getPosterImage = () => {
+        const portraitPoster = typeof event.portrait_poster === 'string' ? event.portrait_poster : null;
+        const landscapePoster = typeof event.landscape_poster === 'string' ? event.landscape_poster : null;
+        
+        return portraitPoster || landscapePoster || '/placeholder.svg';
+      };
+
+      return {
+        id: event.id,
+        title: event.event_name,
+        category: event.category || event.event_type || 'Event',
+        time: event.time || '7:00 PM',
+        date: event.date ? new Date(event.date).toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        }) : '15 October 2025',
+        venue: event.venue || 'Unknown Venue',
+        language: event.language || 'English',
+        ageRating: event.age_limit || 'PG13',
+        posterImage: getPosterImage(),
+      };
+    });
   }, [featuredEvents])
 
   // Handle search functionality
@@ -289,17 +306,28 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
           />
         </div>
       </div>
-         {showArtistNearYou && (
-        <DesktopNearYou />
-      )}
       {/* Main Content Area with Sidebar */}
-      <div className="px-[164px] py-12 min-h-screen">
+      <div className="px-[100px] py-12 min-h-screen">
         <div className="flex gap-8">
-          {/* Left Sidebar - Filters */}
-          <DesktopSidebarFilters 
-            filters={defaultFilters}
-            onFilterChange={handleFilterChange}
-          />
+          {/* Left Sidebar - Filters and Artists Near You side by side */}
+          <div className="w-fit sticky top-[140px] h-fit">
+            <div className="flex gap-6">
+                {/* Artists Near You Section */}
+                {showArtistNearYou && (
+                  <div className="w-[200px] bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <DesktopNearYou />
+                  </div>
+                )}
+              {/* Filters Section */}
+              <div className="w-[200px]">
+                <DesktopSidebarFilters 
+                  filters={defaultFilters}
+                  onFilterChange={handleFilterChange}
+                />
+              </div>
+              
+            </div>
+          </div>
 
           {/* Right Content Area */}
           <div className="flex-1">

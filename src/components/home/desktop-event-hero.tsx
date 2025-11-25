@@ -143,13 +143,22 @@ export default function DesktopEventHero({ events }: Props) {
           className="flex"
           style={{ width: `${events.length * 100}%` }}
         >
-          {events.map((event, idx) => (
+          {events.map((event, idx) => {
+            // Sanitize poster image to ensure it's a valid string
+            const sanitizedPosterImage = (() => {
+              if (typeof event.posterImage === 'string' && event.posterImage.trim()) {
+                return event.posterImage;
+              }
+              return "karan.svg"; // fallback
+            })();
+
+            return (
             <div key={event.id} className="w-full shrink-0">
               <div className="relative w-full min-h-[600px]">
                 {/* Background Image */}
                 <div className="absolute inset-0">
                   <Image
-                    src={event.posterImage || "karan.svg"}
+                    src={sanitizedPosterImage}
                     alt="Event background"
                     width={100}
                     height={400}
@@ -169,7 +178,7 @@ export default function DesktopEventHero({ events }: Props) {
                   <div className="flex-shrink-0"> 
                     <div className="w-64 h-80 rounded-[8px] overflow-hidden shadow-2xl w-[270px] h-[346px]">
                       <Image
-                        src={event.posterImage || "/brand1.svg"}
+                        src={sanitizedPosterImage || "/brand1.svg"}
                         alt={event.title}
                         width={270}
                         height={346}
@@ -228,7 +237,8 @@ export default function DesktopEventHero({ events }: Props) {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Navigation Arrows */}

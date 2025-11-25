@@ -40,7 +40,7 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
               <p className="text-xs text-zinc-500"> Hello {session?.user?.name || "Guest"}</p>
             </div>
           </div>
-          <span className="text-lg md:text-xl font-bold absolute left-1/2 transform -translate-x-1/2">{logoText}</span>
+          <span className="text-lg md:text-xl font-bold absolute left-1/2 transform -translate-x-1/2"> <Image src="/logo.svg" alt={logoText} width={28} height={28} /> </span>
           <div className="flex items-center gap-2 ml-auto">
             {/* Search Container - Expandable */}
             <div className="relative flex items-center">
