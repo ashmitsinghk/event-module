@@ -60,7 +60,7 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
-              <p className="text-xs text-zinc-500">Hello {session?.user?.name || "Guest"}</p>
+              {/* <p className="text-xs text-zinc-500">Hello {session?.user?.name || "Guest"}</p> */}
             </div>
           </div>
 
@@ -99,7 +99,7 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
         </div>
 
         <div className="flex items-center gap-32 sm:gap-16 md:gap-24 lg:gap-36">
-          <span className="text-lg md:text-xl font-bold">{logoText}</span>
+          <span className="text-lg md:text-xl font-bold"><Image src="/logo.svg" alt="Logo" width={25} height={25} /></span>
           <div 
             className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-zinc-300 flex items-center justify-center overflow-hidden cursor-pointer hover:bg-zinc-400 transition-colors"
             onClick={() => window.location.href = "/profile"}
