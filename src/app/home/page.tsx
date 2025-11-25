@@ -12,7 +12,6 @@ import Navbar from "../../components/home/navbar"
 import DesktopNavbar from "../../components/home/desktop-navbar"
 import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
-import { getEventsClient, transformEventToFrontend } from '@/lib/events-client'
 const inter = Inter({ subsets: ["latin"] })
 
 type Banner = { id: string; title: string; img: string; alt: string; description?: string }
@@ -40,11 +39,6 @@ export default function HomePage() {
   const sliderRef = useRef<HTMLDivElement>(null)
   const touchStartX = useRef<number | null>(null)
   const touchDeltaX = useRef(0)
-  
-  // State for database events (mobile view)
-  const [dbEvents, setDbEvents] = useState<Event[]>([])
-  const [loading, setLoading] = useState(false)
-  const [hasLoadedFromDb, setHasLoadedFromDb] = useState(false)
 
   const banners: Banner[] = [
     { id: "b1", title: "Discover Amazing Events", img: "/Banner.svg", alt: "Event banner", description: "Find the best events, movies, and sports activities near you" },
@@ -59,35 +53,6 @@ export default function HomePage() {
       return
     }
   }, [session, status, router])
-
-  // Fetch events from database for mobile view
-  useEffect(() => {
-    const fetchEventsForMobile = async () => {
-      if (isDesktop || hasLoadedFromDb) return // Skip if desktop or already loaded
-      
-      try {
-        console.log('Fetching events for mobile view...')
-        setLoading(true)
-        const allEvents = await getEventsClient()
-        
-        console.log('Fetched events for mobile:', allEvents.length, 'events')
-        
-        const transformedEvents = allEvents.map(transformEventToFrontend)
-        setDbEvents(transformedEvents)
-        setHasLoadedFromDb(true)
-      } catch (error) {
-        console.error('Error fetching events for mobile:', error)
-        // Keep using hardcoded events as fallback
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    // Only fetch if user is authenticated and we're on mobile
-    if (session && !isDesktop) {
-      fetchEventsForMobile()
-    }
-  }, [session, isDesktop, hasLoadedFromDb])
 
   // Auto-advance every 5 seconds
   useEffect(() => {
@@ -163,8 +128,7 @@ export default function HomePage() {
     { id: "c4", title: "Sports", img: "/wood.svg" },
   ]
 
-  // Fallback events for when database is not available
-  const fallbackEvents: Event[] = [
+  const events: Event[] = [
     { id: "e1", category: "Concert", name: "Travis Scott – Circus Maximus Tour delhi", price: "FREE", img: "/Travis Scott – Circus Maximus Tour delhi potrait.avif", language: "English", ageLimit: "18+", eventType: "events" },
     { id: "e2", category: "Movies", name: "GO GOA GONE 2", price: "FREE", img: "/GO GOA GONE 2 POTRAIT.jpg", language: "Hindi", ageLimit: "13+", eventType: "movies" },
     { id: "e3", category: "Event", name: "Zero to One", price: "FREE", img: "/zerotoone.svg", language: "English", ageLimit: "All", eventType: "events" },
@@ -174,9 +138,6 @@ export default function HomePage() {
     { id: "e7", category: "Movies", name: "Kantara: A Legend Chapter 1", price: "FREE", img: "/Kantara.jpg", language: "Kannada", ageLimit: "13+", eventType: "movies" },
     { id: "e8", category: "Concert", name: "Karan Aujla India Tour", price: "FREE", img: "/flyer.svg", language: "Punjabi", ageLimit: "18+", eventType: "events" },
   ]
-
-  // Use database events if available, otherwise fallback to hardcoded events
-  const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
 
   // Prepare categories and events with hrefs
   const routeMap: Record<string, string> = {
@@ -234,7 +195,7 @@ export default function HomePage() {
                   <div key={b.id} className="w-full shrink-0">
                     <div className="relative w-full aspect-[16/8] md:aspect-[20/7]">
                       <Image
-                        src={"/brand1.svg"}
+                        src={"/flyer.svg"}
                         alt={b.alt}
                         width={800}
                         height={400}
@@ -273,22 +234,12 @@ export default function HomePage() {
           />
 
           {/* All Events */}
-          {loading ? (
-            <div className="mb-6 md:mb-8">
-              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Events</h2>
-              <div className="flex justify-center items-center py-8">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-sky-600"></div>
-                <span className="ml-2 text-sm text-zinc-600">Loading events...</span>
-              </div>
-            </div>
-          ) : (
-            <EventGrid
-              events={eventsWithHref}
-              title="All Events"
-              seeAllHref="/home"
-              gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-            />
-          )}
+          <EventGrid
+            events={eventsWithHref}
+            title="All Events"
+            seeAllHref="/home"
+            gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+          />
         </main>
       </div>
 

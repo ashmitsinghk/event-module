@@ -8,6 +8,14 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 
+// Helper function to safely extract poster URL
+function getSafePosterUrl(poster: unknown): string | null {
+  if (!poster) return null;
+  if (typeof poster === 'string') return poster;
+  // Handle FileList or object cases
+  return null;
+}
+
 const isToday = (dateString: string) => {
   const today = new Date();
   const eventDate = new Date(dateString);
@@ -114,7 +122,7 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
     }
 
     fetchEvents()
-  }, []) // Remove propEvents from dependency array
+  }, [propEvents]) // Include propEvents in dependency array
 
   // Category tabs data
   const categoryTabs = [

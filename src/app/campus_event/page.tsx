@@ -68,30 +68,38 @@ export default function HomePage() {
     }
   }, [session, status, router])
 
-  // Fetch campus events from database
+  // Fetch all events from database (campus, sports, movies)
   useEffect(() => {
-    const fetchCampusEvents = async () => {
+    const fetchAllEvents = async () => {
       if (hasLoadedFromDb) return
       
       try {
-        console.log('Fetching campus events from database...')
+        console.log('Fetching all events from database...')
         setLoading(true)
-        const campusEvents = await getEventsByTypeClient('campus')
         
-        console.log('Fetched campus events:', campusEvents.length, 'events')
+        // Fetch all event types
+        const [campusEvents, sportsEvents, movieEvents] = await Promise.all([
+          getEventsByTypeClient('campus'),
+          getEventsByTypeClient('sports'),
+          getEventsByTypeClient('movie')
+        ])
         
-        const transformedEvents = campusEvents.map(transformEventToFrontend)
+        console.log(`Fetched events - Campus: ${campusEvents.length}, Sports: ${sportsEvents.length}, Movies: ${movieEvents.length}`)
+        
+        // Combine all events
+        const allEvents = [...campusEvents, ...sportsEvents, ...movieEvents]
+        const transformedEvents = allEvents.map(transformEventToFrontend)
         setDbEvents(transformedEvents)
         setHasLoadedFromDb(true)
       } catch (error) {
-        console.error('Error fetching campus events:', error)
+        console.error('Error fetching events from database:', error)
       } finally {
         setLoading(false)
       }
     }
 
     if (session) {
-      fetchCampusEvents()
+      fetchAllEvents()
     }
   }, [session, hasLoadedFromDb])
 
@@ -116,10 +124,10 @@ export default function HomePage() {
   ]
 
   const fallbackEvents: Event[] = [
-    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
-    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "campus" },
-    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "13+", eventType: "campus" },
-    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e1", category: "Campus", name: "Campus Event", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e2", category: "Events", name: "General Event", price: "₹999", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e3", category: "Movies", name: "Movie Screening", price: "₹299", img: "/brand3.svg", language: "Hindi", ageLimit: "13+", eventType: "movie" },
+    { id: "e4", category: "Sports", name: "Sports Tournament", price: "₹199", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "sports" },
   ]
 
   const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
@@ -155,6 +163,7 @@ export default function HomePage() {
               href: `/all-campus/`,
             }))}
             title="Campuses"
+            categoryType="campus"
           />
 
           {/* Filter Buttons */}
