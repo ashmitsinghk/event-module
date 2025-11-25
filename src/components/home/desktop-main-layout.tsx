@@ -243,21 +243,31 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
 
   // Transform featured events for hero section - memoized to prevent unnecessary re-computations
   const transformedFeaturedEvents = useMemo(() => {
-    return featuredEvents.map(event => ({
-      id: event.id,
-      title: event.event_name,
-      category: event.category || event.event_type || 'Event',
-      time: event.time || '7:00 PM',
-      date: event.date ? new Date(event.date).toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-      }) : '15 October 2025',
-      venue: event.venue || 'Unknown Venue',
-      language: event.language || 'English',
-      ageRating: event.age_limit || 'PG13',
-      posterImage: event.portrait_poster || event.landscape_poster || '/placeholder.svg',
-    }))
+    return featuredEvents.map(event => {
+      // Safe poster image extraction with type checking
+      const getPosterImage = () => {
+        const portraitPoster = typeof event.portrait_poster === 'string' ? event.portrait_poster : null;
+        const landscapePoster = typeof event.landscape_poster === 'string' ? event.landscape_poster : null;
+        
+        return portraitPoster || landscapePoster || '/placeholder.svg';
+      };
+
+      return {
+        id: event.id,
+        title: event.event_name,
+        category: event.category || event.event_type || 'Event',
+        time: event.time || '7:00 PM',
+        date: event.date ? new Date(event.date).toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        }) : '15 October 2025',
+        venue: event.venue || 'Unknown Venue',
+        language: event.language || 'English',
+        ageRating: event.age_limit || 'PG13',
+        posterImage: getPosterImage(),
+      };
+    });
   }, [featuredEvents])
 
   // Handle search functionality
