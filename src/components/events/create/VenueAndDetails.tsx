@@ -88,39 +88,64 @@ export function VenueAndDetails({ register, errors, setValue }: Props) {
   }, [setValue]);
 
   return (
-    <>
-      <input 
-        id="venue-input" 
-        type="text"
-        {...register('venue')} 
-        placeholder="Venue (search or select)" 
-        className="w-full p-2 border rounded" 
-      />
-      {errors.venue && <p className="text-red-600 text-sm">{errors.venue.message?.toString()}</p>}
+    <div className="space-y-1">
+      <h3 className="text-lg font-semibold text-white mb-4">Location & Pricing</h3>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-white/80 text-sm mb-2">
+            <span className="flex items-center gap-2">
+              Add Event Location
+            </span>
+            <span className="text-xs opacity-75">Offline location or virtual link</span>
+          </label>
+          <input 
+            id="venue-input" 
+            type="text"
+            {...register('venue')} 
+            placeholder="Venue (search or select)" 
+            className="w-full p-4 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all" 
+          />
+          {errors.venue && <p className="text-red-300 text-sm mt-1">{errors.venue.message?.toString()}</p>}
+        </div>
 
-      <input 
-        type="text"
-        {...register('price')} 
-        placeholder="Price" 
-        className="w-full p-2 border rounded" 
-      />
-      {errors.price && <p className="text-red-600 text-sm">{errors.price.message?.toString()}</p>}
+        <div>
+          <label className="block text-white/80 text-sm mb-2">
+            <span className="flex items-center gap-2">
+              Tickets
+            </span>
+          </label>
+          <input 
+            type="text"
+            {...register('price')} 
+            placeholder="Free" 
+            className="w-full p-4 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all" 
+          />
+          {errors.price && <p className="text-red-300 text-sm mt-1">{errors.price.message?.toString()}</p>}
+        </div>
+      </div>
 
-      <textarea 
-        {...register('description')} 
-        placeholder="Description" 
-        className="w-full p-2 border rounded h-32" 
-      />
-      {errors.description && <p className="text-red-600 text-sm">{errors.description.message?.toString()}</p>}
+      <div>
+        <label className="block text-white/80 text-sm ">Add Description</label>
+        <textarea 
+          {...register('description')} 
+          placeholder="Tell people about your event..." 
+          className="w-full p-4 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all h-32 resize-none" 
+        />
+        {errors.description && <p className="text-red-300 text-sm mt-1">{errors.description.message?.toString()}</p>}
+      </div>
 
-      <input 
-        type="text"
-        {...register('performers')} 
-        placeholder="Performer(s)" 
-        className="w-full p-2 border rounded" 
-      />
-      {errors.performers && <p className="text-red-600 text-sm">{errors.performers.message?.toString()}</p>}
-    </>
+      <div>
+        <label className="block text-white/80 text-sm mb-2">Performer(s)</label>
+        <input 
+          type="text"
+          {...register('performers')} 
+          placeholder="Artist or performer names" 
+          className="w-full p-4 bg-white/5 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all" 
+        />
+        {errors.performers && <p className="text-red-300 text-sm mt-1">{errors.performers.message?.toString()}</p>}
+      </div>
+    </div>
   );
 }
 

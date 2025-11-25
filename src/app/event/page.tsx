@@ -149,7 +149,7 @@ export default function HomePage() {
           <Categories
             categories={eventCategories}
             title="Events"
-            seeAllHref="/event/allevents"
+            categoryType="events"
             gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
           />
          

@@ -155,6 +155,7 @@ export default function HomePage() {
               href: `/all-campus/`,
             }))}
             title="Campuses"
+            categoryType="campus"
           />
 
           {/* Filter Buttons */}

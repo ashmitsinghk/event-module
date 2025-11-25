@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 export const eventSchema = z.object({
   eventName: z.string().min(1, 'Event name is required'),
-  landscapePoster: z.string().url('Landscape poster URL is required'),
-  portraitPoster: z.string().url('Portrait poster URL is required'),
+  landscapePoster: z.any().optional(), // FileList for file upload
+  portraitPoster: z.any().optional(), // FileList for file upload
   date: z.string().min(1, 'Date is required'),
   time: z.string().min(1, 'Time is required'),
   duration: z.string().min(1, 'Duration is required'),

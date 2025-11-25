@@ -111,14 +111,37 @@ type DatabaseEvent = {
   created_at?: string;
 }
 
+// Helper function to validate image URLs
+function validateImageUrl(url: string | null | undefined): string {
+  if (!url) return '/placeholder.svg';
+  
+  // Check for invalid file system paths
+  if (url.includes('/mnt/') || url.includes('C:\\') || url.includes('D:\\') || url.includes('file://')) {
+    console.warn('Invalid image path detected in database:', url);
+    return '/placeholder.svg';
+  }
+  
+  // Check if it's a valid web URL or relative path
+  if (url.startsWith('http') || url.startsWith('/') || url.startsWith('./')) {
+    return url;
+  }
+  
+  // If it doesn't look like a valid URL, use fallback
+  console.warn('Suspicious image URL detected in database:', url);
+  return '/placeholder.svg';
+}
+
 // Transform database event to frontend event format
 export function transformEventToFrontend(dbEvent: DatabaseEvent) {
+  const portraitImage = validateImageUrl(dbEvent.portrait_poster);
+  const landscapeImage = validateImageUrl(dbEvent.landscape_poster);
+  
   return {
     id: dbEvent.id,
     category: dbEvent.category || dbEvent.event_type || 'Event',
     name: dbEvent.event_name,
     price: dbEvent.price || 'FREE',
-    img: dbEvent.portrait_poster || dbEvent.landscape_poster || '/placeholder.svg',
+    img: portraitImage !== '/placeholder.svg' ? portraitImage : landscapeImage,
     href: `/events/${dbEvent.slug}`,
     slug: dbEvent.slug,
     date: dbEvent.date || undefined, // Convert null to undefined

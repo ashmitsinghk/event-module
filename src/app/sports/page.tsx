@@ -135,7 +135,7 @@ export default function HomePage() {
           <Categories
             categories={eventCategories.map((c) => ({ id: c.id, title: c.title, img: c.img, href: c.title === 'Cricket' ? '/sports/cricket' : '#' }))}
             title="Sports"
-            seeAllHref="/sports/allevents"
+            categoryType="sports"
             gridClass="grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10"
           />
           <FilterButtons 

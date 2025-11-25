@@ -36,6 +36,19 @@ function loadGoogleMaps(apiKey: string): Promise<void> {
   });
 }
 
+// Helper function to safely create object URL from file input
+function createFilePreviewUrl(fileList: FileList | null | undefined): string | null {
+  if (!fileList || fileList.length === 0) return null;
+  const file = fileList[0];
+  if (!(file instanceof File)) return null;
+  try {
+    return URL.createObjectURL(file);
+  } catch (error) {
+    console.error('Error creating object URL:', error);
+    return null;
+  }
+}
+
 export default function CreateEventPage() {
   const [eventTypes, setEventTypes] = useState<Array<{ id: string; name: string; slug: string }>>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string; slug: string }>>([]);
@@ -43,6 +56,22 @@ export default function CreateEventPage() {
   const [ageRatings, setAgeRatings] = useState<Array<{ id: string; code: string; name: string; slug: string }>>([]);
   const [loadingMaster, setLoadingMaster] = useState(true);
   const [masterError, setMasterError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedTheme, setSelectedTheme] = useState(0);
+
+  // Theme options that cycle through colors
+  const themes = [
+    { name: 'Modern', color: 'bg-teal-400', from: 'from-teal-900', via: 'via-teal-800', to: 'to-emerald-900' },
+    { name: 'Sunset', color: 'bg-orange-400', from: 'from-orange-900', via: 'via-red-800', to: 'to-pink-900' },
+    { name: 'Ocean', color: 'bg-blue-400', from: 'from-blue-900', via: 'via-blue-800', to: 'to-cyan-900' },
+    { name: 'Purple', color: 'bg-purple-400', from: 'from-purple-900', via: 'via-purple-800', to: 'to-indigo-900' },
+    { name: 'Forest', color: 'bg-green-400', from: 'from-green-900', via: 'via-emerald-800', to: 'to-teal-900' },
+    { name: 'Rose', color: 'bg-pink-400', from: 'from-pink-900', via: 'via-rose-800', to: 'to-red-900' }
+  ];
+
+  const handleThemeChange = () => {
+    setSelectedTheme((prev) => (prev + 1) % themes.length);
+  };
 
   const form = useForm<EventFormData>({
     mode: 'onChange',
@@ -151,10 +180,60 @@ export default function CreateEventPage() {
   }, [setValue]);
 
   const onSubmit = async (data: EventFormData) => {
+    setIsSubmitting(true);
     try {
+      let landscapeUrl = '/placeholder-landscape.jpg';
+      let portraitUrl = '/placeholder-portrait.jpg';
+
+      // Upload landscape poster if provided
+      if (data.landscapePoster && data.landscapePoster[0]) {
+        const landscapeFile = data.landscapePoster[0];
+        const landscapeFileName = `landscape-${Date.now()}-${landscapeFile.name}`;
+        
+        const { data: landscapeUpload, error: landscapeError } = await supabase.storage
+          .from('event-images')
+          .upload(landscapeFileName, landscapeFile);
+
+        if (landscapeError) {
+          console.error('Error uploading landscape image:', landscapeError);
+          console.warn('Falling back to placeholder for landscape image');
+          // Don't return, just use placeholder
+        } else {
+          const { data: landscapePublicUrl } = supabase.storage
+            .from('event-images')
+            .getPublicUrl(landscapeFileName);
+          
+          landscapeUrl = landscapePublicUrl.publicUrl;
+        }
+      }
+
+      // Upload portrait poster if provided
+      if (data.portraitPoster && data.portraitPoster[0]) {
+        const portraitFile = data.portraitPoster[0];
+        const portraitFileName = `portrait-${Date.now()}-${portraitFile.name}`;
+        
+        const { data: portraitUpload, error: portraitError } = await supabase.storage
+          .from('event-images')
+          .upload(portraitFileName, portraitFile);
+
+        if (portraitError) {
+          console.error('Error uploading portrait image:', portraitError);
+          console.warn('Falling back to placeholder for portrait image');
+          // Don't return, just use placeholder
+        } else {
+          const { data: portraitPublicUrl } = supabase.storage
+            .from('event-images')
+            .getPublicUrl(portraitFileName);
+          
+          portraitUrl = portraitPublicUrl.publicUrl;
+        }
+      }
+
       const payload = {
         ...data,
         date: data.date && data.date.trim() !== '' ? data.date : undefined,
+        landscapePoster: landscapeUrl,
+        portraitPoster: portraitUrl,
       };
       const res = await fetch('/api/events/create', {
         method: 'POST',
@@ -172,35 +251,151 @@ export default function CreateEventPage() {
     } catch (error: unknown) {
       console.error('Error creating event:', error);
       alert('Error creating event');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="max-w-xl mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">Create New Event</h1>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {masterError && <p className="text-red-600 text-sm">{masterError}</p>}
-        {loadingMaster && <p className="text-gray-600 text-sm">Loading options…</p>}
+    <div className={`min-h-screen bg-gradient-to-br ${themes[selectedTheme].from} ${themes[selectedTheme].via} ${themes[selectedTheme].to} transition-all duration-500`}>
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-white mb-2">Create New Event</h1>
+          <p className="text-teal-100">Fill in the details to create your event</p>
+        </div>
 
-        <EventNameAndPosters register={register} errors={errors} />
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Column - Event Image/Preview - Hidden on mobile */}
+          <div className="hidden lg:block lg:row-span-1">
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+              <h3 className="text-white text-lg font-semibold mb-4">Event Preview</h3>
+              
+              {/* Portrait Image Preview */}
+              <div className="mb-4">
+                <label className="block text-white/80 text-sm mb-2">Portrait View</label>
+                <div className="aspect-[3/4] bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-xl flex items-center justify-center overflow-hidden">
+                  {createFilePreviewUrl(watch('portraitPoster')) ? (
+                    <img 
+                      src={createFilePreviewUrl(watch('portraitPoster'))!} 
+                      alt="Portrait preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="text-center text-white/60">
+                      <svg className="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <p className="text-sm">Portrait Image</p>
+                      <p className="text-xs opacity-75">1080x1920px</p>
+                    </div>
+                  )}
+                </div>
+              </div>
 
-        <DateTimeSection register={register} errors={errors} />
+              {/* Landscape Image Preview */}
+              <div>
+                <label className="block text-white/80 text-sm mb-2">Landscape View</label>
+                <div className="aspect-video bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-xl flex items-center justify-center overflow-hidden">
+                  {createFilePreviewUrl(watch('landscapePoster')) ? (
+                    <img 
+                      src={createFilePreviewUrl(watch('landscapePoster'))!} 
+                      alt="Landscape preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="text-center text-white/60">
+                      <svg className="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <p className="text-sm">Landscape Image</p>
+                      <p className="text-xs opacity-75">1920x1080px</p>
+                    </div>
+                  )}
+                </div>
+              </div>
 
-        <MasterSelects
-          register={register}
-          errors={errors}
-          eventTypes={eventTypes}
-          ageRatings={ageRatings}
-          languages={languages}
-          categories={categories}
-        />
+              {/* Event Info Preview */}
+              <div className="mt-4 pt-4 border-t border-white/20">
+                <div className="text-white/80 text-sm space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span>Event:</span>
+                    <span className="text-white font-medium">
+                      {watch('eventName') || 'Event Name'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Theme:</span>
+                    <div 
+                      className="flex items-center space-x-2 cursor-pointer hover:bg-white/10 px-2 py-1 rounded-md transition-all"
+                      onClick={handleThemeChange}
+                      title="Click to change theme"
+                    >
+                      <div className={`w-3 h-3 ${themes[selectedTheme].color} rounded-full transition-all duration-300`}></div>
+                      <span className="text-xs">{themes[selectedTheme].name}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <VenueAndDetails register={register} errors={errors} setValue={setValue} />
+          {/* Right Column - Form */}
+          <div className="lg:col-span-2">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              {/* Error/Loading Messages */}
+              {masterError && (
+                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+                  <p className="text-red-200 text-sm">{masterError}</p>
+                </div>
+              )}
+              {loadingMaster && (
+                <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+                  <p className="text-blue-200 text-sm">Loading options…</p>
+                </div>
+              )}
 
-        <TeamSettings register={register} watch={watch} setValue={setValue} errors={errors} />
+              {/* Form Sections */}
+              <div className="bg-white/10 z-10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <EventNameAndPosters register={register} errors={errors} watch={watch} />
+              </div>
 
-        <Button type="submit" className="w-full">Create Event</Button>
-      </form>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <DateTimeSection register={register} errors={errors} />
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <MasterSelects
+                  register={register}
+                  errors={errors}
+                  eventTypes={eventTypes}
+                  ageRatings={ageRatings}
+                  languages={languages}
+                  categories={categories}
+                />
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <VenueAndDetails register={register} errors={errors} setValue={setValue} />
+              </div>
+
+              <TeamSettings register={register} watch={watch} setValue={setValue} errors={errors} />
+
+              {/* Submit Button */}
+              <div className="pt-4">
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="w-full bg-white text-teal-900 hover:bg-gray-100 font-semibold py-4 rounded-xl text-lg shadow-lg transform transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? 'Creating Event...' : 'Create Event'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

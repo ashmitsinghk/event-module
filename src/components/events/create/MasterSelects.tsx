@@ -17,84 +17,107 @@ interface Props {
 }
 
 export function MasterSelects({ register, errors, eventTypes, ageRatings, languages, categories }: Props) {
+  const selectClassName = "w-full p-4 bg-white/5 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all";
+  
   return (
-    <>
-      <select {...register('eventType')} className="w-full p-2 border rounded" defaultValue="">
-        <option value="" disabled>Select Event Type</option>
-        {eventTypes.map(t => (
-          <option key={t.id} value={t.slug}>{t.name}</option>
-        ))}
-      </select>
-      {errors.eventType && <p className="text-red-600 text-sm">{errors.eventType.message}</p>}
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold text-white mb-4">Event Category & Details</h3>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-white/80 text-sm mb-2">Event Type</label>
+          <select {...register('eventType')} className={selectClassName} defaultValue="">
+            <option value="" disabled className="text-gray-500">Select Event Type</option>
+            {eventTypes.map(t => (
+              <option key={t.id} value={t.slug} className="text-gray-900">{t.name}</option>
+            ))}
+          </select>
+          {errors.eventType && <p className="text-red-300 text-sm mt-1">{errors.eventType.message}</p>}
+        </div>
 
-      <select {...register('ageLimit')} className="w-full p-2 border rounded" defaultValue="">
-        <option value="" disabled>Select Age Rating</option>
-        {ageRatings.map(a => (
-          <option key={a.id} value={a.code}>{a.code}{a.name ? ` - ${a.name}` : ''}</option>
-        ))}
-      </select>
-      {errors.ageLimit && <p className="text-red-600 text-sm">{errors.ageLimit.message}</p>}
+        <div>
+          <label className="block text-white/80 text-sm mb-2">Age Rating</label>
+          <select {...register('ageLimit')} className={selectClassName} defaultValue="">
+            <option value="" disabled className="text-gray-500">Select Age Rating</option>
+            {ageRatings.map(a => (
+              <option key={a.id} value={a.code} className="text-gray-900">{a.code}{a.name ? ` - ${a.name}` : ''}</option>
+            ))}
+          </select>
+          {errors.ageLimit && <p className="text-red-300 text-sm mt-1">{errors.ageLimit.message}</p>}
+        </div>
+      </div>
 
-      <select {...register('language')} className="w-full p-2 border rounded" defaultValue="">
-        <option value="" disabled>Select Language</option>
-        {languages.map(l => (
-          <option key={l.id} value={l.slug}>{l.name}</option>
-        ))}
-      </select>
-      {errors.language && <p className="text-red-600 text-sm">{errors.language.message}</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-white/80 text-sm mb-2">Language</label>
+          <select {...register('language')} className={selectClassName} defaultValue="">
+            <option value="" disabled className="text-gray-500">Select Language</option>
+            {languages.map(l => (
+              <option key={l.id} value={l.slug} className="text-gray-900">{l.name}</option>
+            ))}
+          </select>
+          {errors.language && <p className="text-red-300 text-sm mt-1">{errors.language.message}</p>}
+        </div>
 
-      <select {...register('category')} className="w-full p-2 border rounded" defaultValue="">
-        <option value="" disabled>Select Category</option>
-        
-        {/* Group sports categories together */}
-        <optgroup label="Sports">
-          {categories
-            .filter(c => ['cricket', 'hockey', 'boxing', 'football', 'basketball', 'tennis', 'badminton', 'swimming', 'athletics', 'volleyball'].includes(c.slug))
-            .map(c => (
-              <option key={c.id} value={c.slug}>{c.name}</option>
-            ))
-          }
-        </optgroup>
-        
-        {/* Other categories */}
-        <optgroup label="Other Events">
-          {categories
-            .filter(c => !['cricket', 'hockey', 'boxing', 'football', 'basketball', 'tennis', 'badminton', 'swimming', 'athletics', 'volleyball'].includes(c.slug))
-            .map(c => (
-              <option key={c.id} value={c.slug}>{c.name}</option>
-            ))
-          }
-        </optgroup>
-      </select>
-      {errors.category && <p className="text-red-600 text-sm">{errors.category.message}</p>}
+        <div>
+          <label className="block text-white/80 text-sm mb-2">Category</label>
+          <select {...register('category')} className={selectClassName} defaultValue="">
+            <option value="" disabled className="text-gray-500">Select Category</option>
+            
+            {/* Group sports categories together */}
+            <optgroup label="Sports">
+              {categories
+                .filter(c => ['cricket', 'hockey', 'boxing', 'football', 'basketball', 'tennis', 'badminton', 'swimming', 'athletics', 'volleyball'].includes(c.slug))
+                .map(c => (
+                  <option key={c.id} value={c.slug} className="text-gray-900">{c.name}</option>
+                ))
+              }
+            </optgroup>
+            
+            {/* Other categories */}
+            <optgroup label="Other Events">
+              {categories
+                .filter(c => !['cricket', 'hockey', 'boxing', 'football', 'basketball', 'tennis', 'badminton', 'swimming', 'athletics', 'volleyball'].includes(c.slug))
+                .map(c => (
+                  <option key={c.id} value={c.slug} className="text-gray-900">{c.name}</option>
+                ))
+              }
+            </optgroup>
+          </select>
+          {errors.category && <p className="text-red-300 text-sm mt-1">{errors.category.message}</p>}
+        </div>
+      </div>
 
-      <select {...register('campus_slug')} className="w-full p-2 border rounded" defaultValue="">
-        <option value="">Select Campus/Category Page (Optional)</option>
-        <optgroup label="Educational Campuses">
-          <option value="iit-delhi">IIT Delhi</option>
-          <option value="delhi-university">Delhi University</option>
-          <option value="dtu-delhi">DTU Delhi</option>
-          <option value="maharaja-agarsen">Maharaja Agarsen College</option>
-          <option value="aiims-delhi">AIIMS Delhi</option>
-          <option value="nit-delhi">NIT Delhi</option>
-        </optgroup>
-        <optgroup label="Sports Categories">
-          <option value="cricket">Cricket</option>
-          <option value="hockey">Hockey</option>
-          <option value="football">Football</option>
-          <option value="boxing">Boxing</option>
-          <option value="tennis">Tennis</option>
-          <option value="kabbadi">Kabbadi</option>
-        </optgroup>
-        <optgroup label="Artists/Music">
-          <option value="diljit-dosanjh">Diljit Dosanjh</option>
-          <option value="karan-aujla">Karan Aujla</option>
-          <option value="punjabi">Punjabi Music</option>
-          <option value="yo-yo-prateek">Yo YO Prateek</option>
-        </optgroup>
-      </select>
-      {errors.campus_slug && <p className="text-red-600 text-sm">{errors.campus_slug.message}</p>}
-    </>
+      <div>
+        <label className="block text-white/80 text-sm mb-2">Campus/Category (Optional)</label>
+        <select {...register('campus_slug')} className={selectClassName} defaultValue="">
+          <option value="" className="text-gray-500">Select Campus/Category Page (Optional)</option>
+          <optgroup label="Educational Campuses">
+            <option value="iit-delhi" className="text-gray-900">IIT Delhi</option>
+            <option value="delhi-university" className="text-gray-900">Delhi University</option>
+            <option value="dtu-delhi" className="text-gray-900">DTU Delhi</option>
+            <option value="maharaja-agarsen" className="text-gray-900">Maharaja Agarsen College</option>
+            <option value="aiims-delhi" className="text-gray-900">AIIMS Delhi</option>
+            <option value="nit-delhi" className="text-gray-900">NIT Delhi</option>
+          </optgroup>
+          <optgroup label="Sports Categories">
+            <option value="cricket" className="text-gray-900">Cricket</option>
+            <option value="hockey" className="text-gray-900">Hockey</option>
+            <option value="football" className="text-gray-900">Football</option>
+            <option value="boxing" className="text-gray-900">Boxing</option>
+            <option value="tennis" className="text-gray-900">Tennis</option>
+            <option value="kabbadi" className="text-gray-900">Kabbadi</option>
+          </optgroup>
+          <optgroup label="Artists/Music">
+            <option value="diljit-dosanjh" className="text-gray-900">Diljit Dosanjh</option>
+            <option value="karan-aujla" className="text-gray-900">Karan Aujla</option>
+            <option value="punjabi" className="text-gray-900">Punjabi Music</option>
+            <option value="yo-yo-prateek" className="text-gray-900">Yo YO Prateek</option>
+          </optgroup>
+        </select>
+        {errors.campus_slug && <p className="text-red-300 text-sm mt-1">{errors.campus_slug.message}</p>}
+      </div>
+    </div>
   );
 }
 

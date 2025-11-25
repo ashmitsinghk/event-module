@@ -23,9 +23,7 @@ export default function EventGrid({ events, title = 'All Events', seeAllHref = '
     <section aria-labelledby="all-events" className="mb-6 md:mb-8">
       <div className="mb-3 md:mb-4 flex items-center gap-3">
         <h2 id="all-events" className="text-base md:text-lg font-bold">{title}</h2>
-        <button className="text-sm md:text-base font-bold text-sky-600" aria-label="See all events">
-          <Link href={seeAllHref}>{"See all >"}</Link>
-        </button>
+        
       </div>
 
       <div className={`grid ${gridClass} gap-3 md:gap-4`}>
