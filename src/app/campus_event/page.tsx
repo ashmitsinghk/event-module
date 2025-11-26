@@ -79,17 +79,24 @@ export default function HomePage() {
         
         // Fetch all event types
         const [campusEvents, sportsEvents, movieEvents] = await Promise.all([
-          getEventsByTypeClient('campus'),
-          getEventsByTypeClient('sports'),
-          getEventsByTypeClient('movie')
+          getEventsByTypeClient('campus').catch(err => { console.error('Error fetching campus events:', err); return [] }),
+          getEventsByTypeClient('sports').catch(err => { console.error('Error fetching sports events:', err); return [] }),
+          getEventsByTypeClient('movie').catch(err => { console.error('Error fetching movie events:', err); return [] })
         ])
         
         console.log(`Fetched events - Campus: ${campusEvents.length}, Sports: ${sportsEvents.length}, Movies: ${movieEvents.length}`)
         
         // Combine all events
         const allEvents = [...campusEvents, ...sportsEvents, ...movieEvents]
-        const transformedEvents = allEvents.map(transformEventToFrontend)
-        setDbEvents(transformedEvents)
+        console.log('Total combined events:', allEvents.length)
+        
+        if (allEvents.length > 0) {
+          const transformedEvents = allEvents.map(transformEventToFrontend)
+          console.log('Transformed events:', transformedEvents.length)
+          setDbEvents(transformedEvents)
+        } else {
+          console.log('No events found in database, will use fallback events')
+        }
         setHasLoadedFromDb(true)
       } catch (error) {
         console.error('Error fetching events from database:', error)
@@ -130,7 +137,13 @@ export default function HomePage() {
     { id: "e4", category: "Sports", name: "Sports Tournament", price: "₹199", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "sports" },
   ]
 
+  // Debug: Force showing database events status
+  console.log('Events decision - dbEvents length:', dbEvents.length, 'hasLoadedFromDb:', hasLoadedFromDb, 'loading:', loading)
+  
   const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
+  
+  // Debug: Show which events we're actually using
+  console.log('Final events to display:', events.length, 'Type:', dbEvents.length > 0 ? 'Database Events' : 'Fallback Events')
 
   if (isDesktop) {
     const eventsWithHref = events.map(event => ({
@@ -152,6 +165,16 @@ export default function HomePage() {
         <Navbar />
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
+          {/* Debug Information */}
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm">
+            <p><strong>Debug Info:</strong></p>
+            <p>Database Events: {dbEvents.length}</p>
+            <p>Has Loaded: {hasLoadedFromDb.toString()}</p>
+            <p>Loading: {loading.toString()}</p>
+            <p>Using: {dbEvents.length > 0 ? 'Database Events' : 'Fallback Events'}</p>
+            <p>Session: {session ? 'Authenticated' : 'Not authenticated'}</p>
+          </div>
+          
           {/* ✅ Carousel with events from database */}
           <Carousel events={events} banners={banners} />
           {/* Categories */}
@@ -186,16 +209,16 @@ export default function HomePage() {
           {/* Events */}
           {loading ? (
             <div className="mb-6 md:mb-8">
-              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Campus Events</h2>
+              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Events</h2>
               <div className="flex justify-center items-center py-8">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-sky-600"></div>
-                <span className="ml-2 text-sm text-zinc-600">Loading campus events...</span>
+                <span className="ml-2 text-sm text-zinc-600">Loading events...</span>
               </div>
             </div>
           ) : (
             <EventGrid
               events={events.map((e) => ({ ...e, href: `/events/${e.id}` }))}
-              title="All Campus Events"
+              title="All Events"
               seeAllHref="/all-campus"
               gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
             />
