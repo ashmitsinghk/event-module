@@ -113,16 +113,8 @@ export default function HomePage() {
     { id: "c4", title: "Samay Raina", img: "/samay.svg" },
   ]
 
-  const fallbackEvents: Event[] = [
-    { id: "e1", category: "Campus", name: "Event name", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
-    { id: "e2", category: "Events", name: "Event name", price: "₹1099", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "events" },
-    { id: "e3", category: "Movies", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "13+", eventType: "movies" },
-    { id: "e4", category: "Sports", name: "Event name", price: "₹1099", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "sports" },
-  ]
-
-  const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
   if (isDesktop) {
-    const eventsWithHref = events.map(event => ({
+    const eventsWithHref = dbEvents.map(event => ({
       ...event,
       href: `/events/${event.id}`
     }))
@@ -143,7 +135,7 @@ export default function HomePage() {
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
           {/* Banner carousel with events from database */}
-          <Carousel events={events} banners={banners} />
+          <Carousel events={dbEvents} banners={banners} />
 
           {/* Categories */}
           <Categories
@@ -169,13 +161,21 @@ export default function HomePage() {
                 <span className="ml-2 text-sm text-zinc-600">Loading events...</span>
               </div>
             </div>
-          ) : (
+          ) : dbEvents.length > 0 ? (
             <EventGrid
-              events={events}
+              events={dbEvents}
               title="All Events"
               seeAllHref="/Eventspage/allevents"
               gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
             />
+          ) : (
+            <div className="mb-6 md:mb-8">
+              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Events</h2>
+              <div className="text-center py-8">
+                <p className="text-zinc-600 mb-2">No events available</p>
+                <p className="text-sm text-zinc-500">Check back later for new events!</p>
+              </div>
+            </div>
           )}
         </main>
       </div>

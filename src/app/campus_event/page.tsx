@@ -74,32 +74,40 @@ export default function HomePage() {
       if (hasLoadedFromDb) return
       
       try {
-        console.log('Fetching all events from database...')
+        console.log('🔍 CAMPUS EVENT PAGE: Starting to fetch all events from database...')
+        console.log('🔍 CAMPUS EVENT PAGE: isDesktop =', isDesktop)
+        console.log('🔍 CAMPUS EVENT PAGE: User Agent =', navigator.userAgent)
+        console.log('🔍 CAMPUS EVENT PAGE: Timestamp =', new Date().toISOString())
         setLoading(true)
         
-        // Fetch all event types
+        // Fetch all event types with detailed logging
+        console.log('🔍 CAMPUS EVENT PAGE: Making Promise.all call for campus, sports, movie events...')
+        const startTime = Date.now()
+        
         const [campusEvents, sportsEvents, movieEvents] = await Promise.all([
-          getEventsByTypeClient('campus').catch(err => { console.error('Error fetching campus events:', err); return [] }),
-          getEventsByTypeClient('sports').catch(err => { console.error('Error fetching sports events:', err); return [] }),
-          getEventsByTypeClient('movie').catch(err => { console.error('Error fetching movie events:', err); return [] })
+          getEventsByTypeClient('campus_event').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching campus events:', err); return [] }),
+          getEventsByTypeClient('sports').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching sports events:', err); return [] }),
+          getEventsByTypeClient('movie').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching movie events:', err); return [] })
         ])
         
-        console.log(`Fetched events - Campus: ${campusEvents.length}, Sports: ${sportsEvents.length}, Movies: ${movieEvents.length}`)
+        const endTime = Date.now()
+        console.log(`🔍 CAMPUS EVENT PAGE: Promise.all completed in ${endTime - startTime}ms`)
+        console.log(`🔍 CAMPUS EVENT PAGE: Fetched events - Campus: ${campusEvents.length}, Sports: ${sportsEvents.length}, Movies: ${movieEvents.length}`)
         
         // Combine all events
         const allEvents = [...campusEvents, ...sportsEvents, ...movieEvents]
-        console.log('Total combined events:', allEvents.length)
+        console.log('🔍 CAMPUS EVENT PAGE: Total events combined:', allEvents.length)
         
         if (allEvents.length > 0) {
           const transformedEvents = allEvents.map(transformEventToFrontend)
-          console.log('Transformed events:', transformedEvents.length)
+          console.log('🔍 CAMPUS EVENT PAGE: Transformed events:', transformedEvents.length)
           setDbEvents(transformedEvents)
         } else {
-          console.log('No events found in database, will use fallback events')
+          console.log('🔍 CAMPUS EVENT PAGE: No events found in database, will use fallback events')
         }
         setHasLoadedFromDb(true)
       } catch (error) {
-        console.error('Error fetching events from database:', error)
+        console.error('🚨 CAMPUS EVENT PAGE: Error fetching events from database:', error)
       } finally {
         setLoading(false)
       }
@@ -108,7 +116,7 @@ export default function HomePage() {
     if (session) {
       fetchAllEvents()
     }
-  }, [session, hasLoadedFromDb])
+  }, [session, hasLoadedFromDb, isDesktop])
 
   if (status === "loading") {
     return (
@@ -138,18 +146,19 @@ export default function HomePage() {
   ]
 
   // Debug: Force showing database events status
-  console.log('Events decision - dbEvents length:', dbEvents.length, 'hasLoadedFromDb:', hasLoadedFromDb, 'loading:', loading)
+  console.log('🔍 CAMPUS EVENT PAGE: Events decision - dbEvents length:', dbEvents.length, 'hasLoadedFromDb:', hasLoadedFromDb, 'loading:', loading)
   
   const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
   
   // Debug: Show which events we're actually using
-  console.log('Final events to display:', events.length, 'Type:', dbEvents.length > 0 ? 'Database Events' : 'Fallback Events')
+  console.log('🔍 CAMPUS EVENT PAGE: Final events to display:', events.length, 'Type:', dbEvents.length > 0 ? 'Database Events' : 'Fallback Events')
 
   if (isDesktop) {
     const eventsWithHref = events.map(event => ({
       ...event,
       href: `/events/${event.id}`
     }))
+    console.log('🔍 CAMPUS EVENT PAGE: Desktop events:', events);
     
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
@@ -176,7 +185,7 @@ export default function HomePage() {
           </div>
           
           {/* ✅ Carousel with events from database */}
-          <Carousel events={events} banners={banners} />
+          <Carousel events={dbEvents} banners={banners} />
           {/* Categories */}
           <Categories
             categories={eventCategories.map((c) => ({
@@ -186,7 +195,7 @@ export default function HomePage() {
               href: `/all-campus/`,
             }))}
             title="Campuses"
-            categoryType="campus"
+            categoryType="campus_event"
           />
 
           {/* Filter Buttons */}

@@ -12,6 +12,7 @@ import Navbar from "../../components/home/navbar"
 import DesktopNavbar from "../../components/home/desktop-navbar"
 import DesktopMainLayout from "../../components/home/desktop-main-layout"
 import { useDesktop } from "../../hooks/useDesktop"
+import { getEventsClient, transformEventToFrontend } from '@/lib/events-client'
 const inter = Inter({ subsets: ["latin"] })
 
 type Banner = { id: string; title: string; img: string; alt: string; description?: string }
@@ -34,6 +35,10 @@ export default function HomePage() {
   const router = useRouter()
   const isDesktop = useDesktop()
 
+  // Events state for mobile
+  const [events, setEvents] = useState<Event[]>([])
+  const [eventsLoading, setEventsLoading] = useState(true)
+
   // Carousel state - ALL HOOKS MUST BE CALLED BEFORE ANY RETURNS
   const [index, setIndex] = useState(0)
   const sliderRef = useRef<HTMLDivElement>(null)
@@ -44,6 +49,28 @@ export default function HomePage() {
     { id: "b1", title: "Discover Amazing Events", img: "/Banner.svg", alt: "Event banner", description: "Find the best events, movies, and sports activities near you" },
     { id: "b2", title: "New Experiences Await", img: "/Banner.svg", alt: "Fresh events banner", description: "Join exciting events and create memorable moments" },
   ]
+
+  // Fetch events from Supabase for mobile
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        setEventsLoading(true)
+        const allEvents = await getEventsClient()
+        const transformedEvents = allEvents.map(transformEventToFrontend)
+        setEvents(transformedEvents)
+      } catch (error) {
+        console.error('Error fetching events for mobile:', error)
+        setEvents([]) // Set empty array on error
+      } finally {
+        setEventsLoading(false)
+      }
+    }
+
+    // Only fetch events for mobile view
+    if (!isDesktop) {
+      fetchEvents()
+    }
+  }, [isDesktop])
 
   // Redirect to sign in if not authenticated
   useEffect(() => {
@@ -126,17 +153,6 @@ export default function HomePage() {
     { id: "c2", title: "Events", img: "/watermelon.svg" },
     { id: "c3", title: "Movies", img: "/lemon.svg" },
     { id: "c4", title: "Sports", img: "/wood.svg" },
-  ]
-
-  const events: Event[] = [
-    { id: "e1", category: "Concert", name: "Travis Scott – Circus Maximus Tour delhi", price: "FREE", img: "/Travis Scott – Circus Maximus Tour delhi potrait.avif", language: "English", ageLimit: "18+", eventType: "events" },
-    { id: "e2", category: "Movies", name: "GO GOA GONE 2", price: "FREE", img: "/GO GOA GONE 2 POTRAIT.jpg", language: "Hindi", ageLimit: "13+", eventType: "movies" },
-    { id: "e3", category: "Event", name: "Zero to One", price: "FREE", img: "/zerotoone.svg", language: "English", ageLimit: "All", eventType: "events" },
-    { id: "e4", category: "Fair", name: "iHGF Delhi Fair Autumn Edition", price: "FREE", img: "/IHGF potrait.jpg", language: "English", ageLimit: "All", eventType: "events" },
-    { id: "e5", category: "Sports", name: "East Bengal FC vs Real Kashmir FC", price: "FREE", img: "/East Bengal FC vs Real Kashmir FC potrait.jpg", language: "English", ageLimit: "All", eventType: "sports" },
-    { id: "e6", category: "Events", name: "Udgaar 2025 – Youth Cultural Festival", price: "FREE", img: "/Udgaar 2025.jpg", language: "Hindi", ageLimit: "All", eventType: "events" },
-    { id: "e7", category: "Movies", name: "Kantara: A Legend Chapter 1", price: "FREE", img: "/Kantara.jpg", language: "Kannada", ageLimit: "13+", eventType: "movies" },
-    { id: "e8", category: "Concert", name: "Karan Aujla India Tour", price: "FREE", img: "/flyer.svg", language: "Punjabi", ageLimit: "18+", eventType: "events" },
   ]
 
   // Prepare categories and events with hrefs
@@ -234,12 +250,30 @@ export default function HomePage() {
           />
 
           {/* All Events */}
-          <EventGrid
-            events={eventsWithHref}
-            title="All Events"
-            seeAllHref="/home"
-            gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-          />
+          {eventsLoading ? (
+            <div className="mb-6 md:mb-8">
+              <h2 className="mb-3 md:mb-4 text-lg md:text-xl font-semibold text-zinc-900">All Events</h2>
+              <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-sky-600"></div>
+                <span className="ml-2 text-sm text-zinc-600">Loading events...</span>
+              </div>
+            </div>
+          ) : events.length > 0 ? (
+            <EventGrid
+              events={eventsWithHref}
+              title="All Events"
+              seeAllHref="/home"
+              gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+            />
+          ) : (
+            <div className="mb-6 md:mb-8">
+              <h2 className="mb-3 md:mb-4 text-lg md:text-xl font-semibold text-zinc-900">All Events</h2>
+              <div className="text-center py-8">
+                <p className="text-zinc-600 mb-2">No events available</p>
+                <p className="text-sm text-zinc-500">Check back later for new events!</p>
+              </div>
+            </div>
+          )}
         </main>
       </div>
 
