@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react'
 import DesktopEventHero from './desktop-event-hero'
 import DesktopCategoryTabs from './desktop-category-tabs'
 import DesktopNearYou from './desktop-near-you'
@@ -83,7 +83,7 @@ type Props = {
 
 export default function DesktopMainLayout({ events: propEvents, showArtistNearYou = true }: Props) {
   const pathname = usePathname(); // Get the current pathname
-  const pathSegment = pathname.split('/')[1] || 'home';
+  const pathSegment = pathname?.split('/')[1] || 'home';
   // Map pathname to category ID - 'home' route should map to 'all' category
   const initialCategory = pathSegment === 'home' ? 'all' : pathSegment;
   const [selectedCategory, setSelectedCategory] = useState(initialCategory); // Initialize with URL segment
@@ -91,9 +91,31 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
   const [events, setEvents] = useState<Event[]>([])
   const [featuredEvents, setFeaturedEvents] = useState<FeaturedEvent[]>([])
   const [loading, setLoading] = useState(true)
+  const [hasFetched, setHasFetched] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+
+  // Handle mounting state
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  // Scroll to desired position on component mount
+  useLayoutEffect(() => {
+    if (!isMounted || !pathname) return; // Wait for mounting and pathname
+    
+    if (pathname === "/home") return; // skip scroll on home page
+
+    window.scrollTo({
+      top: 150,
+      behavior: "instant"
+    });
+  }, [isMounted, pathname]);
+    
 
   // Fetch events from Supabase - only run once on mount
   useEffect(() => {
+    if (hasFetched) return; // Prevent multiple fetches
+    
     const fetchEvents = async () => {
       try {
         console.log('Fetching events from Supabase...')
@@ -109,6 +131,7 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
         const transformedEvents = allEvents.map(transformEventToFrontend)
         setEvents(transformedEvents)
         setFeaturedEvents(featured)
+        setHasFetched(true)
       } catch (error) {
         console.error('Error fetching events:', error)
         // Only fallback to prop events if database fetch fails completely
@@ -116,13 +139,14 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
           console.log('Falling back to prop events due to database error')
           setEvents(propEvents)
         }
+        setHasFetched(true)
       } finally {
         setLoading(false)
       }
     }
 
     fetchEvents()
-  }, [propEvents]) // Include propEvents in dependency array
+  }, []) // Empty dependency array - only run once on mount
 
   // Category tabs data
   const categoryTabs = [

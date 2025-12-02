@@ -49,6 +49,18 @@ function createFilePreviewUrl(fileList: FileList | null | undefined): string | n
   }
 }
 
+// Helper function to get preview URL from watched form data
+function getPreviewUrl(watchedFiles: FileList | null | undefined): string | null {
+  console.log('🔍 getPreviewUrl called with:', watchedFiles);
+  if (!watchedFiles || watchedFiles.length === 0) {
+    console.log('❌ No files or empty FileList');
+    return null;
+  }
+  const url = createFilePreviewUrl(watchedFiles);
+  console.log('📸 Generated preview URL:', url ? 'URL created' : 'Failed to create URL');
+  return url;
+}
+
 export default function CreateEventPage() {
   const [eventTypes, setEventTypes] = useState<Array<{ id: string; name: string; slug: string }>>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string; slug: string }>>([]);
@@ -58,6 +70,14 @@ export default function CreateEventPage() {
   const [masterError, setMasterError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState(0);
+  
+  // Add state for preview URLs as fallback
+  const [portraitPreview, setPortraitPreview] = useState<string | null>(null);
+  const [landscapePreview, setLandscapePreview] = useState<string | null>(null);
+  
+  // Add state to store actual file data
+  const [portraitFile, setPortraitFile] = useState<File | null>(null);
+  const [landscapeFile, setLandscapeFile] = useState<File | null>(null);
 
   // Theme options that cycle through colors
   const themes = [
@@ -87,6 +107,14 @@ export default function CreateEventPage() {
     setValue,
     watch,
   } = form;
+
+  // Clean up URLs on unmount
+  useEffect(() => {
+    return () => {
+      if (portraitPreview) URL.revokeObjectURL(portraitPreview);
+      if (landscapePreview) URL.revokeObjectURL(landscapePreview);
+    };
+  }, [portraitPreview, landscapePreview]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -180,14 +208,30 @@ export default function CreateEventPage() {
   }, [setValue]);
 
   const onSubmit = async (data: EventFormData) => {
+    console.log('📝 Form submission started with data:', data);
+    console.log('🖼️ Landscape poster files:', data.landscapePoster);
+    console.log('🖼️ Portrait poster files:', data.portraitPoster);
+    console.log('🖼️ Stored landscape file:', landscapeFile);
+    console.log('🖼️ Stored portrait file:', portraitFile);
+    
     setIsSubmitting(true);
     try {
       let landscapeUrl = '/placeholder-landscape.jpg';
       let portraitUrl = '/placeholder-portrait.jpg';
 
+      // Test storage bucket access
+      console.log('🔍 Testing Supabase storage access...');
+      const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
+      if (bucketsError) {
+        console.error('❌ Cannot access storage buckets:', bucketsError);
+      } else {
+        console.log('✅ Storage buckets accessible:', buckets.map(b => b.name));
+      }
+
       // Upload landscape poster if provided
-      if (data.landscapePoster && data.landscapePoster[0]) {
-        const landscapeFile = data.landscapePoster[0];
+      console.log('🔍 Checking landscape poster...', data.landscapePoster, 'Stored file:', landscapeFile);
+      if (landscapeFile) {
+        console.log('📤 Uploading landscape file:', landscapeFile.name, landscapeFile.size, 'bytes');
         const landscapeFileName = `landscape-${Date.now()}-${landscapeFile.name}`;
         
         const { data: landscapeUpload, error: landscapeError } = await supabase.storage
@@ -195,21 +239,26 @@ export default function CreateEventPage() {
           .upload(landscapeFileName, landscapeFile);
 
         if (landscapeError) {
-          console.error('Error uploading landscape image:', landscapeError);
-          console.warn('Falling back to placeholder for landscape image');
+          console.error('❌ Error uploading landscape image:', landscapeError);
+          console.warn('⚠️ Falling back to placeholder for landscape image');
           // Don't return, just use placeholder
         } else {
+          console.log('✅ Landscape upload successful:', landscapeUpload);
           const { data: landscapePublicUrl } = supabase.storage
             .from('event-images')
             .getPublicUrl(landscapeFileName);
           
           landscapeUrl = landscapePublicUrl.publicUrl;
+          console.log('🔗 Landscape URL:', landscapeUrl);
         }
+      } else {
+        console.log('ℹ️ No landscape poster provided, using placeholder');
       }
 
       // Upload portrait poster if provided
-      if (data.portraitPoster && data.portraitPoster[0]) {
-        const portraitFile = data.portraitPoster[0];
+      console.log('🔍 Checking portrait poster...', data.portraitPoster, 'Stored file:', portraitFile);
+      if (portraitFile) {
+        console.log('📤 Uploading portrait file:', portraitFile.name, portraitFile.size, 'bytes');
         const portraitFileName = `portrait-${Date.now()}-${portraitFile.name}`;
         
         const { data: portraitUpload, error: portraitError } = await supabase.storage
@@ -217,16 +266,20 @@ export default function CreateEventPage() {
           .upload(portraitFileName, portraitFile);
 
         if (portraitError) {
-          console.error('Error uploading portrait image:', portraitError);
-          console.warn('Falling back to placeholder for portrait image');
+          console.error('❌ Error uploading portrait image:', portraitError);
+          console.warn('⚠️ Falling back to placeholder for portrait image');
           // Don't return, just use placeholder
         } else {
+          console.log('✅ Portrait upload successful:', portraitUpload);
           const { data: portraitPublicUrl } = supabase.storage
             .from('event-images')
             .getPublicUrl(portraitFileName);
           
           portraitUrl = portraitPublicUrl.publicUrl;
+          console.log('🔗 Portrait URL:', portraitUrl);
         }
+      } else {
+        console.log('ℹ️ No portrait poster provided, using placeholder');
       }
 
       const payload = {
@@ -235,12 +288,15 @@ export default function CreateEventPage() {
         landscapePoster: landscapeUrl,
         portraitPoster: portraitUrl,
       };
+      console.log('📋 Final payload being sent to API:', payload);
+      
       const res = await fetch('/api/events/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
       const result = await res.json();
+      console.log('📨 API response:', result);
       if (res.ok) {
         alert('Event created!');
         // Refresh the page or redirect to events list to show the new event from database
@@ -276,9 +332,9 @@ export default function CreateEventPage() {
               <div className="mb-4">
                 <label className="block text-white/80 text-sm mb-2">Portrait View</label>
                 <div className="aspect-[3/4] bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-xl flex items-center justify-center overflow-hidden">
-                  {createFilePreviewUrl(watch('portraitPoster')) ? (
+                  {(portraitPreview || getPreviewUrl(watch('portraitPoster'))) ? (
                     <img 
-                      src={createFilePreviewUrl(watch('portraitPoster'))!} 
+                      src={portraitPreview || getPreviewUrl(watch('portraitPoster'))!} 
                       alt="Portrait preview"
                       className="w-full h-full object-cover"
                     />
@@ -298,9 +354,9 @@ export default function CreateEventPage() {
               <div>
                 <label className="block text-white/80 text-sm mb-2">Landscape View</label>
                 <div className="aspect-video bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-xl flex items-center justify-center overflow-hidden">
-                  {createFilePreviewUrl(watch('landscapePoster')) ? (
+                  {(landscapePreview || getPreviewUrl(watch('landscapePoster'))) ? (
                     <img 
-                      src={createFilePreviewUrl(watch('landscapePoster'))!} 
+                      src={landscapePreview || getPreviewUrl(watch('landscapePoster'))!} 
                       alt="Landscape preview"
                       className="w-full h-full object-cover"
                     />
@@ -358,7 +414,49 @@ export default function CreateEventPage() {
 
               {/* Form Sections */}
               <div className="bg-white/10 z-10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
-                <EventNameAndPosters register={register} errors={errors} watch={watch} />
+                <EventNameAndPosters 
+                  register={register} 
+                  errors={errors} 
+                  watch={watch} 
+                  setValue={setValue}
+                  onFileChange={(field, files) => {
+                    console.log(`🔄 Main page notified of file change: ${field}`, files);
+                    if (field === 'portraitPoster') {
+                      // Clean up previous URL
+                      if (portraitPreview) {
+                        URL.revokeObjectURL(portraitPreview);
+                      }
+                      if (files && files.length > 0) {
+                        const file = files[0];
+                        const url = createFilePreviewUrl(files);
+                        setPortraitPreview(url);
+                        setPortraitFile(file); // Store the actual file
+                        setValue('portraitPoster', files); // Ensure React Hook Form gets the files
+                      } else {
+                        setPortraitPreview(null);
+                        setPortraitFile(null);
+                        setValue('portraitPoster', null);
+                      }
+                    }
+                    if (field === 'landscapePoster') {
+                      // Clean up previous URL
+                      if (landscapePreview) {
+                        URL.revokeObjectURL(landscapePreview);
+                      }
+                      if (files && files.length > 0) {
+                        const file = files[0];
+                        const url = createFilePreviewUrl(files);
+                        setLandscapePreview(url);
+                        setLandscapeFile(file); // Store the actual file
+                        setValue('landscapePoster', files); // Ensure React Hook Form gets the files
+                      } else {
+                        setLandscapePreview(null);
+                        setLandscapeFile(null);
+                        setValue('landscapePoster', null);
+                      }
+                    }
+                  }}
+                />
               </div>
 
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">

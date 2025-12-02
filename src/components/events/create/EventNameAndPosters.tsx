@@ -8,9 +8,11 @@ import { EventFormData } from '@/types/schema';
 
 type Props = FormSectionBaseProps & {
   watch?: UseFormWatch<EventFormData>;
+  setValue?: (name: keyof EventFormData, value: EventFormData[keyof EventFormData]) => void;
+  onFileChange?: (field: 'portraitPoster' | 'landscapePoster', files: FileList | null) => void;
 };
 
-export function EventNameAndPosters({ register, errors, watch }: Props) {
+export function EventNameAndPosters({ register, errors, watch, setValue, onFileChange }: Props) {
   const [previewModal, setPreviewModal] = useState<{ type: 'landscape' | 'portrait' | null; file: File | null }>({ type: null, file: null });
   const [hasLandscapeFile, setHasLandscapeFile] = useState(false);
   const [hasPortraitFile, setHasPortraitFile] = useState(false);
@@ -80,6 +82,18 @@ export function EventNameAndPosters({ register, errors, watch }: Props) {
               type="file"
               accept="image/*"
               {...register('landscapePoster')}
+              onChange={(e) => {
+                console.log('📸 Desktop landscape file changed:', e.target.files);
+                // Call React Hook Form's onChange first
+                const registerProps = register('landscapePoster');
+                if (registerProps.onChange) {
+                  registerProps.onChange(e);
+                }
+                // Then notify parent component
+                if (onFileChange) {
+                  onFileChange('landscapePoster', e.target.files);
+                }
+              }}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <div className="w-full p-4 bg-white/5 border border-white/20 rounded-lg border-dashed text-center hover:bg-white/10 transition-all">
@@ -107,6 +121,18 @@ export function EventNameAndPosters({ register, errors, watch }: Props) {
               type="file"
               accept="image/*"
               {...register('portraitPoster')}
+              onChange={(e) => {
+                console.log('📸 Desktop portrait file changed:', e.target.files);
+                // Call React Hook Form's onChange first
+                const registerProps = register('portraitPoster');
+                if (registerProps.onChange) {
+                  registerProps.onChange(e);
+                }
+                // Then notify parent component
+                if (onFileChange) {
+                  onFileChange('portraitPoster', e.target.files);
+                }
+              }}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <div className="w-full p-4 bg-white/5 border border-white/20 rounded-lg border-dashed text-center hover:bg-white/10 transition-all">
@@ -145,10 +171,9 @@ export function EventNameAndPosters({ register, errors, watch }: Props) {
                     await registerProps.onChange(e);
                   }
                   
-                  // Also manually set the value in React Hook Form
-                  if (hasFiles && e.target.files) {
-                    console.log('🔄 Syncing mobile landscape with React Hook Form');
-                    // The register should handle this, but let's be explicit
+                  // Notify parent component for preview
+                  if (onFileChange) {
+                    onFileChange('landscapePoster', e.target.files);
                   }
                 }}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
@@ -192,10 +217,9 @@ export function EventNameAndPosters({ register, errors, watch }: Props) {
                     await registerProps.onChange(e);
                   }
                   
-                  // Also manually set the value in React Hook Form
-                  if (hasFiles && e.target.files) {
-                    console.log('🔄 Syncing mobile portrait with React Hook Form');
-                    // The register should handle this, but let's be explicit
+                  // Notify parent component for preview
+                  if (onFileChange) {
+                    onFileChange('portraitPoster', e.target.files);
                   }
                 }}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"

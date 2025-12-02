@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Image from "next/image";
-
+import Link from "next/link";
 
 interface NavbarProps {
   onSearch?: (query: string) => void;
@@ -43,26 +43,7 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
       {/* Location and Logo */}
       <div className="flex items-center justify-between mb-4 md:mb-6">
         <div className="relative">
-          <div 
-            className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
-            onClick={() => setShowCityDropdown(!showCityDropdown)}
-          >
-            <LocationIcon />
-            <div>
-              <div className="flex items-center gap-1">
-                <p className="text-sm font-bold text-zinc-900">{selectedCity}</p>
-                <svg 
-                  className={`w-4 h-4 text-zinc-600 transition-transform ${showCityDropdown ? 'rotate-180' : ''}`}
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-              {/* <p className="text-xs text-zinc-500">Hello {session?.user?.name || "Guest"}</p> */}
-            </div>
-          </div>
+          <Image src="/Asset4.svg" alt="Location" width={48} height={24} />
 
           {/* City Dropdown */}
           {showCityDropdown && (
@@ -99,7 +80,9 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
         </div>
 
         <div className="flex items-center gap-32 sm:gap-16 md:gap-24 lg:gap-36">
+         <Link href="/home" className="flex items-center">
           <span className="text-lg md:text-xl font-bold"><Image src="/logo.svg" alt="Logo" width={25} height={25} /></span>
+          </Link>
           <div 
             className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-zinc-300 flex items-center justify-center overflow-hidden cursor-pointer hover:bg-zinc-400 transition-colors"
             onClick={() => window.location.href = "/profile"}
