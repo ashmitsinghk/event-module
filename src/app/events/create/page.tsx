@@ -56,6 +56,14 @@ function getPreviewUrl(watchedFiles: FileList | null | undefined): string | null
     console.log('❌ No files or empty FileList');
     return null;
   }
+  
+  // Additional check to ensure we have a valid File object
+  const file = watchedFiles[0];
+  if (!file || !(file instanceof File)) {
+    console.log('❌ Invalid file object in FileList');
+    return null;
+  }
+  
   const url = createFilePreviewUrl(watchedFiles);
   console.log('📸 Generated preview URL:', url ? 'URL created' : 'Failed to create URL');
   return url;
@@ -332,9 +340,9 @@ export default function CreateEventPage() {
               <div className="mb-4">
                 <label className="block text-white/80 text-sm mb-2">Portrait View</label>
                 <div className="aspect-[3/4] bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-xl flex items-center justify-center overflow-hidden">
-                  {(portraitPreview || getPreviewUrl(watch('portraitPoster'))) ? (
+                  {portraitPreview ? (
                     <img 
-                      src={portraitPreview || getPreviewUrl(watch('portraitPoster'))!} 
+                      src={portraitPreview} 
                       alt="Portrait preview"
                       className="w-full h-full object-cover"
                     />
@@ -354,9 +362,9 @@ export default function CreateEventPage() {
               <div>
                 <label className="block text-white/80 text-sm mb-2">Landscape View</label>
                 <div className="aspect-video bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-xl flex items-center justify-center overflow-hidden">
-                  {(landscapePreview || getPreviewUrl(watch('landscapePoster'))) ? (
+                  {landscapePreview ? (
                     <img 
-                      src={landscapePreview || getPreviewUrl(watch('landscapePoster'))!} 
+                      src={landscapePreview} 
                       alt="Landscape preview"
                       className="w-full h-full object-cover"
                     />
@@ -463,7 +471,7 @@ export default function CreateEventPage() {
                 <DateTimeSection register={register} errors={errors} />
               </div>
 
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+              <div className="bg-white/10  rounded-xl p-6 border border-white/20">
                 <MasterSelects
                   register={register}
                   errors={errors}

@@ -26,7 +26,7 @@ export function MasterSelects({ register, errors, eventTypes, ageRatings, langua
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-white/80 text-sm mb-2">Event Type</label>
-          <select {...register('eventType')} className={selectClassName} defaultValue="">
+          <select {...register('eventType', { required: 'Please select an event type' })} className={selectClassName} defaultValue="">
             <option value="" disabled className="text-gray-500">Select Event Type</option>
             {eventTypes.map(t => (
               <option key={t.id} value={t.slug} className="text-gray-900">{t.name}</option>
@@ -53,7 +53,7 @@ export function MasterSelects({ register, errors, eventTypes, ageRatings, langua
           <select {...register('language')} className={selectClassName} defaultValue="">
             <option value="" disabled className="text-gray-500">Select Language</option>
             {languages.map(l => (
-              <option key={l.id} value={l.slug} className="text-gray-900">{l.name}</option>
+              <option key={l.id} value={l.slug} className=" text-sm mb-2 text-gray-900">{l.name}</option>
             ))}
           </select>
           {errors.language && <p className="text-red-300 text-sm mt-1">{errors.language.message}</p>}

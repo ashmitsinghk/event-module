@@ -16,6 +16,10 @@ export function EventNameAndPosters({ register, errors, watch, setValue, onFileC
   const [previewModal, setPreviewModal] = useState<{ type: 'landscape' | 'portrait' | null; file: File | null }>({ type: null, file: null });
   const [hasLandscapeFile, setHasLandscapeFile] = useState(false);
   const [hasPortraitFile, setHasPortraitFile] = useState(false);
+  
+  // Store files locally for mobile preview
+  const [localLandscapeFile, setLocalLandscapeFile] = useState<File | null>(null);
+  const [localPortraitFile, setLocalPortraitFile] = useState<File | null>(null);
 
   const createPreviewUrl = (fileList: FileList | null | undefined): string | null => {
     if (!fileList || fileList.length === 0) return null;
@@ -32,23 +36,18 @@ export function EventNameAndPosters({ register, errors, watch, setValue, onFileC
   const handlePreview = (type: 'landscape' | 'portrait') => {
     console.log('🔍 handlePreview called with type:', type);
     
-    // Use the same logic as desktop preview - check React Hook Form's watch
-    const fieldName = type === 'landscape' ? 'landscapePoster' : 'portraitPoster';
-    const watchedFiles = watch ? watch(fieldName as 'landscapePoster' | 'portraitPoster') : null;
+    // Use local file state for mobile preview (more reliable than React Hook Form watch)
+    const file = type === 'landscape' ? localLandscapeFile : localPortraitFile;
     
-    console.log('🎣 Checking watch for', fieldName, ':', watchedFiles);
+    console.log('📁 Checking local file state for', type, ':', file ? file.name : 'no file');
     
-    if (watchedFiles && watchedFiles.length > 0) {
-      const file = watchedFiles[0];
-      if (file instanceof File) {
-        console.log('✅ Found file via watch:', file.name, file.size);
-        setPreviewModal({ type, file });
-        return;
-      }
+    if (file && file instanceof File) {
+      console.log('✅ Found file in local state:', file.name, file.size);
+      setPreviewModal({ type, file });
+    } else {
+      console.log('❌ No file found in local state');
+      alert(`Please upload a ${type} image first.`);
     }
-    
-    console.log('❌ No file found in React Hook Form watch');
-    alert(`Please upload a ${type} image first.`);
   };
 
 
@@ -160,15 +159,18 @@ export function EventNameAndPosters({ register, errors, watch, setValue, onFileC
                 type="file"
                 accept="image/*"
                 {...register('landscapePoster')}
-                onChange={async (e) => {
+                onChange={(e) => {
                   const hasFiles = Boolean(e.target.files && e.target.files.length > 0);
-                  console.log('📸 Mobile landscape file changed:', hasFiles ? e.target.files![0].name : 'no file');
-                  setHasLandscapeFile(hasFiles);
+                  const file = hasFiles ? e.target.files![0] : null;
+                  console.log('📸 Mobile landscape file changed:', hasFiles ? file!.name : 'no file');
                   
-                  // Manually trigger React Hook Form's onChange
+                  setHasLandscapeFile(hasFiles);
+                  setLocalLandscapeFile(file); // Store for local preview
+                  
+                  // Call React Hook Form's onChange first
                   const registerProps = register('landscapePoster');
                   if (registerProps.onChange) {
-                    await registerProps.onChange(e);
+                    registerProps.onChange(e);
                   }
                   
                   // Notify parent component for preview
@@ -206,15 +208,18 @@ export function EventNameAndPosters({ register, errors, watch, setValue, onFileC
                 type="file"
                 accept="image/*"
                 {...register('portraitPoster')}
-                onChange={async (e) => {
+                onChange={(e) => {
                   const hasFiles = Boolean(e.target.files && e.target.files.length > 0);
-                  console.log('📸 Mobile portrait file changed:', hasFiles ? e.target.files![0].name : 'no file');
-                  setHasPortraitFile(hasFiles);
+                  const file = hasFiles ? e.target.files![0] : null;
+                  console.log('📸 Mobile portrait file changed:', hasFiles ? file!.name : 'no file');
                   
-                  // Manually trigger React Hook Form's onChange
+                  setHasPortraitFile(hasFiles);
+                  setLocalPortraitFile(file); // Store for local preview
+                  
+                  // Call React Hook Form's onChange first
                   const registerProps = register('portraitPoster');
                   if (registerProps.onChange) {
-                    await registerProps.onChange(e);
+                    registerProps.onChange(e);
                   }
                   
                   // Notify parent component for preview
