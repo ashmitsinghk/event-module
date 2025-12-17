@@ -17,11 +17,14 @@ export function TeamSettings({ register, watch, setValue, errors }: TeamSettings
   
   // Debug logging
   console.log('TeamSettings - eventType:', eventType, 'isTeamEvent:', isTeamEvent);
+  console.log('Available event types for comparison:', eventType);
   
-  // Only show team settings for campus events
-  const isCampusEvent = eventType === 'campus-event' || eventType === 'campus_event' || eventType === 'Campus Event';
+  // Show team settings for any event type that's selected (more flexible approach)
+  // You can modify this condition based on your specific needs
+  const shouldShowTeamSettings = Boolean(eventType && eventType.trim() !== '');
 
-  if (!isCampusEvent) {
+  if (!shouldShowTeamSettings) {
+    console.log('TeamSettings hidden - no eventType selected');
     return null;
   }
 

@@ -85,9 +85,9 @@ export default function HomePage() {
         const startTime = Date.now()
         
         const [campusEvents, sportsEvents, movieEvents] = await Promise.all([
-          getEventsByTypeClient('campus_event'),
-          getEventsByTypeClient('sports'),
-          getEventsByTypeClient('movie')
+          getEventsByTypeClient('campus_event').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching campus events:', err); return [] }),
+          getEventsByTypeClient('sports').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching sports events:', err); return [] }),
+          getEventsByTypeClient('movie').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching movie events:', err); return [] })
         ])
         
         const endTime = Date.now()
@@ -98,8 +98,13 @@ export default function HomePage() {
         const allEvents = [...campusEvents, ...sportsEvents, ...movieEvents]
         console.log('🔍 CAMPUS EVENT PAGE: Total events combined:', allEvents.length)
         
-        const transformedEvents = allEvents.map(transformEventToFrontend)
-        setDbEvents(transformedEvents)
+        if (allEvents.length > 0) {
+          const transformedEvents = allEvents.map(transformEventToFrontend)
+          console.log('🔍 CAMPUS EVENT PAGE: Transformed events:', transformedEvents.length)
+          setDbEvents(transformedEvents)
+        } else {
+          console.log('🔍 CAMPUS EVENT PAGE: No events found in database, will use fallback events')
+        }
         setHasLoadedFromDb(true)
       } catch (error) {
         console.error('🚨 CAMPUS EVENT PAGE: Error fetching events from database:', error)
@@ -133,12 +138,27 @@ export default function HomePage() {
     { id: "c4", title: "DTU", img: "/wood.svg" },
   ]
 
+  const fallbackEvents: Event[] = [
+    { id: "e1", category: "Campus", name: "Campus Event", price: "₹1099", img: "/brand1.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e2", category: "Events", name: "General Event", price: "₹999", img: "/brand2.svg", language: "English", ageLimit: "All", eventType: "campus" },
+    { id: "e3", category: "Movies", name: "Movie Screening", price: "₹299", img: "/brand3.svg", language: "Hindi", ageLimit: "13+", eventType: "movie" },
+    { id: "e4", category: "Sports", name: "Sports Tournament", price: "₹199", img: "/brand3.svg", language: "English", ageLimit: "All", eventType: "sports" },
+  ]
+
+  // Debug: Force showing database events status
+  console.log('🔍 CAMPUS EVENT PAGE: Events decision - dbEvents length:', dbEvents.length, 'hasLoadedFromDb:', hasLoadedFromDb, 'loading:', loading)
+  
+  const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
+  
+  // Debug: Show which events we're actually using
+  console.log('🔍 CAMPUS EVENT PAGE: Final events to display:', events.length, 'Type:', dbEvents.length > 0 ? 'Database Events' : 'Fallback Events')
+
   if (isDesktop) {
-    const eventsWithHref = dbEvents.map(event => ({
+    const eventsWithHref = events.map(event => ({
       ...event,
       href: `/events/${event.id}`
     }))
-    console.log(dbEvents);
+    console.log('🔍 CAMPUS EVENT PAGE: Desktop events:', events);
     
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
@@ -154,6 +174,16 @@ export default function HomePage() {
         <Navbar />
 
         <main className="px-4 sm:px-6 md:px-8 pb-[96px] md:pb-24 pt-0 md:pt-36">
+          {/* Debug Information */}
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm">
+            <p><strong>Debug Info:</strong></p>
+            <p>Database Events: {dbEvents.length}</p>
+            <p>Has Loaded: {hasLoadedFromDb.toString()}</p>
+            <p>Loading: {loading.toString()}</p>
+            <p>Using: {dbEvents.length > 0 ? 'Database Events' : 'Fallback Events'}</p>
+            <p>Session: {session ? 'Authenticated' : 'Not authenticated'}</p>
+          </div>
+          
           {/* ✅ Carousel with events from database */}
           <Carousel events={dbEvents} banners={banners} />
           {/* Categories */}
@@ -188,16 +218,16 @@ export default function HomePage() {
           {/* Events */}
           {loading ? (
             <div className="mb-6 md:mb-8">
-              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Campus Events</h2>
+              <h2 className="mb-4 text-lg font-semibold text-zinc-900 md:text-xl">All Events</h2>
               <div className="flex justify-center items-center py-8">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-sky-600"></div>
-                <span className="ml-2 text-sm text-zinc-600">Loading campus events...</span>
+                <span className="ml-2 text-sm text-zinc-600">Loading events...</span>
               </div>
             </div>
           ) : (
             <EventGrid
-              events={dbEvents.map((e) => ({ ...e, href: `/events/${e.id}` }))}
-              title="All Campus Events"
+              events={events.map((e) => ({ ...e, href: `/events/${e.id}` }))}
+              title="All Events"
               seeAllHref="/all-campus"
               gridClass="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
             />

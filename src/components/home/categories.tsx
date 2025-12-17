@@ -33,7 +33,7 @@ export default function Categories({
         return '/movie';
       case 'sports':
         return '/sports';
-      case 'campus':
+      case 'campus_event':
         return '/campus_event';
       case 'events':
         return '/event';
