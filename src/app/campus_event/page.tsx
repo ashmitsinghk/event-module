@@ -15,13 +15,13 @@ import { getEventsByTypeClient, transformEventToFrontend } from '@/lib/events-cl
 
 const inter = Inter({ subsets: ["latin"] })
 
-type Banner = {  id: string; title: string; img: string; alt: string }
+type Banner = { id: string; title: string; img: string; alt: string }
 type EventCategory = { id: string; title: string; img: string }
-type Event = { 
-  id: string; 
-  category: string; 
-  name: string; 
-  price: string; 
+type Event = {
+  id: string;
+  category: string;
+  name: string;
+  price: string;
   img: string;
   href?: string;
   date?: string;
@@ -36,7 +36,7 @@ export default function HomePage() {
   const isDesktop = useDesktop()
 
   const [activeFilters, setActiveFilters] = useState<string[]>([])
-  
+
   // State for database events
   const [dbEvents, setDbEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(false)
@@ -57,7 +57,7 @@ export default function HomePage() {
     { id: "b2", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
     { id: "b3", title: "Banner title", img: "/banner.svg", alt: "Event banner" },
     { id: "b4", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
-     {id: "b5", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner"},
+    { id: "b5", title: "New arrivals", img: "/banner.svg", alt: "Fresh events banner" },
   ]
 
   // Redirect to sign-in if not authenticated
@@ -72,32 +72,32 @@ export default function HomePage() {
   useEffect(() => {
     const fetchAllEvents = async () => {
       if (hasLoadedFromDb) return
-      
+
       try {
         console.log('🔍 CAMPUS EVENT PAGE: Starting to fetch all events from database...')
         console.log('🔍 CAMPUS EVENT PAGE: isDesktop =', isDesktop)
         console.log('🔍 CAMPUS EVENT PAGE: User Agent =', navigator.userAgent)
         console.log('🔍 CAMPUS EVENT PAGE: Timestamp =', new Date().toISOString())
         setLoading(true)
-        
+
         // Fetch all event types with detailed logging
         console.log('🔍 CAMPUS EVENT PAGE: Making Promise.all call for campus, sports, movie events...')
         const startTime = Date.now()
-        
+
         const [campusEvents, sportsEvents, movieEvents] = await Promise.all([
           getEventsByTypeClient('campus_event').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching campus events:', err); return [] }),
           getEventsByTypeClient('sports').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching sports events:', err); return [] }),
           getEventsByTypeClient('movie').catch(err => { console.error('🚨 CAMPUS EVENT PAGE: Error fetching movie events:', err); return [] })
         ])
-        
+
         const endTime = Date.now()
         console.log(`🔍 CAMPUS EVENT PAGE: Promise.all completed in ${endTime - startTime}ms`)
         console.log(`🔍 CAMPUS EVENT PAGE: Fetched events - Campus: ${campusEvents.length}, Sports: ${sportsEvents.length}, Movies: ${movieEvents.length}`)
-        
+
         // Combine all events
         const allEvents = [...campusEvents, ...sportsEvents, ...movieEvents]
         console.log('🔍 CAMPUS EVENT PAGE: Total events combined:', allEvents.length)
-        
+
         if (allEvents.length > 0) {
           const transformedEvents = allEvents.map(transformEventToFrontend)
           console.log('🔍 CAMPUS EVENT PAGE: Transformed events:', transformedEvents.length)
@@ -132,10 +132,10 @@ export default function HomePage() {
   if (!session) return null
 
   const eventCategories: EventCategory[] = [
-    { id: "c1", title: "IIT-D", img: "/pears.svg" },
-    { id: "c2", title: "DU", img: "/watermelon.svg" },
-    { id: "c3", title: "GGSIU", img: "/lemon.svg" },
-    { id: "c4", title: "DTU", img: "/wood.svg" },
+    { id: "c1", title: "IIT-D", img: "/Indian_Institute_of_Technology_Delhi_Logo.svg" },
+    { id: "c2", title: "DU", img: "/Delhi_University.svg" },
+    { id: "c3", title: "CU", img: "/Chandigarh_University_Seal.png" },
+    { id: "c4", title: "DTU", img: "/DTU,_Delhi_official_logo.png" },
   ]
 
   const fallbackEvents: Event[] = [
@@ -147,9 +147,9 @@ export default function HomePage() {
 
   // Debug: Force showing database events status
   console.log('🔍 CAMPUS EVENT PAGE: Events decision - dbEvents length:', dbEvents.length, 'hasLoadedFromDb:', hasLoadedFromDb, 'loading:', loading)
-  
+
   const events: Event[] = dbEvents.length > 0 ? dbEvents : fallbackEvents
-  
+
   // Debug: Show which events we're actually using
   console.log('🔍 CAMPUS EVENT PAGE: Final events to display:', events.length, 'Type:', dbEvents.length > 0 ? 'Database Events' : 'Fallback Events')
 
@@ -159,7 +159,7 @@ export default function HomePage() {
       href: `/events/${event.id}`
     }))
     console.log('🔍 CAMPUS EVENT PAGE: Desktop events:', events);
-    
+
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
         <DesktopNavbar logoText="rkade" />
@@ -183,7 +183,7 @@ export default function HomePage() {
             <p>Using: {dbEvents.length > 0 ? 'Database Events' : 'Fallback Events'}</p>
             <p>Session: {session ? 'Authenticated' : 'Not authenticated'}</p>
           </div>
-          
+
           {/* ✅ Carousel with events from database */}
           <Carousel events={dbEvents} banners={banners} />
           {/* Categories */}
@@ -204,11 +204,10 @@ export default function HomePage() {
               <button
                 key={filter}
                 onClick={() => toggleFilter(filter)}
-                className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${
-                  activeFilters.includes(filter)
-                    ? "bg-gray-800 text-gray-200"
-                    : "text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800"
-                }`}
+                className={`px-3 md:px-4 py-1 md:py-2 text-sm md:text-base font-bold rounded-full transition ${activeFilters.includes(filter)
+                  ? "bg-gray-800 text-gray-200"
+                  : "text-black bg-white border border-gray-200 hover:bg-gray-100 hover:text-gray-800"
+                  }`}
               >
                 {filter.charAt(0).toUpperCase() + filter.slice(1)}
               </button>
