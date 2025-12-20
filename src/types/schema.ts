@@ -16,6 +16,7 @@ export const eventSchema = z.object({
   description: z.string().min(1, 'Description is required'),
   performers: z.string().min(1, 'Performers are required'),
   campus_slug: z.string().optional(), // Optional campus mapping for better event categorization
+  subtype_slug: z.string().optional(), // Optional subtype mapping
   isTeamEvent: z.boolean().optional().default(false),
   minTeamSize: z.number().min(1).max(50).optional(),
   maxTeamSize: z.number().min(1).max(50).optional()

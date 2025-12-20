@@ -21,6 +21,7 @@ export interface EventResponse {
   duration: string;
   age_limit: string;
   event_type: string;
+  subtype_slug?: string;
   language: string;
   category: string;
   venue: string;

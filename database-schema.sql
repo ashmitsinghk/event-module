@@ -29,6 +29,7 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
+DROP TRIGGER IF EXISTS update_users_updated_at ON users;
 CREATE TRIGGER update_users_updated_at 
     BEFORE UPDATE ON users 
     FOR EACH ROW 
@@ -84,6 +85,8 @@ CREATE INDEX IF NOT EXISTS idx_events_event_type ON events(event_type);
 ALTER TABLE IF EXISTS events
   ADD COLUMN IF NOT EXISTS slug TEXT UNIQUE;
 
+
+
 CREATE INDEX IF NOT EXISTS idx_events_slug ON events(slug);
 
 -- Enable RLS for events
@@ -96,6 +99,7 @@ CREATE POLICY "Public read events" ON events FOR SELECT USING (true);
 CREATE POLICY "Authenticated users can create events" ON events 
   FOR INSERT WITH CHECK (auth.role() = 'authenticated');
 
+DROP TRIGGER IF EXISTS update_events_updated_at ON events;
 CREATE TRIGGER update_events_updated_at
   BEFORE UPDATE ON events
   FOR EACH ROW
@@ -130,6 +134,7 @@ CREATE POLICY "Public read bookings" ON bookings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Allow insert bookings" ON bookings;
 CREATE POLICY "Allow insert bookings" ON bookings FOR INSERT WITH CHECK (true);
 
+DROP TRIGGER IF EXISTS update_bookings_updated_at ON bookings;
 CREATE TRIGGER update_bookings_updated_at
   BEFORE UPDATE ON bookings
   FOR EACH ROW
@@ -156,6 +161,7 @@ CREATE INDEX IF NOT EXISTS idx_event_types_slug ON event_types(slug);
 ALTER TABLE event_types ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read event_types" ON event_types FOR SELECT USING (true);
 
+DROP TRIGGER IF EXISTS update_event_types_updated_at ON event_types;
 CREATE TRIGGER update_event_types_updated_at
   BEFORE UPDATE ON event_types
   FOR EACH ROW
@@ -178,6 +184,7 @@ CREATE INDEX IF NOT EXISTS idx_categories_slug ON categories(slug);
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
 
+DROP TRIGGER IF EXISTS update_categories_updated_at ON categories;
 CREATE TRIGGER update_categories_updated_at
   BEFORE UPDATE ON categories
   FOR EACH ROW
@@ -200,6 +207,7 @@ CREATE INDEX IF NOT EXISTS idx_languages_slug ON languages(slug);
 ALTER TABLE languages ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read languages" ON languages FOR SELECT USING (true);
 
+DROP TRIGGER IF EXISTS update_languages_updated_at ON languages;
 CREATE TRIGGER update_languages_updated_at
   BEFORE UPDATE ON languages
   FOR EACH ROW
@@ -224,10 +232,44 @@ CREATE INDEX IF NOT EXISTS idx_age_ratings_slug ON age_ratings(slug);
 ALTER TABLE age_ratings ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read age_ratings" ON age_ratings FOR SELECT USING (true);
 
+DROP TRIGGER IF EXISTS update_age_ratings_updated_at ON age_ratings;
 CREATE TRIGGER update_age_ratings_updated_at
   BEFORE UPDATE ON age_ratings
   FOR EACH ROW
   EXECUTE FUNCTION update_updated_at_column();
+
+-- Subtypes (IIT Delhi, Horror, Cricket, etc.)
+CREATE TABLE IF NOT EXISTS subtypes (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  event_type_slug TEXT REFERENCES event_types(slug) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  icon_url TEXT,
+  portrait_url TEXT,
+  location TEXT, -- For campus subtypes
+  position SMALLINT,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_subtypes_event_type_slug ON subtypes(event_type_slug);
+CREATE INDEX IF NOT EXISTS idx_subtypes_slug ON subtypes(slug);
+
+ALTER TABLE subtypes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public read subtypes" ON subtypes FOR SELECT USING (true);
+
+DROP TRIGGER IF EXISTS update_subtypes_updated_at ON subtypes;
+CREATE TRIGGER update_subtypes_updated_at
+  BEFORE UPDATE ON subtypes
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();
+
+-- Ensure events table has subtype_slug column (reference subtypes which is now created)
+ALTER TABLE IF EXISTS events
+  ADD COLUMN IF NOT EXISTS subtype_slug TEXT REFERENCES subtypes(slug);
+
+CREATE INDEX IF NOT EXISTS idx_events_subtype_slug ON events(subtype_slug);
 
 -- =============================================
 -- Seed Data
@@ -260,4 +302,24 @@ VALUES
   ('U/A', 'Parental Guidance', 'ua', 0, 2),
   ('A', 'Adults Only', 'a', 18, 3),
   ('PG13', 'Parental Guidance 13', 'pg13', 13, 4)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO event_types (name, slug, position)
+VALUES ('Campus', 'campus', 4)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO subtypes (event_type_slug, name, slug, location, position)
+VALUES 
+('campus', 'IIT Delhi', 'iit-delhi', 'New Delhi', 1)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO subtypes (event_type_slug, name, slug, position)
+VALUES 
+('movie', 'Hindi', 'hindi-movie', 1),
+('movie', 'Punjabi', 'punjabi-movie', 2),
+('movie', 'English', 'english-movie', 3),
+('sports', 'Cricket', 'cricket', 1),
+('sports', 'Football', 'football', 2),
+('sports', 'Hockey', 'hockey', 3),
+('event', 'Diljit Dosanjh', 'diljit-dosanjh', 1)
 ON CONFLICT (slug) DO NOTHING;
