@@ -11,11 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function SignInPage() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-white py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full">
-        <SignInForm />
-      </div>
-    </div>
-  );
+  return <SignInForm />;
 }
