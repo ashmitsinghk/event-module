@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -12,11 +12,15 @@ import {
   Users, 
   ArrowRight
 } from "lucide-react";
+import { SignInForm } from "@/components/auth/signin-form";
+import { SignUpForm } from "@/components/auth/signup-form";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export default function Home() {
   const [scrolled, setScrolled] = useState(false);
+  const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [isSignUpOpen, setIsSignUpOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,6 +28,24 @@ export default function Home() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const openSignIn = useCallback(() => {
+    setIsSignUpOpen(false);
+    setIsSignInOpen(true);
+  }, []);
+
+  const openSignUp = useCallback(() => {
+    setIsSignInOpen(false);
+    setIsSignUpOpen(true);
+  }, []);
+
+  const closeSignIn = useCallback(() => {
+    setIsSignInOpen(false);
+  }, []);
+
+  const closeSignUp = useCallback(() => {
+    setIsSignUpOpen(false);
   }, []);
 
   return (
@@ -48,14 +70,18 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link href="/auth/signin" className="hidden sm:block text-sm font-medium text-zinc-900 hover:text-zinc-600 transition-colors">
+            <button 
+              onClick={openSignIn}
+              className="hidden sm:block text-sm font-medium text-zinc-900 hover:text-zinc-600 transition-colors"
+            >
               Sign In
-            </Link>
-            <Link href="/auth/signup">
-              <Button className="rounded-full px-6 bg-black hover:bg-zinc-800 text-white transition-all hover:scale-105">
-                Get Started
-              </Button>
-            </Link>
+            </button>
+            <Button 
+              onClick={openSignUp}
+              className="rounded-full px-6 bg-black hover:bg-zinc-800 text-white transition-all hover:scale-105"
+            >
+              Get Started
+            </Button>
           </div>
         </div>
       </nav>
@@ -218,9 +244,12 @@ export default function Home() {
               <div className="absolute bottom-0 left-0 p-8 z-20">
                 <h3 className="text-2xl font-bold text-white mb-2">Team Up</h3>
                 <p className="text-blue-100 mb-4">Create teams, invite friends, and register together.</p>
-                <Link href="/auth/signup" className="inline-flex items-center text-white font-medium hover:underline">
+                <button 
+                  onClick={openSignUp}
+                  className="inline-flex items-center text-white font-medium hover:underline"
+                >
                   Create Team <ArrowRight size={16} className="ml-2" />
-                </Link>
+                </button>
               </div>
             </div>
           </div>
@@ -260,16 +289,19 @@ export default function Home() {
           <h2 className="text-4xl md:text-5xl font-bold mb-6">Ready to experience the hype?</h2>
           <p className="text-xl text-zinc-400 mb-10">Join thousands of students discovering the best events around them.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/auth/signup">
-              <Button className="h-14 px-8 rounded-full text-lg bg-white text-black hover:bg-zinc-200 transition-all">
-                Get Started for Free
-              </Button>
-            </Link>
-            <Link href="/auth/signin">
-              <Button variant="outline" className="h-14 px-8 rounded-full text-lg border-zinc-700 text-white hover:bg-zinc-900 hover:text-white transition-all">
-                Sign In
-              </Button>
-            </Link>
+            <Button 
+              onClick={openSignUp}
+              className="h-14 px-8 rounded-full text-lg bg-white text-black hover:bg-zinc-200 transition-all"
+            >
+              Get Started for Free
+            </Button>
+            <Button 
+              onClick={openSignIn}
+              variant="outline" 
+              className="h-14 px-8 rounded-full text-lg border-zinc-700 text-white hover:bg-zinc-900 hover:text-white transition-all"
+            >
+              Sign In
+            </Button>
           </div>
         </div>
       </section>
@@ -293,6 +325,20 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Auth Modals */}
+      <SignInForm 
+        isModal={true}
+        isOpen={isSignInOpen}
+        onClose={closeSignIn}
+        onSwitchToSignUp={openSignUp}
+      />
+      <SignUpForm 
+        isModal={true}
+        isOpen={isSignUpOpen}
+        onClose={closeSignUp}
+        onSwitchToSignIn={openSignIn}
+      />
     </div>
   );
 }
