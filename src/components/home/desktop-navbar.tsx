@@ -14,18 +14,34 @@ interface NavbarProps {
 export default function Navbar({ onSearch, logoText = "Logo", className = "" }: NavbarProps) {
   const { data: session } = useSession();
   const [showSearchBar, setShowSearchBar] = React.useState(false);
+  const [searchValue, setSearchValue] = React.useState('');
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const query = formData.get('search') as string;
-    if (onSearch && query.trim()) {
+    if (onSearch) {
       onSearch(query.trim());
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchValue(value);
+    if (onSearch) {
+      onSearch(value.trim());
     }
   };
 
   const toggleSearchBar = () => {
     setShowSearchBar(!showSearchBar);
+    if (showSearchBar) {
+      // When closing search bar, clear the search
+      setSearchValue('');
+      if (onSearch) {
+        onSearch('');
+      }
+    }
   };
 
   return (
@@ -55,6 +71,8 @@ export default function Navbar({ onSearch, logoText = "Logo", className = "" }: 
                   <input
                     type="search"
                     name="search"
+                    value={searchValue}
+                    onChange={handleSearchChange}
                     placeholder="Search events, movies, sports..."
                     aria-label="Search"
                     className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2 text-[15px] placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
