@@ -78,10 +78,11 @@ type FeaturedEvent = {
 
 type Props = {
   events: Event[];
-  showArtistNearYou?: boolean; // <-- Add this prop
+  showArtistNearYou?: boolean;
+  searchQuery?: string; // Accept search query from parent
 }
 
-export default function DesktopMainLayout({ events: propEvents, showArtistNearYou = true }: Props) {
+export default function DesktopMainLayout({ events: propEvents, showArtistNearYou = true, searchQuery: externalSearchQuery = '' }: Props) {
   const pathname = usePathname(); // Get the current pathname
   const pathSegment = pathname?.split('/')[1] || 'home';
   // Map pathname to category ID - 'home' route should map to 'all' category
@@ -93,6 +94,9 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
   const [loading, setLoading] = useState(true)
   const [hasFetched, setHasFetched] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
+  
+  // Use external search query if provided
+  const searchQuery = externalSearchQuery;
 
   // Handle mounting state
   useEffect(() => {
@@ -167,12 +171,25 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
       ...prev,
       [sectionId]: selectedOptions
     }))
-    // TODO: Apply filters to events
   }
 
   // Filter events based on selected category and filters - memoized to prevent unnecessary filtering
   const filteredEvents = useMemo(() => {
     return events.filter(event => {
+      // Search filter - check if search query matches event name, category, or event type
+      if (searchQuery.trim() !== '') {
+        const query = searchQuery.toLowerCase();
+        const matchesSearch = 
+          event.name.toLowerCase().includes(query) ||
+          event.category.toLowerCase().includes(query) ||
+          event.eventType.toLowerCase().includes(query) ||
+          (event.language && event.language.toLowerCase().includes(query));
+        
+        if (!matchesSearch) {
+          return false;
+        }
+      }
+
       // Primary Category filter from tabs
       if (selectedCategory !== 'all') {
         // If a specific category tab is selected, filter by its ID (e.g., 'sports', 'movies', 'events')
@@ -277,7 +294,7 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
 
       return true; // If all filters pass, include the event
     });
-  }, [events, selectedCategory, selectedFilters]); // Add selectedFilters to dependencies
+  }, [events, selectedCategory, selectedFilters, searchQuery]); // Add searchQuery to dependencies
 
 
   // Transform featured events for hero section - memoized to prevent unnecessary re-computations
@@ -308,11 +325,6 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
       };
     });
   }, [featuredEvents])
-
-  // Handle search functionality
-  // const handleSearch = (query: string) => {
-  //   // TODO: Implement search logic
-  // }
 
   return (
     <div className="min-h-screen bg-gray-50 pt-[73px]">

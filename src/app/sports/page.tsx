@@ -35,6 +35,7 @@ export default function HomePage() {
   const isDesktop = useDesktop()
   const [sportsEvents, setSportsEvents] = useState<Event[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
+  const [desktopSearchQuery, setDesktopSearchQuery] = useState(''); // Add search state
 
   // Carousel state - ALL HOOKS MUST BE CALLED BEFORE ANY RETURNS
   const [index, setIndex] = useState(0)
@@ -114,8 +115,8 @@ export default function HomePage() {
     
      return (
           <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
-            <DesktopNavbar logoText="rkade" />
-            <DesktopMainLayout events={sportsEvents} />
+            <DesktopNavbar logoText="rkade" onSearch={setDesktopSearchQuery} />
+            <DesktopMainLayout events={sportsEvents} searchQuery={desktopSearchQuery} />
           </div>
         )
   }

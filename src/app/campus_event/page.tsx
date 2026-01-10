@@ -41,6 +41,7 @@ export default function HomePage() {
   const [dbEvents, setDbEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(false)
   const [hasLoadedFromDb, setHasLoadedFromDb] = useState(false)
+  const [desktopSearchQuery, setDesktopSearchQuery] = useState(''); // Add search state
 
   // Toggle filter function
   const toggleFilter = (filter: string) => {
@@ -162,8 +163,8 @@ export default function HomePage() {
 
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
-        <DesktopNavbar logoText="rkade" />
-        <DesktopMainLayout events={eventsWithHref} />
+        <DesktopNavbar logoText="rkade" onSearch={setDesktopSearchQuery} />
+        <DesktopMainLayout events={eventsWithHref} searchQuery={desktopSearchQuery} />
       </div>
     )
   }

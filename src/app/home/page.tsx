@@ -39,6 +39,9 @@ export default function HomePage() {
   const [events, setEvents] = useState<Event[]>([])
   const [eventsLoading, setEventsLoading] = useState(true)
 
+  // Search state for desktop
+  const [desktopSearchQuery, setDesktopSearchQuery] = useState('')
+
   // Carousel state - ALL HOOKS MUST BE CALLED BEFORE ANY RETURNS
   const [index, setIndex] = useState(0)
   const sliderRef = useRef<HTMLDivElement>(null)
@@ -180,8 +183,12 @@ export default function HomePage() {
   if (isDesktop) {
     return (
       <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
-        <DesktopNavbar logoText="rkade" />
-        <DesktopMainLayout events={eventsWithHref} showArtistNearYou={false} />
+        <DesktopNavbar logoText="rkade" onSearch={setDesktopSearchQuery} />
+        <DesktopMainLayout 
+          events={eventsWithHref} 
+          showArtistNearYou={false}
+          searchQuery={desktopSearchQuery}
+        />
       </div>
     )
   }
