@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { ChevronDown } from 'lucide-react';
 
 type NearYouItem = {
   id: string;
@@ -48,116 +49,93 @@ export default function DesktopNearYou() {
   
   const getGridItems = (): React.ReactNode[] => {
     if (!isExpanded) {
-      // Collapsed state: 5 items + More button for single column layout
+      // Collapsed state: 5 items
       const items = nearYouData.slice(0, 5).map((item) => (
-        <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
+        <button
+          key={item.id}
+          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all duration-200 w-full text-left group bg-white/80"
+        >
           {/* Icon */}
-          <div 
-            className="w-[50px] h-[50px] rounded-[10px] flex items-center justify-center overflow-hidden flex-shrink-0"
-            style={{ backgroundColor: '#f7f7f7' }}
-          >
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0 bg-zinc-100 group-hover:scale-105 transition-transform duration-200">
             <Image
               src={item.image}
               alt={item.name}
-              width={50}
-              height={50}
+              width={48}
+              height={48}
               className="w-full h-full object-cover"
             />
           </div>
           
           {/* Text Label */}
-          <span className="text-[13px] font-medium text-black truncate">
+          <span className="text-sm font-medium text-zinc-600 group-hover:text-zinc-900 truncate">
             {item.name}
           </span>
-        </div>
-      ));
-
-      // Add More button
-      items.push(
-        <button
-          key="more-button"
-          onClick={() => setIsExpanded(true)}
-          className="flex items-center justify-center gap-2 p-3 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors mt-2"
-        >
-          <span className="text-[13px] font-medium text-black">Show More</span>
-          <svg
-            className="w-4 h-4 text-black"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
         </button>
-      );
+      ));
 
       return items;
     } else {
       // Expanded state: All items in single column with scroll
       const items: React.ReactNode[] = [];
       
-      nearYouData.forEach((item, index) => {
-        // Add regular item
+      nearYouData.forEach((item) => {
         items.push(
-          <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
+          <button
+            key={item.id}
+            className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all duration-200 w-full text-left group bg-white/80"
+          >
             {/* Icon */}
-            <div 
-              className="w-[50px] h-[50px] rounded-[10px] flex items-center justify-center overflow-hidden flex-shrink-0"
-              style={{ backgroundColor: '#f7f7f7' }}
-            >
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0 bg-zinc-100 group-hover:scale-105 transition-transform duration-200">
               <Image
                 src={item.image}
                 alt={item.name}
-                width={50}
-                height={50}
+                width={48}
+                height={48}
                 className="w-full h-full object-cover"
               />
             </div>
             
             {/* Text Label */}
-            <span className="text-[13px] font-medium text-black truncate">
+            <span className="text-sm font-medium text-zinc-600 group-hover:text-zinc-900 truncate">
               {item.name}
             </span>
-          </div>
+          </button>
         );
       });
-
-      // Add Less button at the end
-      items.push(
-        <button
-          key="less-button"
-          onClick={() => setIsExpanded(false)}
-          className="flex items-center justify-center gap-2 p-3 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors mt-2 sticky bottom-0 bg-white"
-        >
-          <span className="text-[13px] font-medium text-black">Show Less</span>
-          <svg
-            className="w-4 h-4 text-black"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-          </svg>
-        </button>
-      );
 
       return items;
     }
   };
 
   return (
-    <div className="w-full">
-      {/* Title */}
-      <div className="p-4 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-black">
-          Near You
-        </h3>
-      </div>
+    <div className={`w-full rounded-2xl overflow-hidden transition-all ${
+      isExpanded ? 'bg-gradient-to-br from-zinc-50 to-zinc-100/50' : 'bg-white'
+    } border border-zinc-200`}>
+      {/* Header */}
+      <button
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="w-full px-6 py-4 flex items-center justify-between hover:bg-white/50 transition-colors"
+      >
+        <div className="flex items-center gap-2.5">
+          <span className="text-[15px] font-semibold text-zinc-700">
+            Near You
+          </span>
+        </div>
+        <ChevronDown
+          className={`w-4 h-4 text-zinc-400 transition-all duration-300 ${
+            isExpanded ? 'rotate-180 text-zinc-900' : ''
+          }`}
+        />
+      </button>
       
-      <div className="p-4 max-h-[400px] overflow-y-auto">
-        {/* Items Grid - Single column for sidebar */}
-        <div className="flex flex-col gap-3">
-          {getGridItems()}
+      {/* Content */}
+      <div className={`transition-all duration-300 ease-out ${
+        isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+      } overflow-hidden`}>
+        <div className="px-5 pb-5">
+          <div className="space-y-1.5 max-h-[350px] overflow-y-auto">
+            {getGridItems()}
+          </div>
         </div>
       </div>
     </div>

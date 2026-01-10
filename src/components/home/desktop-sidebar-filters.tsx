@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { ChevronDown, X } from 'lucide-react'
 
 type FilterOption = {
   id: string;
@@ -19,21 +20,9 @@ type Props = {
   onFilterChange?: (sectionId: string, selectedOptions: string[]) => void;
 }
 
-// Chevron Down Icon Component
-const ChevronDownIcon = ({ isOpen }: { isOpen: boolean }) => (
-  <svg 
-    className={`w-5 h-5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
-    fill="none" 
-    stroke="currentColor" 
-    viewBox="0 0 24 24"
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-  </svg>
-)
-
 export default function DesktopSidebarFilters({ filters, onFilterChange }: Props) {
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({})
-  const [openSection, setOpenSection] = useState<string | null>(null) // Only one section can be open at a time
+  const [openSections, setOpenSections] = useState<string[]>([]) // All sections closed by default
 
   const handleFilterChange = (sectionId: string, optionId: string, isChecked: boolean) => {
     const currentSelection = selectedFilters[sectionId] || []
@@ -54,57 +43,113 @@ export default function DesktopSidebarFilters({ filters, onFilterChange }: Props
   }
 
   const toggleSection = (sectionId: string) => {
-    setOpenSection(prev => prev === sectionId ? null : sectionId)
+    setOpenSections(prev => 
+      prev.includes(sectionId) 
+        ? prev.filter(id => id !== sectionId)
+        : [...prev, sectionId]
+    )
   }
 
+  const clearAll = () => {
+    setSelectedFilters({})
+    filters.forEach(section => {
+      onFilterChange?.(section.id, [])
+    })
+  }
+
+  const totalFilters = Object.values(selectedFilters).flat().length
+
   return (
-    <div className="w-[200px] sticky top-[140px] h-fit">
+    <div className="w-full">
+      {/* Clear All Button - Only show when filters are active */}
+      {totalFilters > 0 && (
+        <button
+          onClick={clearAll}
+          className="w-full mb-3 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium rounded-full transition-colors flex items-center justify-center gap-2"
+        >
+          <X className="w-4 h-4" />
+          Clear {totalFilters} filter{totalFilters !== 1 ? 's' : ''}
+        </button>
+      )}
+
       {/* Filter Sections */}
-      <div className="space-y-[4px]">
+      <div className="space-y-2.5">
         {filters.map((section) => {
-          const isOpen = openSection === section.id
-          const hasSelectedFilters = (selectedFilters[section.id] || []).length > 0
+          const isOpen = openSections.includes(section.id)
+          const sectionFilters = selectedFilters[section.id] || []
+          const hasSelectedFilters = sectionFilters.length > 0
           
           return (
-            <div key={section.id} className="border border-gray-200 rounded-lg overflow-hidden">
-              {/* Section Header - Clickable */}
+            <div 
+              key={section.id} 
+              className={`rounded-2xl overflow-hidden transition-all ${
+                isOpen ? 'bg-gradient-to-br from-zinc-50 to-zinc-100/50' : 'bg-white'
+              } border ${hasSelectedFilters ? 'border-zinc-900 shadow-sm' : 'border-zinc-200'}`}
+            >
+              {/* Section Header */}
               <button
                 onClick={() => toggleSection(section.id)}
-                className="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 transition-colors duration-200"
+                className="w-full flex items-center justify-between px-6 py-4 hover:bg-white/50 transition-colors"
               >
-                <div className="flex items-center gap-2">
-                  <h4 className="text-[18px] font-semibold text-black">{section.title}</h4>
+                <div className="flex items-center gap-2.5">
+                  <span className={`text-[15px] font-semibold ${
+                    hasSelectedFilters ? 'text-zinc-900' : 'text-zinc-700'
+                  }`}>
+                    {section.title}
+                  </span>
                   {hasSelectedFilters && (
-                    <span className="bg-sky-600 text-white text-xs px-2 py-1 rounded-full">
-                      {selectedFilters[section.id].length}
+                    <span className="bg-zinc-900 text-white text-[10px] font-bold px-2 py-1 rounded-full min-w-[20px] text-center leading-none">
+                      {sectionFilters.length}
                     </span>
                   )}
                 </div>
-                <ChevronDownIcon isOpen={isOpen} />
+                <ChevronDown 
+                  className={`w-4 h-4 text-zinc-400 transition-all duration-300 ${
+                    isOpen ? 'rotate-180 text-zinc-900' : ''
+                  }`}
+                />
               </button>
               
-              {/* Section Options - Collapsible */}
-              <div className={`transition-all duration-300 ease-in-out ${
+              {/* Section Options */}
+              <div className={`transition-all duration-300 ease-out ${
                 isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
               } overflow-hidden`}>
-                <div className="p-4 pt-0 bg-gray-50">
-                  <div className="flex flex-wrap gap-[6px]">
-                    {section.options.map((option) => (
-                      <button
-                        key={option.id}
-                        onClick={() => {
-                          const isSelected = (selectedFilters[section.id] || []).includes(option.id)
-                          handleFilterChange(section.id, option.id, !isSelected)
-                        }}
-                        className={`px-3 py-1.5 rounded-full border text-[13px] transition-all duration-200 ${
-                          (selectedFilters[section.id] || []).includes(option.id)
-                            ? 'bg-black text-white border-black'
-                            : 'bg-white text-black border-gray-300 hover:border-gray-400 hover:bg-gray-100'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
+                <div className="px-5 pb-5">
+                  <div className="space-y-1.5">
+                    {section.options.map((option) => {
+                      const isSelected = sectionFilters.includes(option.id)
+                      
+                      return (
+                        <button
+                          key={option.id}
+                          onClick={() => handleFilterChange(section.id, option.id, !isSelected)}
+                          className={`w-full text-left px-4 py-2.5 rounded-xl transition-all ${
+                            isSelected
+                              ? 'bg-zinc-900 text-white shadow-sm'
+                              : 'bg-white/80 text-zinc-600 hover:bg-white hover:text-zinc-900 hover:shadow-sm'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className={`text-sm font-medium ${
+                              isSelected ? 'text-white' : ''
+                            }`}>
+                              {option.label}
+                            </span>
+                            {isSelected && (
+                              <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
+                                <path
+                                  d="M13 4L6 11L3 8"
+                                  stroke="currentColor"
+                                  strokeWidth="2.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            )}
+                          </div>
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
@@ -112,6 +157,36 @@ export default function DesktopSidebarFilters({ filters, onFilterChange }: Props
           )
         })}
       </div>
+
+      {/* Active Filters Tags */}
+      {totalFilters > 0 && (
+        <div className="mt-4 p-4 bg-gradient-to-br from-zinc-50 to-zinc-100/50 rounded-2xl border border-zinc-200">
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(selectedFilters).map(([sectionId, options]) =>
+              options.map((optionId) => {
+                const section = filters.find(f => f.id === sectionId)
+                const option = section?.options.find(o => o.id === optionId)
+                if (!option) return null
+
+                return (
+                  <span
+                    key={`${sectionId}-${optionId}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-zinc-200 rounded-lg text-xs font-medium text-zinc-700 shadow-sm"
+                  >
+                    {option.label}
+                    <button
+                      onClick={() => handleFilterChange(sectionId, optionId, false)}
+                      className="hover:text-zinc-900 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                )
+              })
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -160,9 +235,9 @@ export const defaultFilters: FilterSection[] = [
     type: 'checkbox',
     options: [
       { id: 'free', label: 'Free' },
-      { id: 'under-1000', label: 'Under 1000' },
-      { id: 'under-2000', label: 'Under 2000' },
-      { id: 'above-2000', label: 'Above 2000' },
+      { id: 'under-1000', label: 'Under ₹1000' },
+      { id: 'under-2000', label: 'Under ₹2000' },
+      { id: 'above-2000', label: 'Above ₹2000' },
     ]
   },
   {
