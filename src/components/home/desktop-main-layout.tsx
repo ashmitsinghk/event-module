@@ -331,30 +331,28 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
         </div>
       </div>
       {/* Main Content Area with Sidebar */}
-      <div className="px-[100px] py-12 min-h-screen">
+      <div className="px-[60px] py-12 min-h-screen">
         <div className="flex gap-8">
-          {/* Left Sidebar - Filters and Artists Near You side by side */}
-          <div className="w-fit sticky top-[140px] h-fit">
-            <div className="flex gap-6">
-                {/* Artists Near You Section */}
-                {showArtistNearYou && (
-                  <div className="w-[200px] bg-white rounded-lg border border-gray-200 overflow-hidden">
-                    <DesktopNearYou />
-                  </div>
-                )}
-              {/* Filters Section */}
-              <div className="w-[200px]">
-                <DesktopSidebarFilters 
-                  filters={defaultFilters}
-                  onFilterChange={handleFilterChange}
-                />
+          {/* Left Sidebar - Filters and Artists Near You */}
+          <aside className="flex flex-col gap-6 sticky top-[140px] h-fit">
+            {/* Artists Near You Section */}
+            {showArtistNearYou && (
+              <div className="w-[280px]">
+                <DesktopNearYou />
               </div>
-              
+            )}
+            
+            {/* Filters Section */}
+            <div className="w-[280px]">
+              <DesktopSidebarFilters 
+                filters={defaultFilters}
+                onFilterChange={handleFilterChange}
+              />
             </div>
-          </div>
+          </aside>
 
           {/* Right Content Area */}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">{/* min-w-0 prevents flex overflow */}
             {/* Events Grid */}
             {loading ? (
               <div className="flex justify-center items-center py-12">
