@@ -7,12 +7,13 @@ import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import { getEventImageUrl } from '@/lib/default-images';
 
 const inter = Inter({ subsets: ["latin"] });
 
 import { campusData, getCampusById } from "@/lib/campuses";
 
-type Event = { id: string; category: string; name: string; price: string; img: string };
+type Event = { id: string; category: string; name: string; price: string; img: string; eventType?: string };
 type Campus = { id: string; name: string; fullName: string; image: string; location: string };
 
 interface CampusPageProps {
@@ -205,7 +206,7 @@ export default function CampusPage({ params }: CampusPageProps) {
                     <Link key={event.id} href={`/movies/Eventname/${slug}`} className="block">
                       <article className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
                         <div className="h-28 w-full bg-zinc-100">
-                          <Image src={event.img || "/placeholder.svg"} alt={event.name} width={300} height={112} className="h-full w-full object-cover" />
+                          <Image src={getEventImageUrl(event.img, event.eventType, event.category)} alt={event.name} width={300} height={112} className="h-full w-full object-cover" />
                         </div>
                         <div className="p-3">
                           <p className="text-[11px] text-zinc-500">{event.category}</p>

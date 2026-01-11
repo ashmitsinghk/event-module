@@ -1,0 +1,48 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <rect width="800" height="600" fill="url(#movieGradient)"/>
+  <defs>
+    <linearGradient id="movieGradient" x1="0" y1="0" x2="800" y2="600">
+      <stop offset="0%" style="stop-color:#1a1a2e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#16213e;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Film strip decoration -->
+  <rect x="50" y="150" width="700" height="300" rx="20" fill="#2d2d44" opacity="0.5"/>
+  
+  <!-- Film reel circles -->
+  <circle cx="200" cy="300" r="80" fill="#e94560" opacity="0.3"/>
+  <circle cx="200" cy="300" r="60" fill="none" stroke="#e94560" stroke-width="8"/>
+  <circle cx="200" cy="300" r="20" fill="#e94560"/>
+  
+  <circle cx="600" cy="300" r="80" fill="#e94560" opacity="0.3"/>
+  <circle cx="600" cy="300" r="60" fill="none" stroke="#e94560" stroke-width="8"/>
+  <circle cx="600" cy="300" r="20" fill="#e94560"/>
+  
+  <!-- Play button -->
+  <circle cx="400" cy="300" r="70" fill="#e94560" opacity="0.9"/>
+  <path d="M380 270 L450 300 L380 330 Z" fill="white"/>
+  
+  <!-- Film strip perforations on sides -->
+  <rect x="70" y="170" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="70" y="210" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="70" y="250" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="70" y="290" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="70" y="330" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="70" y="370" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="70" y="410" width="15" height="20" rx="3" fill="#16213e"/>
+  
+  <rect x="715" y="170" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="715" y="210" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="715" y="250" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="715" y="290" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="715" y="330" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="715" y="370" width="15" height="20" rx="3" fill="#16213e"/>
+  <rect x="715" y="410" width="15" height="20" rx="3" fill="#16213e"/>
+  
+  <!-- Text -->
+  <text x="400" y="520" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#e94560" text-anchor="middle">MOVIES</text>
+  <text x="400" y="555" font-family="Arial, sans-serif" font-size="18" fill="#ffffff" opacity="0.7" text-anchor="middle">No thumbnail uploaded</text>
+</svg>
+

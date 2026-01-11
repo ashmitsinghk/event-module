@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from "next/image";
+import { getEventImageUrl } from '@/lib/default-images';
 
 type Event = {
   id: string;
@@ -9,6 +10,7 @@ type Event = {
   price?: string;
   img?: string;
   href?: string;
+  eventType?: string;
 };
 
 type Props = {
@@ -31,7 +33,7 @@ export default function EventGrid({ events, title = 'All Events', seeAllHref = '
           const content = (
             <article key={event.id} className="">
               <div className="h-[265px] md:h-32 lg:h-36 w-full overflow-hidden rounded-xl border bg-white border-gray-100 ">
-                <Image src={event.img || "/placeholder.svg"} alt={event.name} width={208} height={190} className="h-full w-full object-cover rounded" />
+                <Image src={getEventImageUrl(event.img, event.eventType, event.category)} alt={event.name} width={208} height={190} className="h-full w-full object-cover rounded" />
               </div>
               
               <div className="px-[16px] py-[8px] md:p-4 ">

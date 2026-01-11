@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getEventImageUrl } from '@/lib/default-images';
 
 type Event = {
   id: string;
@@ -9,6 +10,7 @@ type Event = {
   price: string;
   img: string;
   href?: string;
+  eventType?: string;
 };
 
 type Props = {
@@ -42,7 +44,7 @@ export default function DesktopEventGrid({
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:border-sky-200">
               <div className="aspect-[3/2] relative overflow-hidden bg-gray-100">
                 <Image
-                  src={event.img || '/placeholder.svg'}
+                  src={getEventImageUrl(event.img, event.eventType, event.category)}
                   alt={event.name}
                   width={1500}
                   height={597}

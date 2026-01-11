@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react"
 import Image from "next/image";
+import { getEventImageUrl } from '@/lib/default-images';
 
 type EventDetails = {
   id: string;
@@ -11,7 +12,7 @@ type EventDetails = {
   language: string;
   ageRating: string;
   posterImage: string;
-
+  eventType?: string;
 }
 
 type Props = {
@@ -144,13 +145,12 @@ export default function DesktopEventHero({ events }: Props) {
           style={{ width: `${events.length * 100}%` }}
         >
           {events.map((event, idx) => {
-            // Sanitize poster image to ensure it's a valid string
-            const sanitizedPosterImage = (() => {
-              if (typeof event.posterImage === 'string' && event.posterImage.trim()) {
-                return event.posterImage;
-              }
-              return "karan.svg"; // fallback
-            })();
+            // Sanitize poster image to ensure it's a valid string with category-specific fallback
+            const sanitizedPosterImage = getEventImageUrl(
+              event.posterImage,
+              event.eventType,
+              event.category
+            );
 
             return (
             <div key={event.id} className="w-full shrink-0">

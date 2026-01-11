@@ -95,6 +95,7 @@ export const authOptions: AuthOptions = {
   },
   session: {
     strategy: 'jwt',
+    maxAge: 30 * 24 * 60 * 60, // 30 days (in seconds)
   },
   cookies: {
     sessionToken: {
@@ -104,7 +105,7 @@ export const authOptions: AuthOptions = {
         sameSite: 'lax',
         path: '/',
         secure: process.env.NODE_ENV === 'production',
-        maxAge: 900
+        maxAge: 30 * 24 * 60 * 60, // 30 days (in seconds)
       },
     },
     state: {
@@ -114,7 +115,7 @@ export const authOptions: AuthOptions = {
         sameSite: 'lax',
         path: '/',
         secure: process.env.NODE_ENV === 'production',
-        maxAge: 900
+        maxAge: 300, // 5 minutes - only needed during OAuth flow
       },
     },
   },
