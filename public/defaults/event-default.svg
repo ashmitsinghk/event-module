@@ -1,0 +1,71 @@
+<svg width="800" height="1000" viewBox="0 0 800 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="eventBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a1c6b"/>
+      <stop offset="50%" stop-color="#2d1b4e"/>
+      <stop offset="100%" stop-color="#1a0f2e"/>
+    </linearGradient>
+    <linearGradient id="eventAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="pinkAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#be185d"/>
+    </linearGradient>
+    <linearGradient id="calendarGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="800" height="1000" fill="url(#eventBg)"/>
+  
+  <!-- Spotlight effects -->
+  <ellipse cx="250" cy="200" rx="150" ry="200" fill="url(#eventAccent)" opacity="0.08"/>
+  <ellipse cx="550" cy="200" rx="150" ry="200" fill="url(#pinkAccent)" opacity="0.06"/>
+  <ellipse cx="400" cy="800" rx="250" ry="150" fill="url(#eventAccent)" opacity="0.05"/>
+  
+  <!-- Calendar icon -->
+  <g transform="translate(275, 350)">
+    <!-- Calendar body -->
+    <rect x="0" y="30" width="250" height="220" rx="20" fill="url(#calendarGradient)"/>
+    <!-- Calendar header -->
+    <rect x="0" y="30" width="250" height="60" rx="20" fill="url(#pinkAccent)"/>
+    <rect x="0" y="70" width="250" height="20" fill="url(#pinkAccent)"/>
+    <!-- Calendar rings -->
+    <rect x="60" y="15" width="20" height="40" rx="6" fill="#4a1c6b"/>
+    <rect x="170" y="15" width="20" height="40" rx="6" fill="#4a1c6b"/>
+    
+    <!-- Date grid -->
+    <rect x="25" y="110" width="40" height="35" rx="6" fill="#e2e8f0"/>
+    <rect x="80" y="110" width="40" height="35" rx="6" fill="#e2e8f0"/>
+    <rect x="135" y="110" width="40" height="35" rx="6" fill="url(#eventAccent)"/>
+    <rect x="190" y="110" width="40" height="35" rx="6" fill="#e2e8f0"/>
+    
+    <rect x="25" y="160" width="40" height="35" rx="6" fill="#e2e8f0"/>
+    <rect x="80" y="160" width="40" height="35" rx="6" fill="#e2e8f0"/>
+    <rect x="135" y="160" width="40" height="35" rx="6" fill="#e2e8f0"/>
+    <rect x="190" y="160" width="40" height="35" rx="6" fill="#e2e8f0"/>
+    
+    <!-- Star/checkmark on selected date -->
+    <path d="M155 118 L159 128 L170 128 L161 135 L165 145 L155 139 L145 145 L149 135 L140 128 L151 128 Z" fill="white"/>
+  </g>
+  
+  <!-- Confetti decorations -->
+  <rect x="150" y="250" width="12" height="12" rx="2" fill="#a855f7" opacity="0.6" transform="rotate(45 156 256)"/>
+  <rect x="620" y="320" width="15" height="15" rx="2" fill="#ec4899" opacity="0.5" transform="rotate(30 628 328)"/>
+  <rect x="180" y="680" width="10" height="10" rx="2" fill="#7c3aed" opacity="0.6" transform="rotate(60 185 685)"/>
+  <rect x="600" y="600" width="14" height="14" rx="2" fill="#a855f7" opacity="0.5" transform="rotate(15 607 607)"/>
+  
+  <!-- Circles -->
+  <circle cx="700" cy="450" r="8" fill="#ec4899" opacity="0.6"/>
+  <circle cx="120" cy="550" r="10" fill="#a855f7" opacity="0.5"/>
+  <circle cx="680" cy="750" r="6" fill="#7c3aed" opacity="0.6"/>
+  <circle cx="100" cy="350" r="12" fill="#ec4899" opacity="0.4"/>
+  
+  <!-- Curved lines -->
+  <path d="M0 900 Q200 850 400 900 T800 900" stroke="url(#eventAccent)" stroke-width="2" fill="none" opacity="0.2"/>
+  <path d="M0 930 Q200 880 400 930 T800 930" stroke="url(#pinkAccent)" stroke-width="1.5" fill="none" opacity="0.15"/>
+</svg>

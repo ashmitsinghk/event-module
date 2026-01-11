@@ -1,0 +1,51 @@
+<svg width="800" height="1000" viewBox="0 0 800 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sportsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#134e5e"/>
+      <stop offset="50%" stop-color="#0c343d"/>
+      <stop offset="100%" stop-color="#071a1f"/>
+    </linearGradient>
+    <linearGradient id="sportsAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#71b280"/>
+      <stop offset="100%" stop-color="#3bb78f"/>
+    </linearGradient>
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd700"/>
+      <stop offset="50%" stop-color="#ffb347"/>
+      <stop offset="100%" stop-color="#ffa500"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="800" height="1000" fill="url(#sportsBg)"/>
+  
+  <!-- Field lines pattern -->
+  <ellipse cx="400" cy="500" rx="280" ry="200" fill="none" stroke="#3bb78f" stroke-width="3" opacity="0.15"/>
+  <ellipse cx="400" cy="500" rx="180" ry="130" fill="none" stroke="#3bb78f" stroke-width="2" opacity="0.12"/>
+  <line x1="400" y1="300" x2="400" y2="700" stroke="#3bb78f" stroke-width="2" opacity="0.1"/>
+  <line x1="120" y1="500" x2="680" y2="500" stroke="#3bb78f" stroke-width="2" opacity="0.1"/>
+  
+  <!-- Trophy icon - centered -->
+  <g transform="translate(250, 380)">
+    <!-- Trophy cup -->
+    <path d="M100 0 H200 L190 80 C185 130 170 150 150 160 L150 190 L180 190 L180 220 L120 220 L120 190 L150 190 L150 160 C130 150 115 130 110 80 Z" fill="url(#goldGradient)"/>
+    <!-- Trophy handles -->
+    <ellipse cx="70" cy="50" rx="25" ry="40" fill="none" stroke="url(#goldGradient)" stroke-width="12"/>
+    <ellipse cx="230" cy="50" rx="25" ry="40" fill="none" stroke="url(#goldGradient)" stroke-width="12"/>
+    <!-- Trophy base -->
+    <rect x="110" y="220" width="80" height="20" rx="4" fill="url(#goldGradient)"/>
+    <rect x="90" y="240" width="120" height="15" rx="4" fill="url(#goldGradient)" opacity="0.8"/>
+    <!-- Star on trophy -->
+    <path d="M150 40 L157 60 L178 60 L161 73 L168 93 L150 80 L132 93 L139 73 L122 60 L143 60 Z" fill="white" opacity="0.9"/>
+  </g>
+  
+  <!-- Decorative elements -->
+  <circle cx="150" cy="250" r="60" fill="url(#sportsAccent)" opacity="0.08"/>
+  <circle cx="650" cy="750" r="80" fill="url(#sportsAccent)" opacity="0.06"/>
+  <circle cx="680" cy="280" r="40" fill="url(#goldGradient)" opacity="0.1"/>
+  <circle cx="120" cy="720" r="50" fill="url(#goldGradient)" opacity="0.08"/>
+  
+  <!-- Abstract lines -->
+  <path d="M0 850 Q200 800 400 850 T800 850" stroke="url(#sportsAccent)" stroke-width="2" fill="none" opacity="0.15"/>
+  <path d="M0 880 Q200 830 400 880 T800 880" stroke="url(#sportsAccent)" stroke-width="1" fill="none" opacity="0.1"/>
+</svg>

@@ -1,0 +1,38 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <rect width="800" height="600" fill="url(#sportsGradient)"/>
+  <defs>
+    <linearGradient id="sportsGradient" x1="0" y1="0" x2="800" y2="600">
+      <stop offset="0%" style="stop-color:#0f4c75;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1b262c;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Stadium field lines -->
+  <rect x="100" y="150" width="600" height="300" rx="10" fill="#2e7d32" opacity="0.3"/>
+  <line x1="400" y1="150" x2="400" y2="450" stroke="#ffffff" stroke-width="3" opacity="0.3"/>
+  <circle cx="400" cy="300" r="60" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.3"/>
+  <line x1="100" y1="300" x2="700" y2="300" stroke="#ffffff" stroke-width="2" opacity="0.2"/>
+  
+  <!-- Trophy icon -->
+  <g transform="translate(320, 220)">
+    <path d="M60 0 L100 0 L95 30 C95 50 85 60 80 65 L80 80 L90 80 L90 100 L70 100 L70 80 L80 80 L80 65 C75 60 65 50 65 30 Z" fill="#ffd700" opacity="0.9"/>
+    <ellipse cx="80" cy="0" rx="20" ry="5" fill="#ffd700"/>
+    <rect x="20" y="5" width="10" height="40" rx="5" fill="#ffd700" opacity="0.7"/>
+    <rect x="130" y="5" width="10" height="40" rx="5" fill="#ffd700" opacity="0.7"/>
+    <ellipse cx="25" cy="15" rx="8" ry="15" fill="none" stroke="#ffd700" stroke-width="3" opacity="0.7"/>
+    <ellipse cx="135" cy="15" rx="8" ry="15" fill="none" stroke="#ffd700" stroke-width="3" opacity="0.7"/>
+  </g>
+  
+  <!-- Decorative sports elements -->
+  <circle cx="150" cy="200" r="25" fill="#ffffff" opacity="0.15"/>
+  <path d="M150 180 Q140 200 150 220 M150 180 Q160 200 150 220 M130 200 L170 200" stroke="#0f4c75" stroke-width="2" opacity="0.2"/>
+  
+  <circle cx="650" cy="400" r="25" fill="#ffffff" opacity="0.15"/>
+  <path d="M640 380 L650 420 M660 380 L650 420 M645 395 L655 405" stroke="#0f4c75" stroke-width="2" opacity="0.2"/>
+  
+  <!-- Text -->
+  <text x="400" y="520" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#3bb78f" text-anchor="middle">SPORTS</text>
+  <text x="400" y="555" font-family="Arial, sans-serif" font-size="18" fill="#ffffff" opacity="0.7" text-anchor="middle">No thumbnail uploaded</text>
+</svg>
+

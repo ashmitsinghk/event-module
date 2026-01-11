@@ -1,0 +1,70 @@
+<svg width="800" height="1000" viewBox="0 0 800 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="movieBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="50%" stop-color="#16213e"/>
+      <stop offset="100%" stop-color="#0f0f1a"/>
+    </linearGradient>
+    <linearGradient id="movieAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e94560"/>
+      <stop offset="100%" stop-color="#ff6b6b"/>
+    </linearGradient>
+    <linearGradient id="filmStrip" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2a2a4a"/>
+      <stop offset="100%" stop-color="#1a1a3a"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="800" height="1000" fill="url(#movieBg)"/>
+  
+  <!-- Subtle pattern overlay -->
+  <rect width="800" height="1000" fill="url(#movieBg)" opacity="0.5"/>
+  
+  <!-- Film strip left -->
+  <rect x="40" y="200" width="60" height="600" rx="8" fill="url(#filmStrip)"/>
+  <rect x="52" y="220" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="260" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="300" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="340" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="380" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="420" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="460" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="500" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="540" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="580" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="620" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="660" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="700" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="52" y="740" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  
+  <!-- Film strip right -->
+  <rect x="700" y="200" width="60" height="600" rx="8" fill="url(#filmStrip)"/>
+  <rect x="712" y="220" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="260" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="300" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="340" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="380" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="420" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="460" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="500" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="540" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="580" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="620" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="660" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="700" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  <rect x="712" y="740" width="36" height="24" rx="4" fill="#0f0f1a"/>
+  
+  <!-- Center play button circle -->
+  <circle cx="400" cy="500" r="120" fill="url(#movieAccent)" opacity="0.15"/>
+  <circle cx="400" cy="500" r="90" fill="url(#movieAccent)" opacity="0.25"/>
+  <circle cx="400" cy="500" r="60" fill="url(#movieAccent)"/>
+  
+  <!-- Play triangle -->
+  <path d="M385 470 L430 500 L385 530 Z" fill="white"/>
+  
+  <!-- Decorative circles -->
+  <circle cx="200" cy="300" r="40" fill="#e94560" opacity="0.1"/>
+  <circle cx="600" cy="700" r="50" fill="#e94560" opacity="0.08"/>
+  <circle cx="650" cy="350" r="30" fill="#ff6b6b" opacity="0.1"/>
+</svg>

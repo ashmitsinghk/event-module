@@ -7,10 +7,11 @@ import { Inter } from "next/font/google"
 import Image from "next/image";
 import { getCampusById } from "@/lib/campuses";
 import Navbar from "./navbar"
+import { getEventImageUrl } from '@/lib/default-images';
 
 const inter = Inter({ subsets: ["latin"] })
 
-export type Event = { id: string; category: string; name: string; img: string; slug: string }
+export type Event = { id: string; category: string; name: string; img: string; slug: string; eventType?: string }
 
 type Props = {
   events?: Event[]
@@ -201,7 +202,7 @@ export default function AllCampuses({
                   >
                     <div className="h-48 w-full bg-zinc-100">
                       <Image
-                        src={event.img || "/placeholder.svg"}
+                        src={getEventImageUrl(event.img, event.eventType, event.category)}
                         alt={event.name}
                         width={400}
                         height={192}

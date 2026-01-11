@@ -7,6 +7,7 @@ import { getEventsClient, getFeaturedEventsClient, transformEventToFrontend } fr
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getEventImageUrl } from '@/lib/default-images';
 
 // Helper function to safely extract poster URL
 function getSafePosterUrl(poster: unknown): string | null {
@@ -287,8 +288,10 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
       const getPosterImage = () => {
         const portraitPoster = typeof event.portrait_poster === 'string' ? event.portrait_poster : null;
         const landscapePoster = typeof event.landscape_poster === 'string' ? event.landscape_poster : null;
+        const rawImage = portraitPoster || landscapePoster || null;
         
-        return portraitPoster || landscapePoster || '/placeholder.svg';
+        // Use category-specific default if no image
+        return getEventImageUrl(rawImage, event.event_type, event.category);
       };
 
       return {
@@ -387,7 +390,7 @@ export default function DesktopMainLayout({ events: propEvents, showArtistNearYo
                     >
                       <div className="w-full aspect-[5/6] relative overflow-hidden rounded-lg">
                         <Image 
-                          src={event.img} 
+                          src={getEventImageUrl(event.img, event.eventType, event.category)} 
                           alt={event.name}
                           fill
                           sizes="(max-width: 840px) 130vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
